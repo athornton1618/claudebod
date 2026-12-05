@@ -64,6 +64,13 @@ The page is developed in a private repository, because that one also holds the l
 half here each time the page is published, so this repository always matches what is live. That also means
 changes made here would be overwritten. If you spot something, open an issue.
 
+## Licence
+
+MIT: see [`LICENSE`](LICENSE). Use it, change it, build your own.
+
+The fonts in `deploy/claudebod/fonts/` are not covered by it. Each is under its own licence, which sits beside it
+in that folder.
+
 ## Not advice
 
 This is one person's log and one person's method. It is not medical, dietary or training advice.
