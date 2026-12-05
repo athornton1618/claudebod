@@ -1,0 +1,184 @@
+date,day,session,movement,load,sets_x_reps,note
+2026-09-14,1,Lift A,Goblet squat,32.5,,easy
+2026-09-14,1,Lift A,Seated leg curl,90,,"too high, back to 75"
+2026-09-14,1,Lift A,Lat pulldown,85,,just right
+2026-09-14,1,Lift A,Row,90,,"slightly high, back to 80"
+2026-09-14,1,Lift A,Back extension,BW,2x12,gassed
+2026-09-16,3,Lift B,Chest press,80,2x10,after 1x10 at 70
+2026-09-16,3,Lift B,Row,80,2x10,
+2026-09-16,3,Lift B,Shoulder press,40,9/4,collapsed on set two
+2026-09-16,3,Lift B,Lat pulldown,85,1x10,after 2x10 at 80
+2026-09-16,3,Lift B,Preacher curl,30,3x12,too easy
+2026-09-16,3,Lift B,Triceps extension,30,2x10,"cable version, shaking; moved to the machine"
+2026-09-18,5,Lift C,Glute,55,2x10,each leg
+2026-09-18,5,Lift C,Incline DB press,30s,2x10,right arm lagging
+2026-09-18,5,Lift C,Lateral raise,30,2x15,
+2026-09-18,5,Lift C,Row,80,2x12,
+2026-09-21,8,Lift B,Chest press,85,10/8,hold 85
+2026-09-21,8,Lift B,Lat pulldown,90,2x10,
+2026-09-21,8,Lift B,Preacher curl,40,12/12/10,
+2026-09-21,8,Lift B,Shoulder press,32.5,1x10,40 went 9 and 4 again; the stack moves in 7.5s
+2026-09-21,8,Lift B,Triceps extension,40,,machine; right weight
+2026-09-24,11,Lift A,Goblet squat,45,2x10,
+2026-09-24,11,Lift A,Seated leg curl,85,2x10,
+2026-09-24,11,Lift A,Back extension,BW,2x10,
+2026-09-24,11,Lift A,Lat pulldown,95,2x10,
+2026-09-24,11,Lift A,Row,90,,85 was mis-set; 90 just right
+2026-09-24,11,Lift A,Plank,BW,1x30s,easy
+2026-09-26,13,Lift C,Glute,62.5,2x10,each leg
+2026-09-26,13,Lift C,Lateral raise,30,2x15,
+2026-09-26,13,Lift C,Row,85,2x12,
+2026-09-26,13,Lift C,Knee raise,BW,12/11,hanging; the hang was the hard part
+2026-09-28,15,Lift A,Goblet squat,50,2x10,just right
+2026-09-28,15,Lift A,Seated leg curl,85,2x10,last third of each rep would not finish
+2026-09-28,15,Lift A,Back extension,BW,2x10,
+2026-09-28,15,Lift A,Lat pulldown,100,2x10,
+2026-09-28,15,Lift A,Row,90,2x10,
+2026-09-28,15,Lift A,Plank,BW,2x45s,
+2026-09-30,17,Lift B,Chest press,85,2x10,
+2026-09-30,17,Lift B,Row,90,2x12,easy now
+2026-09-30,17,Lift B,Shoulder press,32.5,2x12,barely
+2026-09-30,17,Lift B,Lat pulldown,100,2x12,
+2026-09-30,17,Lift B,Preacher curl,40,2x12,
+2026-09-30,17,Lift B,Triceps extension,47.5,2x12,
+2026-10-02,19,Lift C,Glute,70,2x10,each leg
+2026-10-02,19,Lift C,Incline DB press,30s,2x10,
+2026-10-02,19,Lift C,Row,90,2x12,
+2026-10-02,19,Lift C,Lateral raise,30,2x15,struggled on the last five
+2026-10-02,19,Lift C,Knee raise,BW,2x12,supported
+2026-10-05,22,Lift B,Chest press,85,10/10/6,hold 85
+2026-10-05,22,Lift B,Row,95,,clean
+2026-10-05,22,Lift B,Lat pulldown,105,,clean
+2026-10-05,22,Lift B,Shoulder press,40,10/6,then 32.5 for the last set
+2026-10-05,22,Lift B,Preacher curl,50,2x12,
+2026-10-05,22,Lift B,Triceps extension,47.5,,easy
+2026-10-07,24,Lift A,Goblet squat,50,,
+2026-10-07,24,Lift A,Seated leg curl,77.5,12/12/10,
+2026-10-07,24,Lift A,Lat pulldown,105,,
+2026-10-07,24,Lift A,Row,95,,
+2026-10-07,24,Lift A,Plank,BW,3x45s,
+2026-10-09,26,Lift C,Glute,70,,clean
+2026-10-09,26,Lift C,Incline DB press,35s,10/8,then 32.5s for 5
+2026-10-09,26,Lift C,Walking lunge,15s,2x10,first time
+2026-10-09,26,Lift C,Row,95,3x12,
+2026-10-12,29,Lift A,Goblet squat,55,,
+2026-10-12,29,Lift A,Seated leg curl,85,2 sets,then one set at 77.5
+2026-10-12,29,Lift A,Lat pulldown,110,,
+2026-10-12,29,Lift A,Row,100,,
+2026-10-12,29,Lift A,Plank,BW,,
+2026-10-14,31,Lift B,Chest press,85,3x10,
+2026-10-14,31,Lift B,Row,100,,
+2026-10-14,31,Lift B,Shoulder press,40,3x10,
+2026-10-14,31,Lift B,Preacher curl,50,3x12,
+2026-10-14,31,Lift B,Lat pulldown,110,,
+2026-10-14,31,Lift B,Triceps extension,55,3x12,
+2026-10-16,33,Lift C,Glute,77.5,,each leg
+2026-10-16,33,Lift C,Incline DB press,35s,10/10/8,
+2026-10-16,33,Lift C,Walking lunge,15s,3x10,
+2026-10-16,33,Lift C,Row,100,3x12,
+2026-10-16,33,Lift C,Lateral raise,30,3x15,
+2026-10-16,33,Lift C,Knee raise,BW,3x12,supported
+2026-10-19,36,Lift B,Shoulder press,40,3x10,
+2026-10-19,36,Lift B,Chest press,90,3x10,
+2026-10-19,36,Lift B,Row,105,3x12,
+2026-10-19,36,Lift B,Preacher curl,50,3x12,
+2026-10-19,36,Lift B,Lat pulldown,115,3x10,
+2026-10-19,36,Lift B,Triceps extension,55,3x12,
+2026-10-22,39,Lift A,Goblet squat,60,3x10,
+2026-10-22,39,Lift A,Leg extension,70,3x12,first time
+2026-10-22,39,Lift A,Back extension,BW,3x12,
+2026-10-22,39,Lift A,Lat pulldown,115,,
+2026-10-22,39,Lift A,Row,105,,
+2026-10-22,39,Lift A,Seated leg curl,77.5,3x10,
+2026-10-22,39,Lift A,Plank,BW,3x45s,
+2026-10-23,40,Lift C,Glute,77.5,3x10,each leg
+2026-10-23,40,Lift C,Incline DB press,35s,3x10,
+2026-10-23,40,Lift C,Walking lunge,20s,3x10,
+2026-10-23,40,Lift C,Row,105,3x12,
+2026-10-23,40,Lift C,Lateral raise,40,3x15,
+2026-10-23,40,Lift C,Knee raise,BW,3x12,supported
+2026-10-23,40,Lift C,Pull-up,BW,0,three quarters of one rep
+2026-10-26,43,Lift A,Goblet squat,60,3x10,
+2026-10-26,43,Lift A,Leg extension,70,3x12,
+2026-10-26,43,Lift A,Seated leg curl,77.5,3x10,
+2026-10-26,43,Lift A,Back extension,BW,3x12,
+2026-10-26,43,Lift A,Lat pulldown,120,3x10,
+2026-10-26,43,Lift A,Row,110,3x10,
+2026-10-29,46,Lift B,Chest press,92.5,3x10,
+2026-10-29,46,Lift B,Shoulder press,40,11/11/8,
+2026-10-29,46,Lift B,Row,110,3x10,
+2026-10-29,46,Lift B,Lat pulldown,120,3x10,
+2026-10-29,46,Lift B,Preacher curl,50,3x12,
+2026-10-29,46,Lift B,Triceps extension,62.5,3x12,easy
+2026-11-02,50,Lift B,Chest press,92.5,2x10,after 4 reps at 100
+2026-11-02,50,Lift B,Row,115,3x10,
+2026-11-02,50,Lift B,Shoulder press,40,10/10/8,
+2026-11-02,50,Lift B,Lat pulldown,125,3x10,
+2026-11-02,50,Lift B,Preacher curl,60,3x12,
+2026-11-02,50,Lift B,Triceps extension,70,3x12,
+2026-11-04,52,Lift A,Goblet squat,60,3x10,
+2026-11-04,52,Lift A,Leg extension,77.5,3x12,
+2026-11-04,52,Lift A,Seated leg curl,85,3x10,
+2026-11-04,52,Lift A,Back extension,BW+10,3x12,
+2026-11-04,52,Lift A,Lat pulldown,125,3x10,
+2026-11-04,52,Lift A,Row,115,3x10,
+2026-11-07,55,Lift C,Glute,85,3x10,each leg
+2026-11-07,55,Lift C,Incline DB press,40s,10/10/7,
+2026-11-07,55,Lift C,Walking lunge,20s,3x10,
+2026-11-07,55,Lift C,Row,115,3x12,
+2026-11-07,55,Lift C,Knee raise,BW,3x12,
+2026-11-07,55,Lift C,Pull-up negatives,BW,3x3,
+2026-11-09,57,Lift A,Goblet squat,60,3x10,
+2026-11-09,57,Lift A,Leg extension,85,3x12,
+2026-11-09,57,Lift A,Seated leg curl,85,3x10,
+2026-11-09,57,Lift A,Back extension,BW+10,3x12,short rests
+2026-11-09,57,Lift A,Lat pulldown,125,3x10,
+2026-11-09,57,Lift A,Row,120,3x10,
+2026-11-16,64,Lift B,Shoulder press,40,10/10/9,
+2026-11-16,64,Lift B,Preacher curl,60,1 set,arms shot
+2026-11-18,66,Lift A,Goblet squat,60,3x10,
+2026-11-18,66,Lift A,Leg extension,92.5,3x12,
+2026-11-18,66,Lift A,Seated leg curl,85,3x12,
+2026-11-18,66,Lift A,Back extension,BW+10,3x12,
+2026-11-18,66,Lift A,Row,125,3x10,
+2026-11-18,66,Lift A,Lat pulldown,130,3x10,
+2026-11-21,69,Lift C,Glute,92.5,3x10,each leg
+2026-11-21,69,Lift C,Incline DB press,40s,3x10,
+2026-11-21,69,Lift C,Walking lunge,25s,3x10,
+2026-11-21,69,Lift C,Row,120,3x12,
+2026-11-21,69,Lift C,Knee raise,BW,3x12,
+2026-11-21,69,Lift C,Pull-up negatives,BW,3x3,5-second lower
+2026-11-23,71,Lift A,Goblet squat,60,3x12,
+2026-11-23,71,Lift A,Leg extension,100,3x12,tough
+2026-11-23,71,Lift A,Seated leg curl,92.5,3x12,
+2026-11-23,71,Lift A,Back extension,BW+15,3x12,tough
+2026-11-23,71,Lift A,Lat pulldown,135,3x10,gassed
+2026-11-23,71,Lift A,Pull-up,BW,3,"first pull-ups in five years, from a dead hang"
+2026-11-25,73,Lift B,Shoulder press,40,3x12,
+2026-11-25,73,Lift B,Pull-up,BW,4/4/2,"neutral grip, replacing the preacher curl"
+2026-11-25,73,Lift B,Row,125,3x10,
+2026-11-25,73,Lift B,Chest press,92.5,1x10,then 2 sets at 70 with the bar one position deeper
+2026-11-25,73,Lift B,Lat pulldown,135,3x10,strict
+2026-11-25,73,Lift B,Triceps extension,77.5,3x12,
+2026-11-28,76,Lift C,Pull-up,BW,5/3/2,"bar pull-ups: about 5, then 2 to 3"
+2026-11-28,76,Lift C,Glute,100,3x10,each leg
+2026-11-28,76,Lift C,Incline DB press,40s,10/10/8,
+2026-11-28,76,Lift C,Row,125,3x12,
+2026-11-28,76,Lift C,Abdominal,40,3x12,first time
+2026-11-28,76,Lift C,Walking lunge,30s,3x10,
+2026-11-30,78,Lift B,Chest press,77.5,3x12,full depth (bar position 2)
+2026-11-30,78,Lift B,Pull-up,BW,4/3,neutral grip
+2026-11-30,78,Lift B,Row,125,3x10,
+2026-11-30,78,Lift B,Triceps extension,85,3x10,
+2026-11-30,78,Lift B,Shoulder press,47.5,12/12/11,
+2026-11-30,78,Lift B,Lat pulldown,135,2x10,
+2026-12-02,80,Lift A,Goblet squat,65,3x10,
+2026-12-02,80,Lift A,Seated leg curl,85,1x10,after two sets at 107.5 with bad form; seat settings fixed
+2026-12-02,80,Lift A,Leg extension,100,3x10,
+2026-12-02,80,Lift A,Back extension,BW,3x12,
+2026-12-02,80,Lift A,Abdominal,70,3x10,
+2026-12-04,82,Lift C,Pull-up,BW,5/3.5,"regular grip, first pulling after a week off"
+2026-12-04,82,Lift C,Glute,107.5,3x10,
+2026-12-04,82,Lift C,Incline DB press,45s,10/10/7,
+2026-12-04,82,Lift C,Walking lunge,25s,3x10,
+2026-12-04,82,Lift C,Abdominal,70,3x12,

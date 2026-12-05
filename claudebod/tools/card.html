@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Claude Bod: the share card</title>
+<!--
+  The picture a link to the page unfurls with (og:image), 1200 x 630. It is drawn by deploy/claudebod/crab.js, so it
+  is re-made by taking a screenshot of this file:
+
+      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+        --window-size=1200,630 --virtual-time-budget=4000 \
+        --screenshot=deploy/claudebod/card-five.png "file://$PWD/claudebod/tools/card.html"
+
+  Give a changed card a new file name (and change og:image, twitter:image and deploy/sitemap.xml to match), or link
+  previews keep showing the old one.
+-->
+<link rel="stylesheet" href="../../deploy/claudebod/claudebod.css">
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; }
+  body { background-color: #0e100e !important; background-image: linear-gradient(rgba(238,241,236,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(238,241,236,.045) 1px, transparent 1px) !important; background-size: 15px 15px !important; }
+  .card { position: relative; width: 1200px; height: 630px; box-sizing: border-box; overflow: hidden; border-bottom: 18px solid #ef8532; }
+  .card h1 { position: absolute; left: 50px; top: 50px; margin: 0; font-family: var(--display); font-weight: 400; font-size: 168px; line-height: .72; letter-spacing: .01em; color: #eef1ec; white-space: nowrap; }
+  .card h1 b { font-weight: 400; color: #ef8532; margin-left: .16em; }
+  .card .tag { position: absolute; left: 56px; top: 186px; margin: 0; font-family: var(--mono); font-size: 22px; line-height: 1.32; letter-spacing: .06em; text-transform: uppercase; color: #c9cfc6; white-space: nowrap; }
+  .floor { position: absolute; left: 0; right: 0; top: 580px; height: 6px; background: #eef1ec; }
+  .sc { position: absolute; display: block; }
+  /* the battle is a screen: the top four rows of that scene are empty and are cut off */
+  .screen { position: absolute; overflow: hidden; border: 6px solid #eef1ec; box-shadow: 12px 12px 0 #ef8532; background: #c9eab4; }
+  .screen .sc { left: 0; bottom: 0; }
+</style></head><body>
+<div class="card">
+  <h1>CLAUDE<b>BOD</b></h1>
+  <p class="tag">Alex Thornton partnered with an AI<br>to build his new body</p>
+  <div class="floor"></div>
+  <div class="screen" id="screen"></div>
+</div>
+<script src="../../deploy/claudebod/crab.js"></script>
+<script>
+  // Three things and no more (Alex, Dec 5 2026: the busier card was "TOO crowded"): the title with its line, the
+  // high five, and the battle screen.
+  var FLOOR = 580, card = document.querySelector(".card");
+  // [host, left, scene, pixels a square, seconds into its loop (null: as drawn, no animation), options]
+  function put(parent, left, bottom, scene, unit, t, opts) {
+    var el = document.createElement("span"); el.className = "sc"; parent.appendChild(el);
+    el.style.width = "2000px";                               // room to mount at any size; the scene is then pinned to its own
+    var svg = Crab.mount(el, scene, Object.assign({ max: unit }, opts || {}));
+    el.style.width = svg.style.width; el.style.left = left + "px"; el.style.bottom = bottom + "px";
+    Array.prototype.forEach.call(el.querySelectorAll("*"), function (e) {
+      if (t == null) { e.style.animation = "none"; return; }
+      e.style.animationPlayState = "paused"; e.style.animationDelay = "-" + t + "s";
+    });
+    svg.classList.remove("is-paused");
+    return svg;
+  }
+  var H = 630 - FLOOR;                                       // what stands on the floor has its feet this far from the bottom edge
+  put(card, 64, H, "five", 8, null);                         // Alex and the crab, mid high five (69 x 37 squares)
+  // the battle: 55 x 40 squares of screen at 9 px
+  var scr = document.getElementById("screen"), U = 9;
+  scr.style.width = 55 * U + "px"; scr.style.height = 40 * U + "px"; scr.style.left = "672px"; scr.style.top = "168px";
+  put(scr, 0, 0, "origin", U, 29.5);
+</script>
+</body></html>

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Bod: Alex's AI-assisted fitness odyssey</title>
+<meta name="description" content="Alex Thornton partnered with an AI to build his new body. The AI has never lifted a dumbbell or felt hunger. A daily training log: every weigh-in since 2011, every meal and every lift.">
+<link rel="canonical" href="https://thehamletresort.com/claudebod/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="The Hamlet Resort &amp; Spa">
+<meta property="og:title" content="Claude Bod: Alex's AI-assisted fitness odyssey">
+<meta property="og:description" content="Alex Thornton partnered with an AI to build his new body. The AI has never lifted a dumbbell or felt hunger. Here's how it's going.">
+<meta property="og:url" content="https://thehamletresort.com/claudebod/">
+<meta property="og:image" content="https://thehamletresort.com/claudebod/card-five.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Claude Bod, in pixel art: Alex, shirt off, high-fiving an orange crab that has jumped up to meet him with a dumbbell in its other claw, beside a game battle screen that reads: Alex used Claude Bod! It is very effective!">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://thehamletresort.com/claudebod/card-five.png">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e100e">
+<link rel="icon" type="image/png" sizes="64x64" href="/claudebod/favicon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 31 31'%3E%3Crect width='31' height='31' rx='6' fill='%230e100e'/%3E%3Cg shape-rendering='crispEdges'%3E%3Cpath fill='%23ef8532' d='M4 10h23v13h-23zM4 23h2v4h-2zM7 23h2v4h-2zM22 23h2v4h-2zM25 23h2v4h-2zM6 7h2v3h-2zM6 4h2v3h-2zM23 7h2v3h-2zM23 4h2v3h-2z'/%3E%3Cpath fill='%23e9ece6' d='M2 3h2v5h-2zM10 3h2v5h-2zM4 5h6v1h-6zM19 3h2v5h-2zM27 3h2v5h-2zM21 5h6v1h-6z'/%3E%3Cpath fill='%230e100e' d='M9 14h3v3h-3zM20 14h3v3h-3z'/%3E%3Cpath fill='%23ef8532' d='M6 4h2v3h-2zM23 4h2v3h-2z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/claudebod/apple-touch-icon.png">
+<link rel="preload" href="fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="claudebod.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+
+<header class="wrap" id="top">
+  <nav class="mast" aria-label="Site">
+    <a href="/">&larr; The Hamlet Resort</a>
+    <span class="mid">Claude Bod &middot; the training log</span>
+    <span class="built">Latest <span data-b="latestLong">Fri Dec 4, 2026</span></span>
+  </nav>
+
+  <div class="hero">
+    <p class="kicker">Alex&rsquo;s AI-assisted fitness odyssey<span class="wide">, daily updates</span></p>
+    <h1><span>Claude</span> <span class="bod">Bod</span></h1>
+    <p class="dek"><a href="https://www.linkedin.com/in/alex-thornton/" rel="author noopener" target="_blank">Alex Thornton</a> partnered with an AI to build his new body. The AI has never lifted a dumbbell or felt hunger. Here's how it's going.</p>
+    <div class="hero-crab">
+      <div class="stage"><span data-crab="press" data-label="The Claude Bod crab pressing a barbell overhead"></span></div>
+    </div>
+  </div>
+
+</header>
+
+<main>
+<div class="wrap">
+  <p class="err" id="err" hidden>The data file did not load, so the charts and tables are missing. Reload the page.</p>
+
+  <!-- ====================== today ====================== -->
+  <section class="today" id="today" aria-labelledby="h-today">
+    <h2 class="vh" id="h-today">Today</h2>
+    <div class="latest" id="latest"></div>
+    <figure class="fig">
+      <div class="fig-head">
+        <div><h3>Bird&rsquo;s-eye view</h3></div>
+      </div>
+      <div class="tape" id="tape"></div>
+    </figure>
+  </section>
+</div>
+
+<nav class="bar" id="bar" aria-label="Contents">
+  <div class="bar-in wrap">
+    <a class="bar-home" href="#top" aria-label="Back to the top"><span id="barCrab"></span></a>
+    <ul class="bar-parts">
+      <li><a href="#overview" data-part="overview">Overview</a></li>
+      <li><a href="#execution" data-part="execution">Execution</a></li>
+      <li><a href="#data" data-part="data">Data</a></li>
+    </ul>
+  </div>
+  <div class="bar-subs" id="barSubs">
+    <ul data-for="overview" aria-label="In Overview" hidden>
+      <li><a href="#history">How it started</a></li>
+      <li><a href="#deal">The deal</a></li>
+      <li><a href="#plan">The plan</a></li>
+    </ul>
+    <ul data-for="execution" aria-label="In Execution" hidden>
+      <li><a href="#phase1">Phase 1</a></li>
+      <li><a href="#phase2">Phase 2</a></li>
+      <li><a href="#phase3">Phase 3</a></li>
+      <li><a href="#food">Food</a></li>
+      <li><a href="#workouts">Workouts</a></li>
+      <li><a href="#body">Body fat</a></li>
+      <li><a href="#report">Report card</a></li>
+    </ul>
+    <ul data-for="data" aria-label="In Data" hidden>
+      <li><a href="#typical">A typical day</a></li>
+      <li><a href="#logs">The logs</a></li>
+      <li><a href="#take">Take it with you</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="wrap">
+  <!-- ============================================ overview ============================================ -->
+  <div class="part" id="overview">
+    <p class="part-k">1 of 3</p>
+    <h2 class="part-t" id="h-overview">Overview</h2>
+    <p class="part-d">How it started, the deal, and the plan.</p>
+  </div>
+
+  <!-- ====================== how it started ====================== -->
+  <section class="chapter" id="history" aria-labelledby="h-history">
+    <div class="chapter-head brief">
+      <div>
+        <p class="eyebrow">Overview</p>
+        <h3 class="sec-t" id="h-history">How it started</h3>
+        <p class="standfirst">September 2026. Alex had had enough, and this time he meant it.</p>
+        <div class="story">
+          <p>He was <b>216 pounds</b>, six days short of 30, and ready to change for real. So he enlisted his buddy Claude.</p>
+          <p>They started with what a plan would have to survive: the foods he is allergic to, the equipment his gym actually has, and his work schedule.</p>
+          <p>The ground rules came first:</p>
+          <ul class="checks" aria-label="The ground rules">
+            <li>No GLP-1s</li>
+            <li>No steroids</li>
+            <li>No PEDs</li>
+            <li>All natural, all earned</li>
+          </ul>
+        </div>
+      </div>
+      <div class="story brief-goal">
+        <blockquote class="vow">&ldquo;No shortcuts or drugs, we&rsquo;re rawdogging this shit.&rdquo;<cite>Alex</cite></blockquote>
+        <p>The goal, in his words: go from looking like a potato to Christian Bale in <i>American Psycho</i>.</p>
+      </div>
+      <div class="ch-crab big">
+        <div class="stage"><span data-crab="origin" data-max="7" data-h="51" data-label="A potato with Alex's hair, an arrow, and Alex: flexing, tearing off his tee to show a six-pack, doing pull-ups, pressing the potato overhead, then a monster battle on a handheld screen: the potato sends out junk food, Alex sends out meal prep, and the text reads &quot;Alex used Claude Bod! It is very effective!&quot;"></span></div>
+        <p class="cap"><b>The brief</b><span>potato in, fitness model out</span></p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ====================== the deal ====================== -->
+  <section class="chapter" id="deal" aria-labelledby="h-deal">
+    <div class="chapter-head">
+      <div>
+        <p class="eyebrow">Overview</p>
+        <h3 class="sec-t" id="h-deal">The deal</h3>
+        <p class="standfirst">A true partnership between flesh and code.</p>
+      </div>
+    </div>
+    <div class="duo">
+      <div>
+        <div class="stage room"><span data-crab="board" data-max="6" data-label="Alex and the crab at a blackboard, working through three boards in turn: the three-phase plan, the muscle groups, and the meals. On the wall: a Columbia pennant, a Buffalo Bills poster and a framed Hamlet Resort logo."></span></div>
+        <p class="cap"><b>The planning session</b><span>artist's impression</span></p>
+      </div>
+      <div class="story">
+        <p><b>Alex's half is the vision and the reporting.</b> He sets the goals, chooses the pace and names his limits. Then he reports everything: the scale every morning, what he ate, how far he walked, what he lifted, when a workout hurt and when travel moved a day.</p>
+        <p><b>Claude's half is keeping him honest.</b> Claude estimates calories from photos of his plate, tracks and charts every number, plans the workouts to fit his goals, and gives each day a letter grade. The instructions were short: numbers, no cheerleading.</p>
+      </div>
+    </div>
+    <h4 class="sub" id="day">A day in the log</h4>
+    <div class="reel c5" aria-label="A day in the log, in five small scenes">
+      <div class="station"><div class="stage"><span id="dayScale"></span></div><p class="cap"><b>Morning</b><span>weigh in</span></p></div>
+      <div class="station">
+        <div class="stage acts a2">
+          <span data-crab="cook" data-h="30" data-label="The crab in a chef's hat flipping a pancake"></span>
+          <span data-crab="fuel" data-h="30" data-label="The crab with a protein shake and a plate of chicken"></span>
+        </div>
+        <p class="cap"><b>Meals</b><span class="acts a2"><i>cook</i><i>eat</i></span></p>
+      </div>
+      <div class="station">
+        <div class="stage acts a3">
+          <span data-crab="jacks" data-h="30" data-label="The crab doing jumping jacks in a sweatband"></span>
+          <span data-crab="dumbbell" data-h="30" data-label="The crab pressing two dumbbells"></span>
+          <span data-crab="walk" data-h="30" data-label="The crab walking on a treadmill in headphones"></span>
+        </div>
+        <p class="cap"><b>Gym</b><span class="acts a3"><i>warm up</i><i>lift</i><i>walk</i></span></p>
+      </div>
+      <div class="station">
+        <div class="stage acts a2">
+          <span data-crab="coach" data-h="30" data-label="The crab in a cap, ticking boxes on a clipboard"></span>
+          <span id="gradeCrab"></span>
+        </div>
+        <p class="cap"><b>Night</b><span class="acts a2"><i>report in</i><i>the grade</i></span></p>
+      </div>
+      <div class="station">
+        <div class="stage acts a2">
+          <span data-crab="water" data-h="30" data-label="The crab drinking from a water bottle"></span>
+          <span data-crab="sleep" data-h="30" data-label="The crab asleep"></span>
+        </div>
+        <p class="cap"><b>Rest</b><span class="acts a2"><i>water</i><i>sleep</i></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== the plan ====================== -->
+  <section class="chapter" id="plan" aria-labelledby="h-plan">
+    <div class="chapter-head">
+      <div>
+        <p class="eyebrow">Overview</p>
+        <h3 class="sec-t" id="h-plan">The plan</h3>
+        <p class="standfirst">What came out was a plan in three phases: a winter cut, a push to ten percent body fat, then the build.</p>
+      </div>
+    </div>
+    <div class="cards3">
+      <div class="card is-now">
+        <div class="stage"><span data-crab="walk" data-max="4" data-h="30" data-label="The crab walking on a treadmill in headphones"></span></div>
+        <div class="cbody">
+          <div class="ck">Phase 1 &middot; now</div>
+          <h4>The cut</h4>
+          <div class="meter" role="img" aria-label="Phase 1 progress"><i id="p1meter" style="width:83%"></i></div>
+          <ul><li><span>216 to 187 lb</span><span><span data-b="lost">24.0</span> of 29 down</span></li><li><span>Ends</span><span>Jan 1, 2027</span></li></ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stage"><span data-crab="run" data-max="4" data-h="30" data-label="The crab running on a treadmill in a sweatband"></span></div>
+        <div class="cbody">
+          <div class="ck">Phase 2 &middot; from Jan 2</div>
+          <h4>Ten percent</h4>
+          <ul><li><span>Finish line</span><span>10% body fat</span></li><li><span>Pace</span><span>2 lb a week</span></li><li><span>Target</span><span>late March to mid-April</span></li><li><span>Finish weight</span><span>about <span data-b="goal2">162</span> lb</span></li></ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stage"><span data-crab="press" data-build data-max="4" data-h="30" data-label="The crab pressing a heavier barbell"></span></div>
+        <div class="cbody">
+          <div class="ck">Phase 3 &middot; to March 2028</div>
+          <h4>The build</h4>
+          <ul><li><span>New lean mass</span><span>+8 lb</span></li><li><span>Ceiling</span><span>11% body fat</span></li><li><span>Finish</span><span>about <span data-b="goal3">173</span> lb</span></li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ execution ============================================ -->
+  <div class="part" id="execution">
+    <p class="part-k">2 of 3</p>
+    <h2 class="part-t" id="h-execution">Execution</h2>
+    <p class="part-d">Three phases, and what fills them: food, training, the tape, and a grade for every day.</p>
+  </div>
+
+  <!-- ====================== phase 1 ====================== -->
+  <section class="chapter" id="phase1" aria-labelledby="h-phase1">
+    <div class="chapter-head">
+      <div>
+        <p class="eyebrow">Execution &middot; now</p>
+        <h3 class="sec-t" id="h-phase1">Phase 1</h3>
+        <p class="standfirst">216 to 187 by New Year's Day. He is <b data-b="vsLine">1.7 lb under the line</b> with <b><span data-b="daysLeft">28</span> days</b> to go.</p>
+        <div class="story">
+          <p>Phase 1 is the winter arc: the anti-New Year's resolution. The goal is to lose as much weight as he can by 2027 while keeping the muscle. It is a body recomposition plan, and it continues in Phase 2.</p>
+        </div>
+      </div>
+      <div class="ch-crab">
+        <div class="stage"><span data-crab="deadlift" data-max="5" data-label="The crab deadlifting a barbell"></span></div>
+        <p class="cap"><b>Off the bar</b><span><span data-b="lost">24.0</span> lb so far</span></p>
+      </div>
+    </div>
+    <figure class="fig" id="lineFig">
+      <div class="fig-head">
+        <div><h4 id="lineTitle">Weigh-ins against the plan</h4><p id="lineNote">Morning weight, pounds.</p></div>
+        <div class="seg" id="lineSeg" role="group" aria-label="Chart range">
+          <button type="button" data-mode="p1" aria-pressed="true">Phase&nbsp;1</button>
+          <button type="button" data-mode="full" aria-pressed="false">All three phases</button>
+          <button type="button" data-mode="hs" aria-pressed="false">Since high school</button>
+        </div>
+      </div>
+      <div class="facts" data-view="plan">
+        <span>So far <b><span data-b="pace">2.2</span> lb a week</b></span>
+      </div>
+      <ul class="legend" data-view="plan">
+        <li><i class="key-dot"></i>Weigh-in</li>
+        <li id="lineKeyAvg"><i class="key-avg"></i>7-day average</li>
+        <li><i class="key-line"></i>Plan</li>
+      </ul>
+      <ul class="legend" data-view="hs" hidden>
+        <li><i class="key-hist"></i>Home scale</li>
+        <li><i class="key-clinic"></i>Clinic visit</li>
+        <li><i class="key-avg"></i>Trend</li>
+        <li><i class="key-dot"></i>This log</li>
+        <li><i class="key-line"></i>The plan</li>
+      </ul>
+      <div class="chart" id="lineChart" data-view="plan"></div>
+      <div class="chart" id="histChart" data-view="hs" hidden></div>
+      <figcaption data-view="hs" hidden>The trend is dotted where months passed without a reading. Clinic weights are clothed, afternoon readings and run a few pounds high. BMI classes are the adult ones, at his adult height.</figcaption>
+    </figure>
+
+    <h4 class="sub" id="milestones">Phase 1 timeline</h4>
+    <ul class="legend tl-key" aria-hidden="true">
+      <li><i class="k-scale"></i>Scale</li>
+      <li><i class="k-tape"></i>Tape</li>
+      <li><i class="k-lift"></i>Gym</li>
+      <li><i class="k-food"></i>Food</li>
+      <li><i class="k-life"></i>Life</li>
+      <li><i class="k-plan"></i>The plan</li>
+    </ul>
+    <ol class="tl" id="timeline" aria-label="Phase 1, from the first day to the last"></ol>
+  </section>
+
+  <!-- ====================== phases 2 and 3: not yet ====================== -->
+  <section class="chapter soon" id="phase2" aria-labelledby="h-phase2">
+    <div class="soon-card">
+      <div class="stage"><span data-crab="soon2" data-max="5" data-label="The crab in a sweatband, jogging on the spot beside a sign counting the days to Phase 2"></span></div>
+      <div>
+        <p class="eyebrow">Execution &middot; coming soon</p>
+        <h3 class="sec-t" id="h-phase2">Phase 2</h3>
+        <p class="standfirst">Ten percent body fat. It starts on January 2<span id="toP2wrap">, in <b><span data-b="toP2">29</span> days</b></span>.</p>
+      </div>
+      <p class="soon-stamp" aria-hidden="true">Coming<br>soon</p>
+    </div>
+  </section>
+  <section class="chapter soon" id="phase3" aria-labelledby="h-phase3">
+    <div class="soon-card">
+      <div class="stage"><span data-crab="soon3" data-max="5" data-label="The crab in a hard hat behind a striped barrier, hammering a squat rack together"></span></div>
+      <div>
+        <p class="eyebrow">Execution &middot; coming soon</p>
+        <h3 class="sec-t" id="h-phase3">Phase 3</h3>
+        <p class="standfirst">The build: eight pounds of new muscle. It starts when the tape reads ten percent.</p>
+      </div>
+      <p class="soon-stamp" aria-hidden="true">Coming<br>soon</p>
+    </div>
+  </section>
+
+  <!-- ====================== food ====================== -->
+  <section class="chapter" id="food" aria-labelledby="h-food">
+    <div class="chapter-head">
+      <div>
+        <p class="eyebrow">Execution</p>
+        <h3 class="sec-t" id="h-food">Food</h3>
+        <p class="standfirst">Shakes, chicken, rice, sauce, and a Kit Kat on most days.</p>
+        <div class="story">
+          <p>Most days are built from the same parts: protein shakes, chicken breast, a rice pouch, and enough sauce that he will eat it again tomorrow. The Kit Kat and the pizza (<span data-b="pizzaDays">25</span> days of it) get priced and counted like everything else, which is why neither has sunk anything.</p>
+          <p>Canadian-made Kit Kats are the only good chocolate Alex can eat with his peanut allergy. His diet allows for one tasty treat every day, and it&rsquo;s usually one of those.</p>
+        </div>
+      </div>
+      <div class="ch-crab">
+        <blockquote class="say">If the food is bland, im not going to stick with this long term.<cite>Alex, Sep 21</cite></blockquote>
+        <div class="stage"><span data-crab="fuel" data-max="5" data-label="The crab holding a protein shake and a plate of chicken"></span></div>
+        <p class="cap"><b>Food</b><span><span data-b="fairlife">137</span> shakes so far</span></p>
+      </div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="tk">Eaten, a day</div><div class="tv"><span data-b="avgIntake" data-count>1,994</span><small>kcal</small></div><div class="ts">on <span data-b="reported">76</span> reported days</div></div>
+      <div class="tile"><div class="tk">Protein, a day</div><div class="tv"><span data-b="avgProtein" data-count>184</span><small>g</small></div><div class="ts">the floor is 165</div></div>
+      <div class="tile"><div class="tk">Kit Kat days</div><div class="tv"><span data-b="kitkatDays" data-count>49</span><small>of <span data-b="reported">76</span></small></div><div class="ts">counted, every one</div></div>
+      <div class="tile hot"><div class="tk">Total deficit</div><div class="tv"><span data-b="deficit" data-count>62,035</span><small>kcal</small></div><div class="ts"><span data-b="fat">18.1</span> lb of fat, at 3,500 kcal a pound</div></div>
+    </div>
+    <figure class="fig">
+      <div class="fig-head">
+        <div><h4>Deficit by day</h4><p>Calories: what the day burned, minus what he ate.</p></div>
+      </div>
+      <ul class="legend">
+        <li><i class="key-bar"></i>Deficit</li>
+        <li><i class="key-neg"></i>Surplus</li>
+        <li><i class="key-asm"></i>Assumed day</li>
+        <li><i class="key-plan"></i>Planned</li>
+      </ul>
+      <div class="chart" id="defChart"></div>
+    </figure>
+  </section>
+
+  <!-- ====================== workouts ====================== -->
+  <section class="chapter" id="workouts" aria-labelledby="h-workouts">
+    <div class="chapter-head">
+      <div>
+        <p class="eyebrow">Execution</p>
+        <h3 class="sec-t" id="h-workouts">Workouts</h3>
+        <p class="standfirst">Three lifts a week. Walking for everything else.</p>
+        <div class="story">
+          <p>The goal in the gym is to keep muscle while the weight comes off. He lifts three days a week on progressive overload: the weight goes up whenever a lift allows it. Personal bests come regularly, and the clearest is on the pull-up bar. On November 23 he did three in a row from a dead hang, his first pull-ups in five years.</p>
+        </div>
+      </div>
+      <div class="ch-crab">
+        <div class="stage"><span data-crab="rope" data-max="5" data-label="The crab skipping rope"></span></div>
+        <p class="cap"><b>Sessions</b><span><span data-b="sessions">32</span> logged</span></p>
+      </div>
+    </div>
+    <div class="reel c5" aria-label="The gym floor">
+      <div class="station"><div class="stage"><span data-crab="squat" data-h="30" data-label="The crab squatting a barbell"></span></div><p class="cap"><b>Squat</b><span id="capSquat">65 lb</span></p></div>
+      <div class="station"><div class="stage"><span data-crab="dumbbell" data-h="30" data-label="The crab pressing two dumbbells"></span></div><p class="cap"><b>Press</b><span id="capPress">40s</span></p></div>
+      <div class="station"><div class="stage"><span data-crab="pullup" data-h="30" data-label="The crab doing pull-ups"></span></div><p class="cap"><b>Pull-up</b><span id="capPull">5/3/2</span></p></div>
+      <div class="station"><div class="stage"><span data-crab="bike" data-h="30" data-label="The crab on a spin bike in a sweatband"></span></div><p class="cap"><b>Ride</b><span id="capBike">best 282 kJ</span></p></div>
+      <div class="station"><div class="stage"><span data-crab="walk" data-h="30" data-label="The crab walking on a treadmill in headphones"></span></div><p class="cap"><b>Walk</b><span id="capWalk">13,287 a day</span></p></div>
+    </div>
+    <figure class="fig" style="margin-top:22px">
+      <div class="fig-head">
+        <div><h4>Loads, first session to latest</h4><p>Pounds. The orange dot is the latest session.</p></div>
+      </div>
+      <div class="lifts" id="liftGrid"></div>
+    </figure>
+
+    <div class="chapter-head pair" id="walking" style="margin-top:44px">
+      <div>
+        <h4 class="sub" style="margin-top:0">Walking</h4>
+        <div class="story" style="margin:0 0 16px">
+          <p>Alex uses a Peloton, but most of his calorie deficit comes from steps. He listens to audiobooks while he walks, and is cruising through the <i>Dungeon Crawler Carl</i> series.</p>
+        </div>
+        <div class="tiles t3" style="margin-bottom:0">
+          <div class="tile"><div class="tk">Steps a day</div><div class="tv"><span data-b="avgSteps" data-count>13,287</span></div><div class="ts">on <span data-b="stepDays">75</span> reported days</div></div>
+          <div class="tile"><div class="tk">In all</div><div class="tv"><span data-b="totalSteps" data-count>983,263</span></div><div class="ts">steps since Day 1</div></div>
+          <div class="tile hot"><div class="tk">Longest day</div><div class="tv"><span data-b="maxSteps" data-count>33,051</span></div><div class="ts" data-b="maxStepsNote">a half marathon, Nov 29</div></div>
+        </div>
+      </div>
+      <div class="ch-crab big">
+        <div class="stage">
+          <span data-crab="stroll" data-max="7" data-label="The crab out walking in headphones. In a thought bubble over its head, a cat in a tiara fires lasers from its eyes at a slime, and a ripped man with a bandana over his mouth, in a sleeveless leather jacket, a cape and heart boxers, barefoot, punches a horned monster with a spiked steel gauntlet"></span>
+        </div>
+        <p class="cap"><b>Outside</b><span>the audiobook, as he hears it</span></p>
+      </div>
+    </div>
+    <figure class="fig">
+      <div class="fig-head">
+        <div><h4>Steps by day</h4><p>Every step past 5,000 earns 0.045 calories.</p></div>
+      </div>
+      <div class="chart" id="stepChart"></div>
+    </figure>
+  </section>
+
+  <!-- ====================== body fat ====================== -->
+  <section class="chapter" id="body" aria-labelledby="h-body">
+    <div class="chapter-head bf-head">
+      <div class="bf-a">
+        <p class="eyebrow">Execution</p>
+        <h3 class="sec-t" id="h-body">Body fat</h3>
+        <p class="standfirst">The scale weighs everything. The tape measure says how much of it is fat.</p>
+        <div class="story">
+          <p>On Day 1 his waist measured <b><span data-b="waist0">43.0</span> inches</b>. At the last tape it was <b><span data-b="waist">38.0</span></b>.</p>
+          <p>The US Navy formula turns a tape measure into a body-fat percentage. It takes waist, neck and height, in inches:</p>
+        </div>
+      </div>
+      <!-- the classroom: the formula in chalk on a blackboard, and the crab with his tape standing in front of it -->
+      <div class="bf-room">
+        <div class="bf-wall">
+          <figure class="formula slate" id="slate">
+            <p class="slate-t">The US Navy formula</p>
+            <!-- typeset ahead of time, once for a desk and once for a phone: claudebod/tools/formula.cjs prints these two blocks -->
+            <div class="tex tex-wide"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mtext>body fat </mtext><mi mathvariant="normal">%</mi><mo>=</mo><mrow></mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mn>86.010</mn><mtext> </mtext><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mo stretchy="false">(</mo><mtext>waist</mtext><mo>−</mo><mtext>neck</mtext><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>−</mo><mn>70.041</mn><mtext> </mtext><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mo stretchy="false">(</mo><mtext>height</mtext><mo stretchy="false">)</mo><mo>+</mo><mn>36.76</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+            \text{body fat}\ \% ={}&amp; 86.010\,\log_{10}(\text{waist}-\text{neck})\\
+            &amp;-70.041\,\log_{10}(\text{height})+36.76
+            \end{aligned}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.7em;vertical-align:-1.1em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">body fat</span></span><span class="mspace"> </span><span class="mord">%</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"></span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mord">86.010</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord text"><span class="mord">waist</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord">neck</span></span><span class="mclose">)</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">70.041</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord text"><span class="mord">height</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">36.76</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span></span></span></span></span></span></span></div>
+            <div class="tex tex-narrow"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mtext>body fat </mtext><mi mathvariant="normal">%</mi><mo>=</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mspace width="1em"/><mphantom><mrow></mrow><mo>−</mo><mrow></mrow></mphantom><mn>86.010</mn><mtext> </mtext><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mo stretchy="false">(</mo><mtext>waist</mtext><mo>−</mo><mtext>neck</mtext><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mspace width="1em"/><mrow></mrow><mo>−</mo><mn>70.041</mn><mtext> </mtext><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mo stretchy="false">(</mo><mtext>height</mtext><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mspace width="1em"/><mrow></mrow><mo>+</mo><mn>36.76</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+            &amp;\text{body fat}\ \% =\\
+            &amp;\quad\phantom{{}-{}}86.010\,\log_{10}(\text{waist}-\text{neck})\\
+            &amp;\quad{}-70.041\,\log_{10}(\text{height})\\
+            &amp;\quad{}+36.76
+            \end{aligned}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:5.7em;vertical-align:-2.6em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.1em;"><span style="top:-5.1em;"><span class="pstrut" style="height:2.84em;"></span><span class="mord"></span></span><span style="top:-3.6em;"><span class="pstrut" style="height:2.84em;"></span><span class="mord"></span></span><span style="top:-2.1em;"><span class="pstrut" style="height:2.84em;"></span><span class="mord"></span></span><span style="top:-0.6em;"><span class="pstrut" style="height:2.84em;"></span><span class="mord"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.6em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.1em;"><span style="top:-5.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mord text"><span class="mord">body fat</span></span><span class="mspace"> </span><span class="mord">%</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span></span></span><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:1em;"></span><span class="mord" style="color:transparent;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin" style="color:transparent;">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord" style="color:transparent;"></span><span class="mord">86.010</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord text"><span class="mord">waist</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord">neck</span></span><span class="mclose">)</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:1em;"></span><span class="mord"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">70.041</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord text"><span class="mord">height</span></span><span class="mclose">)</span></span></span><span style="top:-0.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:1em;"></span><span class="mord"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">36.76</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.6em;"><span></span></span></span></span></span></span></span></span></span></span></span></div>
+            <figcaption><span class="lab">His tape on <span data-b="tapeDate">Dec 5</span></span><span class="vals"><span>waist <b data-b="waist">38.0</b></span><span>neck <b data-b="neck">16.5</b></span><span>height <b data-b="heightIn">70</b></span></span><span class="ans"><i aria-hidden="true">=</i><span class="vh">body fat </span><b><span data-b="bfTape">22.1</span>%</b><small>&plusmn;3</small></span></figcaption>
+          </figure>
+          <div class="bf-crab"><span id="tapeCrab"></span></div>
+        </div>
+        <p class="cap"><b>Waist</b><span><span data-b="waist0">43.0</span> &rarr; <span data-b="waist">39.5</span> in</span></p>
+      </div>
+      <div class="story bf-b">
+        <p>The answer is good to about three points either way. The goal in Phase 2 is to reach <b>10%</b>.</p>
+      </div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="tk">Day 1</div><div class="tv"><span data-b="bf0" data-count>29.2</span><small>%</small></div><div class="ts">by tape, Sep 14</div></div>
+      <div class="tile hot"><div class="tk">Today, estimated</div><div class="tv"><span data-b="bfNow" data-count>23.7</span><small>%</small></div><div class="ts">give or take 3 points</div></div>
+      <div class="tile"><div class="tk">Fat lost, by tape</div><div class="tv"><span data-b="fatLost" data-count>17.3</span><small>lb</small></div><div class="ts">of <span data-b="lost">24.0</span> on the scale</div></div>
+      <div class="tile"><div class="tk">The finish line</div><div class="tv">10<small>%</small></div><div class="ts">forecast <span data-b="bfEnd">Apr 11, 2027</span></div></div>
+    </div>
+    <figure class="fig">
+      <div class="fig-head">
+        <div><h4>Body fat, estimated</h4><p>Percent of body weight.</p></div>
+      </div>
+      <ul class="legend">
+        <li><i class="key-ring"></i>Tape reading</li>
+        <li><i class="key-est"></i>Estimate</li>
+        <li><i class="key-dash"></i>Forecast</li>
+        <li><i class="key-rib"></i>&plusmn;3 points</li>
+      </ul>
+      <div class="chart" id="bfChart"></div>
+      <figcaption>Between tapes the line follows the logged deficits, at 3,500 kcal a pound. Past today it follows the planned ones. Class names are the American Council on Exercise's, for men.</figcaption>
+    </figure>
+    <figure class="fig">
+      <div class="fig-head">
+        <div><h4>What the weight is made of</h4><p>Pounds of lean mass and of fat, estimated. Today is the 7-day average, <b><span data-b="avg7">193.3</span> lb</b>.</p></div>
+      </div>
+      <ul class="legend">
+        <li><i class="key-lean"></i>Lean</li>
+        <li><i class="key-fat"></i>Fat</li>
+      </ul>
+      <div class="chart" id="compChart"></div>
+    </figure>
+  </section>
+
+  <!-- ====================== report card ====================== -->
+  <section class="chapter" id="report" aria-labelledby="h-report">
+    <div class="chapter-head">
+      <div>
+        <p class="eyebrow">Execution</p>
+        <h3 class="sec-t" id="h-report">Report card</h3>
+        <p class="standfirst">Not every day is a winner: the Halloween party was a 1,565-calorie surplus. What matters is the trend.</p>
+      </div>
+      <div class="ch-crab">
+        <div class="stage"><span data-crab="coach" data-max="5" data-label="The crab in a cap, ticking boxes on a clipboard"></span></div>
+        <p class="cap"><b>Graded</b><span><span data-b="graded">74</span> days</span></p>
+      </div>
+    </div>
+    <figure class="fig">
+      <div class="fig-head">
+        <div><h4>Every morning, graded</h4><p>The day's deficit against the deficit planned for it.</p></div>
+      </div>
+      <div class="gridwrap">
+        <div class="chart" id="gridChart"></div>
+        <ul class="grade-row" aria-label="Days at each grade">
+          <li><span class="pill A">A</span><b data-b="gA">38</b><span class="gl">met the deficit</span></li>
+          <li><span class="pill B">B</span><b data-b="gB">20</b><span class="gl">three quarters</span></li>
+          <li><span class="pill C">C</span><b data-b="gC">9</b><span class="gl">half of it</span></li>
+          <li><span class="pill D">D</span><b data-b="gD">7</b><span class="gl">less, or a surplus</span></li>
+        </ul>
+      </div>
+      <ul class="grade-key">
+        <li><i class="kx"></i>not graded</li>
+        <li><i class="kp"></i>tally pending</li>
+        <li><i class="km"></i>missed weigh-in</li>
+      </ul>
+      <figcaption>One square a day, Monday on top. Tap a square for the day. <span data-b="logged">82</span> of <span data-b="span">82</span> mornings weighed.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================ data ============================================ -->
+  <div class="part" id="data">
+    <p class="part-k">3 of 3</p>
+    <h2 class="part-t" id="h-data">Data</h2>
+    <p class="part-d">Every number on this page. See every bite, sip, and step Alex took.</p>
+  </div>
+
+  <!-- ====================== a typical day ====================== -->
+  <section class="chapter" id="typical" aria-labelledby="h-typical">
+    <div class="chapter-head">
+      <div>
+        <p class="eyebrow">Data</p>
+        <h3 class="sec-t" id="h-typical">A typical day</h3>
+        <p class="standfirst">Every graded day is one brick, stacked where its number landed. The tallest stack is a typical day.</p>
+      </div>
+      <div class="ch-crab">
+        <div class="stage"><span data-crab="stack" data-max="5" data-label="The crab stacking blocks into a bar chart"></span></div>
+        <p class="cap"><b>Counted</b><span><span data-b="graded">75</span> graded days</span></p>
+      </div>
+    </div>
+    <div class="histos">
+      <figure class="fig hcard hc-pro" data-show="typ">
+        <div class="hc-head">
+          <span class="hc-i" id="hProteinIcon" aria-hidden="true"></span>
+          <div><h4>Protein</h4><p>Grams a day</p></div>
+        </div>
+        <div class="hc-rec" id="hProteinRec" role="group" aria-label="Protein: the typical day, the best and the worst"></div>
+        <div class="chart" id="hProtein"></div>
+      </figure>
+      <figure class="fig hcard hc-eat" data-show="typ">
+        <div class="hc-head">
+          <span class="hc-i" id="hIntakeIcon" aria-hidden="true"></span>
+          <div><h4>Food</h4><p>Calories eaten a day</p></div>
+        </div>
+        <div class="hc-rec" id="hIntakeRec" role="group" aria-label="Food: the typical day, the best and the worst"></div>
+        <div class="chart" id="hIntake"></div>
+      </figure>
+      <figure class="fig hcard hc-def" data-show="typ">
+        <div class="hc-head">
+          <span class="hc-i" id="hDeficitIcon" aria-hidden="true"></span>
+          <div><h4>Deficit</h4><p>Calories burned minus eaten</p></div>
+        </div>
+        <div class="hc-rec" id="hDeficitRec" role="group" aria-label="Deficit: the typical day, the best and the worst"></div>
+        <div class="chart" id="hDeficit"></div>
+      </figure>
+      <figure class="fig hcard hc-step" data-show="typ">
+        <div class="hc-head">
+          <span class="hc-i" id="hStepsIcon" aria-hidden="true"></span>
+          <div><h4>Steps</h4><p>Steps a day</p></div>
+        </div>
+        <div class="hc-rec" id="hStepsRec" role="group" aria-label="Steps: the typical day, the best and the worst"></div>
+        <div class="chart" id="hSteps"></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ====================== the logs ====================== -->
+  <section class="chapter" id="logs" aria-labelledby="h-logs">
+    <div class="chapter-head">
+      <div>
+        <p class="eyebrow">Data</p>
+        <h3 class="sec-t" id="h-logs">The logs</h3>
+        <p class="standfirst">Every number on this page, row by row.</p>
+      </div>
+      <div class="ch-crab">
+        <div class="stage"><span data-crab="carry" data-max="5" data-label="The crab carrying two boxes of paperwork"></span></div>
+        <p class="cap"><b>On file</b><span><span data-b="rowsAll">642</span> rows</span></p>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="seg" id="tblSeg" role="group" aria-label="Which log">
+        <button type="button" data-tab="weight" aria-pressed="true">Weight</button>
+        <button type="button" data-tab="food" aria-pressed="false">Food</button>
+        <button type="button" data-tab="lifts" aria-pressed="false">Lifts</button>
+        <button type="button" data-tab="past" aria-pressed="false">Before Day 1</button>
+      </div>
+      <div class="dl">
+        <a id="tblCsv" href="data/weight-log.csv" download>Download CSV</a>
+        <a href="data/claudebod-data.json" download>Everything (JSON)</a>
+      </div>
+    </div>
+    <div class="tablebox">
+      <div class="thead">
+        <span id="tblCount"></span>
+        <label><span class="vh">Filter the table</span><input type="search" id="tblFilter" placeholder="Filter: pizza, Lift B" autocomplete="off" enterkeyhint="search"></label>
+      </div>
+      <div class="tscroll" id="tbl"></div>
+      <div class="tfoot" id="tblMore"></div>
+    </div>
+  </section>
+
+  <!-- ====================== take it with you ====================== -->
+  <section class="chapter" id="take" aria-labelledby="h-take">
+    <div class="chapter-head">
+      <div>
+        <p class="eyebrow">Data</p>
+        <h3 class="sec-t" id="h-take">Take it with you</h3>
+        <p class="standfirst">The numbers are yours to download. So is the method.</p>
+      </div>
+    </div>
+    <div class="take">
+      <div class="take-card">
+        <h4>The data</h4>
+        <p>Every weigh-in, meal and lift on this page, as files.</p>
+        <ul class="dl-list">
+          <li><a href="data/weight-log.csv" download><b>Weight log</b><span>CSV</span></a></li>
+          <li><a href="data/food-log.csv" download><b>Food log</b><span>CSV</span></a></li>
+          <li><a href="data/exercise-log.csv" download><b>Exercise log</b><span>CSV</span></a></li>
+          <li><a href="data/history.csv" download><b>Readings since 2011</b><span>CSV</span></a></li>
+          <li><a href="data/claudebod-data.json" download><b>Everything</b><span>JSON</span></a></li>
+        </ul>
+      </div>
+      <div class="take-card yours">
+        <div class="stage"><span data-crab="file" data-max="5" data-label="The crab holding out a sheet of paper"></span></div>
+        <div>
+          <h4>Run your own</h4>
+          <p><b>ClaudeBod.md</b> is this project's method, written as a brief. Hand it to a Claude agent of your own: it asks about your goals and limits, draws up a plan, keeps the log, and can build you a page like this one.</p>
+          <a class="btn" href="ClaudeBod.md" download>Download ClaudeBod.md</a>
+        </div>
+        <div class="src">
+          <svg class="gh" viewBox="0 0 16 16" role="img" aria-label="GitHub"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+          <div>
+            <p><b>Want the page too?</b> Its code, every pixel of the crab and the script that builds it are on GitHub.</p>
+            <a class="btn btn-gh" href="https://github.com/athornton1618/claudebod" rel="noopener">Download the source code</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer class="end">
+  <div class="wrap">
+    <div class="zz"><span data-crab="mini" data-cls="is-walking" data-label="The crab, walking"></span></div>
+    <div>
+      <p class="fin">Come back tomorrow</p>
+      <p><b>This site updates daily.</b> Keep coming back to see Alex&rsquo;s progress in real time.</p>
+      <p>Claude Bod is a wing of <a href="/">The Hamlet Resort</a>. Guests are asked to return the dumbbells to the rack.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="crab.js"></script>
+<script src="claudebod.js"></script>
+</body>
+</html>
