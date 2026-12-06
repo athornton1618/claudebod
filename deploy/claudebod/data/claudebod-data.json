@@ -1,5 +1,5 @@
 {
- "built": "2026-12-06T01:44:03Z",
+ "built": "2026-12-06T01:46:05Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2073,19 +2073,19 @@
   {
    "date": "2026-12-05",
    "n": 83,
-   "intake": 2020,
-   "protein": 180,
+   "intake": 1750,
+   "protein": 159,
    "burn": 186,
    "base": 2190,
-   "deficit": 356,
+   "deficit": 626,
    "plan": 1175,
-   "grade": "D",
-   "sub": "deficit D, protein A",
+   "grade": "C",
+   "sub": "deficit C, protein B",
    "steps": 9124,
    "kj": null,
    "kind": "Road day",
    "assumed": false,
-   "note": "Road day with no lift. 9,124 steps. BBQ for dinner: ribs (the plate looks closer to half a rack), three smoked wings and a side of mac and cheese, plus two Fairlife shakes and the Kit Kat. Protein was fine; the ribs ate the deficit."
+   "note": "Road day with no lift. 9,124 steps. BBQ for dinner: a quarter rack of ribs (four meaty bones), three smoked wings and a side of mac and cheese, plus two Fairlife shakes and the Kit Kat."
   }
  ],
  "exercise_log": [
