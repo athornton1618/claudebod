@@ -1,5 +1,5 @@
 {
- "built": "2026-12-05T15:59:47Z",
+ "built": "2026-12-06T01:44:03Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2069,6 +2069,23 @@
    "kind": "Lift C",
    "assumed": false,
    "note": "Pulling came back after a week off for a sore elbow: pull-ups for sets of 5 and 3½. Then glute 107.5 for 3×10, incline press with the 45s (10, 10, 7), walking lunges with 25s and abdominal 70 for 3×12. 15,606 steps. Three Fairlife shakes, a salmon fillet, a brisket cup from Chipotle and the Kit Kat."
+  },
+  {
+   "date": "2026-12-05",
+   "n": 83,
+   "intake": 2020,
+   "protein": 180,
+   "burn": 186,
+   "base": 2190,
+   "deficit": 356,
+   "plan": 1175,
+   "grade": "D",
+   "sub": "deficit D, protein A",
+   "steps": 9124,
+   "kj": null,
+   "kind": "Road day",
+   "assumed": false,
+   "note": "Road day with no lift. 9,124 steps. BBQ for dinner: ribs (the plate looks closer to half a rack), three smoked wings and a side of mac and cheese, plus two Fairlife shakes and the Kit Kat. Protein was fine; the ribs ate the deficit."
   }
  ],
  "exercise_log": [
