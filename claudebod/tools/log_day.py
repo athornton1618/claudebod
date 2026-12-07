@@ -22,6 +22,11 @@ One object per day, one line each, sorted by date:
   assumed  optional, true only — no food report that day; the calendar's meals stand in, burn adjusted to what is known
            (steps, skipped sessions, rides at kJ-real). Added Oct 5 at Alex's request so the card can draw these days
            (distinctly) instead of a tick at zero. --assumed sets it; --reported clears it when a real tally replaces it.
+  away     optional: true if he spent the day away from home, false if he was home. Without it the build reads the
+           note ("Road day", "travel", "hotel", ...). While a trip may still be going on, the public page shows such
+           days with their numbers but no note and a neutral day type (tools/build_site.py, "TRAVEL"). Set it on
+           every day of a trip, the day he leaves and the day he gets back included: --away yes. --away no marks a day
+           at home; --away auto removes the field.
 
 The deficit is the coaching session's number, not the page's: the page only draws what is here, next to the plan.
 """
@@ -49,6 +54,7 @@ def save(rows):
         o = {k: r.get(k) for k in FIELDS}
         if r.get("assumed"): o["assumed"] = True   # optional: the calendar plan stands in for an unreported day (Alex's call, Oct 5)
         if r.get("say"): o["say"] = r["say"]       # optional: the readable sentence the page shows as the coach's note
+        if isinstance(r.get("away"), bool): o["away"] = r["away"]   # optional: a day away from home (Alex's privacy call, Dec 6)
         return o
     lines = [json.dumps(row(r), ensure_ascii=False, separators=(",", ":")) for r in rows]
     DAYS.write_text("[\n" + ",\n".join(lines) + "\n]\n")
@@ -64,6 +70,7 @@ def main():
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--assumed", action="store_true", help="mark the day as the calendar plan standing in for an unreported day")
     ap.add_argument("--reported", action="store_true", help="clear the assumed flag (a real tally replaced it)")
+    ap.add_argument("--away", choices=["yes", "no", "auto"], help="the day was spent away from home (yes), at home (no), or decide from the note (auto)")
     ap.add_argument("--delete", action="store_true")
     a = ap.parse_args()
     datetime.date.fromisoformat(a.date)
@@ -84,6 +91,9 @@ def main():
         else: new.pop("say", None)
     if a.assumed: new["assumed"] = True
     if a.reported: new.pop("assumed", None)
+    if a.away == "yes": new["away"] = True
+    elif a.away == "no": new["away"] = False
+    elif a.away == "auto": new.pop("away", None)
     if new["intake"] is None:
         sys.exit("--intake is required for a new day")
     if new["base"] is None:
