@@ -348,23 +348,54 @@ h1 .bod { color: var(--crab); }
 #lineChart, #lineCap { grid-area: 3 / 1; }
 #lineCap { align-self: end; margin: 0; }
 .s-pring { fill: var(--surface); stroke: var(--plan); stroke-width: 2; }   /* a day on the plan line: the one under the hairline, and the day the line was redrawn */
-/* the three views as one control: the frame, the three names, and a thumb that slides to the pressed one. The thumb
+/* a control with a sliding thumb (.seg.slide: this figure's three views, and the two views of a wall that turns into its
+   days): the frame, the names, and a thumb that slides to the pressed one. The thumb
    is a second copy of the names, dark on light, cut down to one button's box (clip-path, set by the script) */
-#lineSeg { position: relative; }
-#lineSeg button, #lineSeg .seg-thumb span { font-family: var(--mono); font-size: 12px; line-height: 1.2; letter-spacing: .05em; text-transform: uppercase; padding: 0 12px; white-space: nowrap; }
-#lineSeg button { min-height: 36px; }
-#lineSeg.is-live button[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
-#lineSeg.is-live button:hover { background: color-mix(in srgb, var(--crab) 22%, var(--surface)); }
-#lineSeg .seg-thumb { position: absolute; inset: 0; pointer-events: none; background: var(--ink); color: var(--paper); clip-path: inset(0 100% 0 0); }
-#lineSeg .seg-thumb span { position: absolute; top: 0; bottom: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; border-right: 2px solid transparent; }
-#lineSeg .seg-thumb span:last-child { border-right: 0; }
+.seg.slide { position: relative; }
+.seg.slide button, .seg.slide .seg-thumb span { font-family: var(--mono); font-size: 12px; line-height: 1.2; letter-spacing: .05em; text-transform: uppercase; padding: 0 12px; white-space: nowrap; }
+.seg.slide button { min-height: 36px; }
+.seg.slide.is-live button[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
+.seg.slide.is-live button:hover { background: color-mix(in srgb, var(--crab) 22%, var(--surface)); }
+.seg.slide .seg-thumb { position: absolute; inset: 0; pointer-events: none; background: var(--ink); color: var(--paper); clip-path: inset(0 100% 0 0); }
+.seg.slide .seg-thumb span { position: absolute; top: 0; bottom: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; border-right: 2px solid transparent; }
+.seg.slide .seg-thumb span:last-child { border-right: 0; }
 @media (max-width: 560px) {
   #lineFig .facts { order: 0; margin-left: 0; flex-basis: 100%; }                 /* a phone: the pace first, on its own line */
-  #lineSeg button, #lineSeg .seg-thumb span { font-size: 11.5px; letter-spacing: .02em; padding: 3px 6px; white-space: normal; }
-  #lineSeg button { min-height: 44px; }                       /* a thumb's width of target */
+  .seg.slide button, .seg.slide .seg-thumb span { font-size: 11.5px; letter-spacing: .02em; padding: 3px 6px; white-space: normal; }
+  .seg.slide button { min-height: 44px; }                       /* a thumb's width of target */
 }
-@media print { #lineSeg .seg-thumb { display: none; } }
+@media print { .seg.slide .seg-thumb { display: none; } }
 /* ============ end of the Phase 1 figure ============ */
+
+/* ============ A WALL THAT TURNS INTO ITS DAYS (.mo: the Steps and Deficit figures) ============
+   One figure, two views on one sliding control: the wall of bricks and the days in order. claudebod.js (morph, in
+   section 10) flies every brick to its date and back on its own clock; nothing here moves anything. The figure is a
+   grid so that its parts can be set out by width. Words that belong to one view ([data-in]) share a cell with the
+   other view's (.mo-swap) or keep their room in their row (the key), so the figure is one height in both views.
+   At rest the view comes from data-view on the figure; in flight the script sets each word's opacity. */
+.hcard.mo { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "seg" "rec" "keys" "chart"; grid-template-rows: auto auto auto auto 1fr; }
+.mo > .hc-head { grid-area: head; } .mo > .seg { grid-area: seg; justify-self: start; margin-bottom: 12px; } .mo > .hc-rec { grid-area: rec; }
+.mo > .legend { grid-area: keys; } .mo > .chart { grid-area: chart; }
+.mo-swap { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.mo-swap > * { grid-area: 1 / 1; min-width: 0; }
+.mo[data-view="wall"] [data-in="days"], .mo[data-view="days"] [data-in="wall"] { opacity: 0; visibility: hidden; }
+.mo .hc-head .mo-say { font-family: var(--body); font-size: 13.5px; line-height: 1.35; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.mo .mo-m { fill: var(--c); stroke: var(--surface); stroke-width: 0; } .mo .mo-m.neg { fill: var(--crit); }       /* a day's mark: a brick in the wall, a bar among the days, one colour in both */
+.mo-pick { fill: none; stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }   /* the brick under the pointer */
+@media (max-width: 560px) { .mo > .seg { justify-self: stretch; } .mo > .seg button { flex: 1 1 0; } }   /* on a phone the control is the card's width, in two halves */
+@media (min-width: 761px) {                                   /* the deficit, a full row: its name and the control side by side */
+  .hcard.mo-wide { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head seg" "rec rec" "keys keys" "chart chart"; grid-template-rows: auto auto auto 1fr; column-gap: 22px; }
+  .mo-wide > .seg { align-self: center; }
+}
+@media (min-width: 1020px) {                                  /* the steps, beside the walk: the same, once its column is wide enough */
+  .walk-row > .hcard.mo { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head seg" "rec rec" "chart chart"; grid-template-rows: auto auto 1fr; column-gap: 22px; }
+  .walk-row > .mo > .seg { align-self: center; }
+}
+@media (min-width: 1100px) {                                  /* the deficit on a desk: name, the three records and the control in one line over the plot */
+  .hcard.mo-wide { grid-template-columns: minmax(0, 320px) minmax(0, 1fr) auto; grid-template-areas: "head rec seg" "keys keys keys" "chart chart chart"; grid-template-rows: auto auto 1fr; align-items: center; }
+  .mo-wide > .hc-rec { margin-bottom: 12px; }
+}
+/* ============ end of the wall that turns into its days ============ */
 
 /* chart ink */
 .ax text { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
@@ -1441,10 +1472,6 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
   .walk-row .tv { font-size: 34px; }                             /* a million steps in half of 330 px */
 }
 .sub-d { margin: -4px 0 14px; max-width: 40rem; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
-.duet { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 22px; }
-.duet > .fig { display: flex; flex-direction: column; }
-.duet > .fig > .chart { margin-top: auto; }
-@media (max-width: 899px) { .duet { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 374px) {                                        /* the pair at three pixels a square: four no longer fit between the legs */
   .bf-wall { padding-bottom: 94px; }
   .bf-wall::before, .bf-wall::after { height: 100px; }

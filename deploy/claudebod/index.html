@@ -254,7 +254,7 @@
           <div data-view="plan"><h4>Weigh-ins against the plan</h4><p>Morning weight, pounds.</p></div>
           <div data-view="hs" aria-hidden="true"><h4>Every reading on file</h4><p>Pounds since 2011, on the BMI scale for 5′10″.</p></div>
         </div>
-        <div class="seg" id="lineSeg" role="group" aria-label="Chart range">
+        <div class="seg slide" id="lineSeg" role="group" aria-label="Chart range">
           <button type="button" data-mode="p1" aria-pressed="true">Phase&nbsp;1</button>
           <button type="button" data-mode="full" aria-pressed="false">All three phases</button>
           <button type="button" data-mode="hs" aria-pressed="false">Since high school</button>
@@ -411,28 +411,24 @@
       <div class="chart" id="hProtein"></div>
     </figure>
     </div>
-    <div class="duet">
-    <figure class="fig hcard hc-def" data-show="typ">
+    <figure class="fig hcard hc-def mo mo-wide" id="defFig" data-show="typ" data-view="wall">
       <div class="hc-head">
         <span class="hc-i" id="hDeficitIcon" aria-hidden="true"></span>
-        <div><h4>Deficit</h4><p>Calories burned minus eaten</p></div>
+        <div><h4>Deficit</h4><div class="mo-swap"><p data-in="wall">Calories burned minus eaten</p><p class="mo-say" data-in="days" aria-hidden="true">Calories: what the day burned, minus what he ate.</p></div></div>
+      </div>
+      <div class="seg slide" id="hDeficitSeg" role="group" aria-label="Deficit: the two views">
+        <button type="button" data-v="wall" aria-pressed="true">Stacked</button>
+        <button type="button" data-v="days" aria-pressed="false">Day by day</button>
       </div>
       <div class="hc-rec" id="hDeficitRec" role="group" aria-label="Deficit: the typical day, the best and the worst"></div>
-      <div class="chart" id="hDeficit"></div>
-    </figure>
-    <figure class="fig">
-      <div class="fig-head">
-        <div><h4>Deficit by day</h4><p>Calories: what the day burned, minus what he ate.</p></div>
-      </div>
       <ul class="legend">
         <li><i class="key-bar"></i>Deficit</li>
         <li><i class="key-neg"></i>Surplus</li>
-        <li><i class="key-asm"></i>Assumed day</li>
-        <li><i class="key-plan"></i>Planned</li>
+        <li data-in="days" aria-hidden="true"><i class="key-asm"></i>Assumed day</li>
+        <li data-in="days" aria-hidden="true"><i class="key-plan"></i>Planned</li>
       </ul>
-      <div class="chart" id="defChart"></div>
+      <div class="chart" id="hDeficit"></div>
     </figure>
-    </div>
   </section>
 
   <!-- ====================== workouts ====================== -->
@@ -498,21 +494,19 @@
         <div class="tile"><div class="tk">In all</div><div class="tv"><span data-b="totalSteps" data-count>983,263</span></div><div class="ts">steps since Day 1</div></div>
         <div class="tile hot"><div class="tk">Longest day</div><div class="tv"><span data-b="maxSteps" data-count>33,051</span></div><div class="ts" data-b="maxStepsNote">a half marathon, Nov 29</div></div>
       </div>
-      <figure class="fig hcard hc-step" data-show="typ">
+      <figure class="fig hcard hc-step mo" id="stepFig" data-show="typ" data-view="wall">
         <div class="hc-head">
           <span class="hc-i" id="hStepsIcon" aria-hidden="true"></span>
-          <div><h4>Steps</h4><p>Steps a day</p></div>
+          <div><h4>Steps</h4><div class="mo-swap"><p data-in="wall">Steps a day</p><p class="mo-say" data-in="days" aria-hidden="true">Every step past 5,000 earns 0.045 calories.</p></div></div>
+        </div>
+        <div class="seg slide" id="hStepsSeg" role="group" aria-label="Steps: the two views">
+          <button type="button" data-v="wall" aria-pressed="true">Stacked</button>
+          <button type="button" data-v="days" aria-pressed="false">Day by day</button>
         </div>
         <div class="hc-rec" id="hStepsRec" role="group" aria-label="Steps: the typical day, the best and the worst"></div>
         <div class="chart" id="hSteps"></div>
       </figure>
     </div>
-    <figure class="fig">
-      <div class="fig-head">
-        <div><h4>Steps by day</h4><p>Every step past 5,000 earns 0.045 calories.</p></div>
-      </div>
-      <div class="chart" id="stepChart"></div>
-    </figure>
   </section>
 
   <!-- ====================== body fat ====================== -->
