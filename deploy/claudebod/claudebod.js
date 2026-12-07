@@ -922,6 +922,55 @@
     svg.appendChild(mk("circle", { cx: X(bfEnd.d), cy: Y(bfEnd.bf), r: 4.5, class: "s-ring" }));
     label(svg, X(bfEnd.d) + 9, Y(10) + 4, "10%");
     label(svg, X(bfEnd.d) + 9, Y(10) + 18, fmt(bfEnd.iso, "md"), "lbl2");
+    // no key: a tape reading, the forecast and the margin are named where they stand, each in a place of its own. A name
+    // goes to the first of its spots that is clear of the plot's edges, the rings, the line, the class lines and the
+    // words already written; with no clear spot it is left out
+    var took = [[X(d0) + 7, Y(tape0.bf) - 26, X(d0) + 99, Y(tape0.bf) - 1], [X(bfNow.d) - 7, ty - 11, X(bfNow.d) + 90, Math.max(ty + 4, Y(bfNow.bf) + 7)]];
+    ZONES.forEach(function (z) {
+      var w = (phone ? z[1].split(" · ")[0] : z[1]).length * 6.8, x = z[2] === "r" ? x1 - 6 - w : m.l + 6, y = z[3] ? Y(z[0]) - 6 : Y(z[0]) + 13;
+      took.push([x - 2, y - 10, x + w + 2, y + 4]);
+    });
+    function name(text, spots) {                              // spots: [x of the left end, baseline]
+      var w = text.length * 6.7, i, b;
+      for (i = 0; i < spots.length; i++) {
+        b = [spots[i][0] - 2, spots[i][1] - 11, spots[i][0] + w + 2, spots[i][1] + 4];
+        if (b[0] >= m.l && b[2] <= x1 &&
+            [25, 18, 14, 10].every(function (v) { return Y(v) <= b[1] - 2 || Y(v) >= b[3] + 1; }) &&
+            D.tape.every(function (t) { var cx = X(dn(t.date)), cy = Y(t.bf); return cx + 6 <= b[0] || cx - 6 >= b[2] || cy + 6 <= b[1] || cy - 6 >= b[3]; }) &&
+            all.every(function (r) { var x = X(r.d), y = Y(r.bf); return x < b[0] || x > b[2] || y <= b[1] - 1 || y >= b[3] + 1; }) &&
+            took.every(function (o) { return o[2] <= b[0] || o[0] >= b[2] || o[3] <= b[1] || o[1] >= b[3]; })) {
+          took.push(b); return label(svg, spots[i][0], spots[i][1], text, "lbl2");
+        }
+      }
+      return null;
+    }
+    // the reading named is a middle one (the first and the last have labels of their own), the furthest off the line
+    // that has room: over a ring that is on the line or above it, under one that is below, and only then anywhere else
+    var mid = D.tape.slice(1, -1).map(function (t) {
+      var d = dn(t.date), e = EST.reduce(function (a, r) { return Math.abs(r.d - d) < Math.abs(a.d - d) ? r : a; }, EST[0]);
+      return { x: X(d), y: Y(t.bf), off: t.bf - e.bf };
+    }).sort(function (a, b) { return Math.abs(b.off) - Math.abs(a.off); });
+    function by(w) {
+      var first = [], rest = [];
+      mid.forEach(function (r) {
+        var up = [[r.x - w / 2, r.y - 11], [r.x - 2, r.y - 11], [r.x + 2 - w, r.y - 11]], dn2 = [[r.x - w / 2, r.y + 19], [r.x + 2 - w, r.y + 19], [r.x - 2, r.y + 19]];
+        first = first.concat((r.off > -.5 ? up : dn2).slice(0, 2)); rest = rest.concat(r.off > -.5 ? [up[2]].concat(dn2) : [dn2[2]].concat(up));
+      });
+      return first.concat(rest);
+    }
+    if (!name("tape reading", by(12 * 6.7))) name("tape", by(4 * 6.7));
+    // "forecast" over the dashes. The margin is written in the band, under the dashes, where the band is tall enough for a
+    // line of type from end to end (a desk); where it is not (a phone, where the band is steep) just under its lower edge
+    var MW = 9 * 6.7, FS = [.5, .4, .6, .3, .7];
+    function inBand(f) {
+      var r = FC[Math.floor(FC.length * f)], x0 = X(r.d) - MW / 2, a = FC.filter(function (q) { return X(q.d) >= x0; })[0], b = FC.filter(function (q) { return X(q.d) <= x0 + MW; }).pop();
+      var lo = b ? Y(b.bf) + 13 : 0, hi = a ? Y(a.bf - ERR) - 6 : -1;
+      return lo <= hi ? [x0, (lo + hi) / 2] : null;
+    }
+    if (FC.length > 3) {
+      name("forecast", [.34, .26, .42, .5, .2, .6].map(function (f) { var r = FC[Math.floor(FC.length * f)]; return [X(r.d) + 7, Y(r.bf) - 7]; }));
+      name("\u00b13 points", FS.map(inBand).filter(Boolean).concat(FS.map(function (f) { var r = FC[Math.floor(FC.length * f)]; return [X(r.d) - 4 - MW, Y(r.bf - ERR) + 13]; })));
+    } else name("\u00b13 points", [.5, .65, .35].map(function (f) { var r = EST[Math.floor(EST.length * f)]; return [X(r.d) - 4 - MW, Y(r.bf - ERR) + 13]; }));
     var cross = svg.appendChild(mk("line", { class: "cross", y1: m.t, y2: H - m.b, visibility: "hidden" }));
     var ring = svg.appendChild(mk("circle", { r: 6.5, class: "s-ring", "fill-opacity": 0, visibility: "hidden" }));
     hover(svg, function (ev) {
@@ -953,8 +1002,12 @@
       svg.appendChild(stagger(mk("rect", { x: lab, y: y, width: xl - lab, height: barH, class: "seg-lean grow" }), i));
       svg.appendChild(stagger(mk("rect", { x: xl + 2, y: y, width: Math.max(1, fw), height: barH, class: "seg-fat grow" }), i + 1.5));
       svg.appendChild(stagger(mk("text", { x: lab + 9, y: y + barH / 2 + 4, class: "lbl-in on-lean fade" }, f1(lean) + " lean"), i));
+      // the fat's pounds are always written: in the bar where they fit, beside it where there is room, and on the
+      // narrowest phones the number alone, in a bar that just holds it or beside one that does not
       if (fw >= 44) svg.appendChild(stagger(mk("text", { x: xl + 10, y: y + barH / 2 + 4, class: "lbl-in on-fat fade" }, f1(e.fat) + (fw >= 72 ? " fat" : "")), i + 1));
       else if (xt + 66 <= Wd) svg.appendChild(stagger(mk("text", { x: xt + 7, y: y + barH / 2 + 4, class: "lbl2 fade" }, f1(e.fat) + " fat"), i + 1));
+      else if (fw >= 33) svg.appendChild(stagger(mk("text", { x: xl + 2 + fw / 2, y: y + barH / 2 + 4, class: "lbl-in on-fat fade", "text-anchor": "middle" }, f1(e.fat)), i + 1));
+      else if (xt + 40 <= Wd) svg.appendChild(stagger(mk("text", { x: xt + 7, y: y + barH / 2 + 4, class: "lbl2 fade" }, f1(e.fat)), i + 1));
     });
     hover(svg, function (ev) {
       var p = px(svg, ev, Wd), i = Math.floor((p[1] - 2 + gap / 2) / (barH + gap)), r = rows[i]; if (!r) return api.hide();
@@ -964,6 +1017,150 @@
     }, function () { api.hide(); });
     return svg;
   });
+
+  // The body, tape by tape (#bfm). Alex stands with one square more on his middle for every pound between a morning's
+  // weight and the weight the forecast gives at 10% (crab.js: slim), and beside him is a tower with a slot for each of
+  // those pounds. From one tape to the next the squares that went leave his middle and fly to the tower: the first of
+  // them orange, for the fat the tape says he has lost, the rest white. The slots still empty are what is to come. The
+  // blackboard works the same tape: its date, waist, neck and answer tick along. One control, three places to stand:
+  // Day 1, the latest tape (where it rests, and all that reduced motion shows) and the 10% finish, which is a forecast
+  // and is drawn as one. Every number is the tape table's or the forecast's last row; a square is a rounded pound.
+  // The picture is a function of one number p, moved by script on one clock: 0 is Day 1, each whole number the next
+  // tape, and one past the last tape is the finish. bodyFig.__at(from, to, k) holds it part-way between two views.
+  var bodyFig = (function () {
+    var box = $("bfm"), pic = $("bfmPic"), tags = $("bfmTags"), segBox = $("bfmSeg"), nowEl = $("bfmNow"), slate = $("slate");
+    var T = D.tape.filter(function (t) { return t.lb != null && t.bf != null; });   // a tape on a morning without a weigh-in has no pounds to show
+    if (!box || !pic || !tags || !segBox || !window.Crab || !T.length) { if (box) box.hidden = true; return null; }
+    var L = T.length - 1, lb0 = T[0].lb, goal = FC.length && bfEnd.lb < T[L].lb ? bfEnd : null;
+    var N = clamp(Math.round(lb0) - Math.round(goal ? goal.lb : T[L].lb), 0, 70);
+    var S = T.map(function (t) { return { lb: t.lb, bf: t.bf, fat: t.lb * t.bf / 100, waist: t.waist, neck: t.neck, iso: t.date, gone: clamp(Math.round(lb0) - Math.round(t.lb), 0, N) }; });
+    if (goal) S.push({ lb: goal.lb, bf: 10, fat: goal.fat, iso: goal.iso, gone: N, fc: true });   // the finish line is 10%; the forecast's last row says when, and at what weight
+    var now = S[L], gNow = now.gone, lost = lb0 - now.lb, fatLost = S[0].fat - now.fat, nFat = clamp(Math.round(fatLost), 0, gNow);
+    var POS = goal ? [0, L, L + 1] : [0, L], STEP = Math.min(700, 3500 / Math.max(1, L)), LAST = 1800;   // ms from one tape to the next and from the last tape to the finish, when the story is told; a press goes at twice that
+    var svg = window.Crab.mount(pic, "slim", { value: N, max: 12 }); if (!svg) { box.hidden = true; return null; }
+    var who = svg.querySelector(".who"), tc = [].slice.call(svg.querySelectorAll(".tc")), tce = svg.querySelector(".tce"), VH = svg.__cb.h;
+    var sx = [], sl = [], fb = [], bx = [], by = [], tx = [], ty = [], hrow = [], was = [], i;
+    [].forEach.call(svg.querySelectorAll(".sx"), function (r) { sx[+r.getAttribute("data-i")] = r; });
+    [].forEach.call(svg.querySelectorAll(".sl"), function (r) { sl[+r.getAttribute("data-i")] = r; });
+    var xc = tc.length ? +tc[0].firstChild.getAttribute("x") : 0, tapeY = tc.length ? +tc[0].firstChild.getAttribute("y") : 0, hwWas = -1;
+    for (i = 0; i < N; i++) {
+      bx[i] = +sx[i].getAttribute("x"); by[i] = +sx[i].getAttribute("y"); tx[i] = +sl[i].getAttribute("x"); ty[i] = +sl[i].getAttribute("y");
+      hrow[i] = by[i] >= tapeY && by[i] <= tapeY + 2 ? Math.abs(bx[i] - xc) : 0;   // how far out it stands, if it is a square the tape goes over
+      fb[i] = svg.appendChild(mk("rect", { class: "fb " + (i < nFat ? "fat" : i < gNow ? "lean" : "soon"), visibility: "hidden" }));
+      was[i] = -1;
+    }
+    // a square in the tower is a brick: a screen pixel of gap on two sides, whatever the size of a square
+    function size() { var g = 1 - 1 / Math.max(2, svg.__cb.u || 6); sl.concat(fb).forEach(function (r) { r.setAttribute("width", g); r.setAttribute("height", g); }); }
+    // the blackboard's line, and the weight written beside the picture. The board is the latest tape's: if that tape has no
+    // weigh-in the figure stops at the one before it, and leaves the board as the bindings wrote it
+    var fc = slate && T[L].date === tapeN.date && slate.querySelector("figcaption"), eLab = fc && fc.querySelector(".lab"), eW = fc && fc.querySelector('[data-b="waist"]'), eN = fc && fc.querySelector('[data-b="neck"]'), eB = fc && fc.querySelector('[data-b="bfTape"]');
+    var eLb = nowEl && nowEl.querySelector("b > span"), eWhen = nowEl && nowEl.querySelector("b + span");
+    function put(el, txt) { if (el && el.textContent !== txt) el.textContent = txt; }
+    function when(st) { return st === now ? B.tapeWhen : st === S[0] ? "on Day 1, " + fmt(st.iso, "md") : "on " + fmt(st.iso, "md"); }
+    function draw(p) {
+      var j = clamp(Math.floor(p), 0, S.length - 2), a = S[j], b = S[Math.min(j + 1, S.length - 1)], s = a === b ? 0 : clamp(p - j, 0, 1);
+      var lo = Math.min(a.gone, b.gone), hi = Math.max(a.gone, b.gone), n = hi - lo, out = b.gone >= a.gone, W = .5, hw = 4, k, q, e;
+      for (i = 0; i < N; i++) {
+        if (i < lo) q = 1; else if (i >= hi) q = 0;
+        else {                                                // one of this stretch's squares: they go one after another, and come back last out first
+          k = out ? i - lo : hi - 1 - i; q = clamp(((s - (n > 1 ? k / (n - 1) : 0) * (1 - W)) / W), 0, 1); if (!out) q = 1 - q;
+        }
+        if (q === 0 && hrow[i] > hw) hw = hrow[i];
+        if (q === was[i]) continue;
+        if ((q > 0) !== (was[i] > 0)) { sx[i].setAttribute("visibility", q > 0 ? "hidden" : "visible"); fb[i].setAttribute("visibility", q > 0 ? "visible" : "hidden"); }
+        was[i] = q;
+        if (q > 0) {
+          e = q * q * (3 - 2 * q);
+          fb[i].setAttribute("x", (bx[i] + (tx[i] - bx[i]) * e).toFixed(3));
+          fb[i].setAttribute("y", (by[i] + (ty[i] - by[i]) * e - (4 + i % 4) * 4 * e * (1 - e)).toFixed(3));
+        }
+      }
+      if (hw !== hwWas) {                                     // the tape is as wide as he is where it goes round him
+        hwWas = hw; tc.forEach(function (g) { g.setAttribute("visibility", +g.getAttribute("data-h") <= hw ? "visible" : "hidden"); });
+        if (tce) tce.setAttribute("transform", "translate(" + (hw - 4) + " 0)");
+      }
+      svg.classList.toggle("is-up", p >= .5); svg.classList.toggle("is-fin", !!goal && p > L + .5);
+      if (who) who.style.opacity = goal && p > L ? (1 - .3 * clamp(p - L, 0, 1)).toFixed(3) : "";   // at the finish he is drawn fainter: he is not there yet
+      // the numbers tick from one tape's own figures to the next, half-way through the flight between them: nothing is
+      // shown that was not measured (or, at the finish, forecast). Nobody has taped the finish: its waist and neck are question marks
+      var near = s < .5 ? a : b;
+      put(eLab, near.fc ? "Forecast for " + fmt(near.iso, "mdy") : "His tape " + when(near));
+      put(eW, near.fc ? "?" : f1(near.waist)); put(eN, near.fc ? "?" : f1(near.neck)); put(eB, near.fc ? "10" : f1(near.bf));
+      put(eLb, f1(near.lb)); put(eWhen, near.fc ? "forecast" : near === S[0] ? "on Day 1" : "on " + fmt(near.iso, "md"));
+      if (nowEl) nowEl.classList.toggle("is-fc", !!near.fc);
+    }
+    // what stands beside the tower when nothing moves: each block of it named at its own height
+    function tag(a, b, kind, num, word) {
+      return '<p class="bfm-tag k-' + kind + '" data-y="' + ((ty[b - 1] + ty[a] + 1) / 2) + '"><i></i><b>' + num + "</b><span>" + word + "</span></p>";
+    }
+    function rest(v) {
+      var h = "", st = v ? now : S[0], g = v ? gNow : 0, LB = " <small>lb</small>";
+      if (goal && N) {
+        h += '<p class="bfm-tag k-flag" data-y="' + (ty[N - 1] - 5.5) + '"><b>10%</b><span>finish line</span></p>';
+        if (N > g) h += tag(g, N, "soon", f1(st.lb - goal.lb) + LB, v === 2 ? "still to come" : "to go");
+      }
+      if (v && gNow > nFat && lost - fatLost >= .05) h += tag(nFat, gNow, "lean", f1(lost - fatLost) + LB, "lean");
+      if (v && nFat) h += tag(0, nFat, "fat", f1(Math.min(fatLost, lost)) + LB, "fat, by tape");
+      tags.innerHTML = h; box.classList.remove("is-moving"); box.setAttribute("data-view", v); place();
+      svg.setAttribute("aria-label", v === 2 ? "The forecast for " + fmt(goal.iso, "mdy") + ": " + f1(goal.lb) + " lb at 10% body fat, with " + f1(now.lb - goal.lb) + " lb still to come off."
+        : "Alex " + (v ? "at his latest tape, " + fmt(now.iso, "md") : "on Day 1, " + fmt(S[0].iso, "md")) + ": " + f1(st.lb) + " lb, waist " + f1(st.waist) + " inches, " + f1(st.bf) + "% body fat by the tape." +
+          (v && lost > 0 ? " " + f1(lost) + " lb gone since Day 1, " + f1(Math.min(fatLost, lost)) + " of it fat." : "") + (goal ? " " + f1(st.lb - goal.lb) + " lb to go to the weight forecast at 10%." : ""));
+    }
+    function place() {                                         // each name at its block's height, and none on top of another
+      var H = tags.clientHeight, els = [].slice.call(tags.children), floor = H, top = nowEl ? nowEl.offsetHeight + 4 : 0, n, h, c;
+      if (!H) return;
+      for (n = els.length - 1; n >= 0; n--) {
+        h = els[n].offsetHeight; c = Math.max(top + h / 2, Math.min(+els[n].getAttribute("data-y") / VH * H, floor - h / 2));
+        els[n].style.top = Math.round(c - h / 2) + "px"; floor = c - h / 2 - 2;
+      }
+    }
+    // the control: a thumb that slides, and the clock
+    var view = 1, cur = POS[1], raf = 0, timer = 0, th = null, held = false;
+    if (!goal && segBox.children.length > 2) segBox.removeChild(segBox.lastElementChild);
+    segBox.children[1].textContent = fmt(now.iso, "md");
+    var slide = slideSeg(segBox, function () { th = slide.edges(slide.bs[view]); slide.clip(th[0], th[1]); });
+    function press(v) { slide.bs.forEach(function (b, n) { b.setAttribute("aria-pressed", n === v ? "true" : "false"); }); }
+    function tau(p) { return p <= L ? p * STEP : L * STEP + (p - L) * LAST; }
+    function untau(t) { return t <= L * STEP ? (STEP ? t / STEP : 0) : L + (t - L * STEP) / LAST; }
+    function halt() { dropFrame(raf); clearTimeout(timer); raf = timer = 0; }
+    function land(v) { halt(); cur = POS[v]; draw(cur); rest(v); th = slide.edges(slide.bs[v]); slide.clip(th[0], th[1]); }
+    function go(v, story) {
+      halt(); view = v; press(v);
+      var t0 = tau(cur), t1 = tau(POS[v]), dur = Math.abs(t1 - t0) * (story ? 1 : .5), start = Date.now(), from = th || slide.edges(slide.bs[v]), to = slide.edges(slide.bs[v]);
+      if (CALM || dur < 1) return land(v);
+      box.classList.add("is-moving");
+      (function tick() {
+        var k = Math.min(1, (Date.now() - start) / dur), m = Math.min(1, (Date.now() - start) / 280); m = m * m * (3 - 2 * m);
+        cur = untau(t0 + (t1 - t0) * k); draw(cur);
+        th = [from[0] + (to[0] - from[0]) * m, from[1] + (to[1] - from[1]) * m]; slide.clip(th[0], th[1]);
+        if (k < 1) raf = nextFrame(tick); else land(v);
+      })();
+      timer = setTimeout(function () { land(v); }, dur + 600);   // a tab in the background gets no frames: it still ends on the view
+    }
+    seg("bfmSeg", function (b) { go(slide.bs.indexOf(b)); });
+    size(); draw(cur); rest(1); slide.lay();
+    if ("ResizeObserver" in window) new ResizeObserver(function () { size(); place(); }).observe(pic); else window.addEventListener("resize", function () { size(); place(); });
+    window.addEventListener("load", place);
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(place);
+    // The story, once, when the picture is on screen: back to Day 1 for a beat, and then tape by tape to the latest. It
+    // waits for the chalk to be on the board (3.3 s from the board's arrival), so the numbers it moves are there to be seen
+    if (!CALM && L > 0) arrive(segBox, function () {
+      var tries = 0; if (held) return;
+      halt(); view = 0; press(0); cur = 0; draw(0); rest(0); th = slide.edges(slide.bs[0]); slide.clip(th[0], th[1]);
+      (function wait() {
+        if (++tries > 4 && (!slate || tries > 34 || (slate.__in && Date.now() - slate.__in >= 3300))) { timer = 0; return go(1, true); }
+        timer = setTimeout(wait, 200);
+      })();
+    });
+    box.__at = function (from, to, k) {                        // for checking the drawing: held k of the way from one view to another
+      k = clamp(k, 0, 1); held = true; halt(); view = to; press(to);
+      cur = untau(tau(POS[from]) + (tau(POS[to]) - tau(POS[from])) * k); draw(cur);
+      if (k <= 0) rest(from); else if (k >= 1) rest(to); else box.classList.add("is-moving");
+      th = slide.edges(slide.bs[to]); slide.clip(th[0], th[1]);
+      return cur;
+    };
+    return box;
+  })();
 
   // =====================================================================
   // 8 · today, the averages, the milestones
@@ -1010,7 +1207,7 @@
       else window.Crab.mount($("scaleCrab"), "cobweb", { value: missed, label: "The crab looking around nervously, among cobwebs" });
       window.Crab.mount($("dayScale"), "scale", { value: f1(last.lb), happy: happy, h: 30, label: "The crab on a scale" });
     }
-    if ($("slate")) arrive($("slate"), function (el) { el.classList.add("in"); });     // the chalk goes on when the board is first on screen
+    if ($("slate")) arrive($("slate"), function (el) { el.classList.add("in"); el.__in = Date.now(); });     // the chalk goes on when the board is first on screen (the body figure times itself by it)
     // the four pictures keep moving while the tile is on screen (they took turns for a day: "the icon animations aren always moving")
   })();
   // the Phase 1 timeline: the milestones that fall inside the phase, oldest first, then today, then the finish
@@ -1110,10 +1307,9 @@
   // ---------- the crab, everywhere else ----------
   if (window.Crab) {
     var gc = $("gradeCrab"); if (gc) window.Crab.mount(gc, "grade", { value: lastDay.grade || "A", h: 30, label: "The crab holding up the latest grade, " + (lastDay.grade || "none") });
-    // two of the pictures carry his real numbers: the scale under the blackboard reads what he weighed on the morning of the
-    // tape, and the step counter reaches the day's count. A scene that shows a number stands only where that number is real.
-    var tapeEl = document.querySelector(".bf-crab [data-crab]"), walkEl = document.querySelector("#recStep [data-crab]");
-    if (tapeEl && tapeN.lb != null) tapeEl.setAttribute("data-value", f1(tapeN.lb));
+    // one of the pictures carries his real number: the step counter reaches the day's count. A scene that shows a number
+    // stands only where that number is real.
+    var walkEl = document.querySelector("#recStep [data-crab]");
     if (walkEl && lastStep) {
       walkEl.setAttribute("data-value", lastStep.steps);
       walkEl.setAttribute("data-label", "Alex and the crab out walking. The crab carries the step counter, and it reaches " + int(lastStep.steps));

@@ -203,6 +203,7 @@
   ALEX_ARM.palm = [[15, 12, 2, 2], [17, 11, 2, 2], [19, 9, 2, 2], [21, 7, 2, 4]];   // up and out, the hand open: a high five
   ALEX_ARM.swing = [[13, 15, 2, 5], [15, 18, 2, 2]];                                  // bent at the elbow, the fist forward: mid-stride
   ALEX_ARM.curl = [[13, 15, 2, 5], [15, 14, 2, 6], [13, 13, 3, 2]];                     // the forearm folded up, the hand at the collarbone
+  ALEX_ARM.apart = [[15, 13, 2, 3], [17, 16, 2, 4], [18, 20, 2, 3]];                    // held away from his sides, as for a tape measure
   // a row of squares from one square to another, a square at a time
   function thread(x0, y0, x1, y1, cls) {
     var s = "", dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, e = dx - dy, e2;
@@ -1853,6 +1854,43 @@
         [pic(0), pic(1), pic(2), pic(3), pic(4), pix(X, Y, TOP, K) + R(7, 15, 1, 1, "o") + R(12, 15, 2, 1, "o")],
         [eatCrumbs(X + 1, Y + 3, -1, "o", "y"), eatCrumbs(X + 5, Y + 2, -1, "o", "y"), eatCrumbs(X + 9, Y + 1, -1, "o", "y"), eatCrumbs(X + 13, Y, -1, "o", "y"),
           eatCrumbs(X + 15, Y + 1, -1, "o", "y")]);
+    },
+    /* ===== his middle, a square to the pound (the Body fat figure; section 7 of claudebod.js moves the squares) =====
+       Alex with his arms held away from his sides, as for a tape, and the tape round him at the navel. o.value is how
+       many pounds there are between where he started and the finish (1 to 70): he is drawn with that many squares
+       more on his middle, a pair at a time from the navel outward, and beside him stands a tower with a slot for each
+       under a chequered flag. The squares (.sx) and the slots (.sl) are numbered in the order they leave him, the
+       outermost first; the tape's columns (.tc) are numbered outward from his middle. The picture holds no number.
+       Told no count, it is Alex as he is drawn everywhere else, and no tower. */
+    slim: function (o) {
+      var ax = 5, ay = 1, xc = ax + 7, tx = 27, n = Math.round(+o.value), CAP = { 15: 7, 16: 8, 17: 9, 18: 9, 19: 9, 20: 9, 21: 9, 22: 7, 23: 6, 24: 5 };
+      var list = [], r, h, k, extra = "", tape = "", tower = "", hw = 4, top, CHK = { "#": "ch", ".": "m" };
+      n = n > 0 && n <= 70 ? n : 0;
+      // every square his middle can take on one side, nearest the navel first: row r of his box, h squares out from his centre line.
+      // Under the belt (row 22 on) it counts for less, so the belly stands out over it and the hips stay narrow
+      for (r = 15; r <= 24; r++) for (h = (r < 18 ? 5 : 4) + 1; h <= CAP[r]; h++) list.push({ r: r, h: h, d: (h - 3) * (h - 3) * .83 + (r - 19.5) * (r - 19.5) * (r > 21 ? 1.8 : 1) });
+      list.sort(function (a, b) { return a.d - b.d || b.r - a.r; });
+      function sq(x, y, cls, i) { return '<rect x="' + x + '" y="' + y + '" width="1" height="1" class="' + cls + '" data-i="' + i + '"/>'; }
+      for (k = 0; k < n; k++) {
+        r = list[k >> 1];
+        extra += sq(k % 2 ? xc + r.h : xc - r.h, ay + r.r, (r.r > 21 ? "pa" : "te") + " sx", n - 1 - k);
+        if (r.r >= 19 && r.r <= 21) hw = Math.max(hw, r.h);
+      }
+      // the tape: three rows at the navel, as wide as he is there, marks on its top edge, the loose end hanging at one side
+      function col(x, j) { return R(x, ay + 19, 1, 2, "tm") + R(x, ay + 21, 1, 1, "tm2") + (j % 2 ? "" : R(x, ay + 19, 1, j % 4 ? 1 : 2, "e")); }
+      for (h = 0; h <= hw; h++) tape += '<g class="tc" data-h="' + h + '">' + col(xc - h, h) + (h ? col(xc + h, h) : "") + "</g>";
+      tape += '<g class="tce" transform="translate(' + (hw - 4) + ' 0)">' + R(xc + 5, ay + 19, 1, 3, "tm") +   // the loose end sways a square out and back
+        frames(R(xc + 5, ay + 22, 1, 2, "tm") + R(xc + 5, ay + 24, 1, 1, "r"), R(xc + 6, ay + 22, 1, 2, "tm") + R(xc + 6, ay + 24, 1, 1, "r")) + "</g>";
+      for (k = 0; k < n; k++) tower += sq(tx + k % 3, ay + 35 - Math.floor(k / 3), "sl", k);
+      if (n) {
+        top = ay + 35 - Math.ceil(n / 3);                  // the row over the tower's top one
+        tower += R(tx + 2, top - 6, 1, 7, "k") +           // the pole, and the flag on it: its free end dips and lifts
+          pix(tx, top - 6, ["#.", ".#", "#."], CHK) + frames(pix(tx - 2, top - 6, ["#.", ".#", "#."], CHK), pix(tx - 2, top - 5, ["#.", ".#", "#."], CHK));
+      }
+      return { w: 31, h: 37, label: "Alex with a tape measure round his middle" + (n ? ", and beside him a tower of squares under a chequered flag" : ""), html:
+        G("who", G("a-rest", alexArm(-1, ax, ay, "apart") + alexArm(1, ax, ay, "apart")) + G("a-flex", alexArm(-1, ax, ay, "flex") + alexArm(1, ax, ay, "flex")) +
+          alexBody(ax, ay) + extra + tape + alexEyes(ax, ay, "f") + alexMouth(ax, ay) + G("m-grin", R(ax + 5, ay + 7, 1, 1, "mo") + R(ax + 9, ay + 7, 1, 1, "mo")) +
+          G("sl-bl", R(ax + 5, ay + 5, 1, 1, "sk") + R(ax + 9, ay + 5, 1, 1, "sk"))) + tower };
     },
     /* the mark in the bar: two dumbbells held up. While the page scrolls he does a set instead (.is-busy), a
        different one for each section (data-act picks .rp-1 to .rp-6): dumbbell press, squat, jumping jacks,

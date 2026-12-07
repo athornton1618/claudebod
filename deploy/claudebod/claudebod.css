@@ -209,24 +209,19 @@ h1 .bod { color: var(--crab); }
 .formula .tex-narrow { display: none; }
 @media (max-width: 600px) { .formula .tex-wide { display: none; } .formula .tex-narrow { display: block; } }
 
-/* The formula is chalked on a blackboard, the one from The deal (same slate, same wood, same chalks), and the two of
-   them stand under it with the tape. On a desk the board is the right-hand column and the text runs down the left;
-   in one column the board comes between the paragraph that introduces it and the one that reads the answer.
+/* The formula is chalked on a blackboard, the one from The deal (same slate, same wood, same chalks), with one tape
+   worked through it under the formula. Beside it stands the body figure (#bfm, below), which says which tape that is.
+   On a desk (from 940 px) the head is two columns: the text, the board and what the answer is worth on the left; the
+   body and what the weight is made of on the right, in the wider half. Below that the two wrappers dissolve and the
+   pieces are put in reading order: in one column to 760 px, the body straight under the board that works its tape;
+   from 761 to 939 px the body beside the board, and the rest under the two.
    The chalk goes on when the board is first on screen: the formula is wiped in from the left, then his numbers, then
-   the answer. A board 470 px wide or more sets the answer beside his numbers, where the slate was empty, which keeps
-   the board about as tall as the text beside it; a narrower one keeps the answer on its own line. */
-.bf-head { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "a room" "b room"; grid-template-rows: auto 1fr; gap: 0 40px; align-items: start; }
-.bf-a { grid-area: a; } .bf-b { grid-area: b; margin-top: .75em; }
-.bf-room { grid-area: room; align-self: start; container-type: inline-size; }
-/* The board stands on two long legs, and Alex and the crab stand on the floor in front of it, between them (crab.js:
-   duoTape, 68 squares by 38). The floor is 132 px under the board at four pixels a square and 94 px at three, which
-   leaves Alex's head just over the chalk ledge and nothing written behind either of them. */
-.bf-wall { position: relative; padding: 0 8px 132px; border-bottom: 3px solid var(--iron); }
-.bf-wall::before, .bf-wall::after { content: ""; position: absolute; bottom: 0; width: 8px; height: 138px; background: #a8713d; box-shadow: inset -2px 0 0 #74491f; }   /* the stand's two legs */
-.bf-wall::before { left: 7%; } .bf-wall::after { right: 7%; }
-.bf-crab { position: absolute; z-index: 2; left: 50%; bottom: 0; width: 272px; margin-left: -136px; }
-.bf-crab .stage { border-bottom: 0; }                              /* the room's floor is the wall's own line */
-.bf-room .cap { margin-top: 7px; }
+   the answer. A board 470 px wide or more (one column, 600 px up) sets the answer beside his numbers, where the slate
+   was empty; a narrower one keeps the answer on its own line. */
+.bf-head { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 40px; align-items: start; }   /* the body gets the wider half */
+.bf-l, .bf-r { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.bf-head .bf-b, .bf-head .bf-made { margin: 0; }
+.bf-room { container-type: inline-size; padding: 0 8px 16px; }    /* the frame's edge and the chalk ledge hang out of the slate's box */
 .slate { position: relative; z-index: 1; margin: 0; padding: 18px 24px 22px; color: #f3f1e7; background-color: #25382f;
   background-image: linear-gradient(101deg, transparent 0 14%, rgba(243, 241, 231, .035) 14% 37%, transparent 37% 58%, rgba(243, 241, 231, .03) 58% 81%, transparent 81%);   /* where it was last wiped */
   border: 8px solid #a8713d; box-shadow: 0 0 0 2px #74491f, inset 0 0 0 2px #1b2a23; }
@@ -241,6 +236,7 @@ h1 .bod { color: var(--crab); }
 .slate .vals { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 27px; line-height: .8; letter-spacing: .04em; }
 .slate .vals > span { white-space: nowrap; }
 .slate .vals b, .slate .ans b { font-weight: 400; color: #ffd95e; }
+.slate .vals b[data-b="waist"], .slate .vals b[data-b="neck"] { display: inline-block; min-width: 1.62em; }   /* as wide as the widest reading, so the row breaks the same way at every tape and at the finish's question marks */
 .slate .ans { display: flex; align-items: flex-end; gap: 10px; margin: 5px 0 0; font-size: 62px; line-height: .74; }
 .slate .ans i { font-style: normal; }
 .slate .ans b { padding-bottom: 5px; border-bottom: 6px double #ffd95e; }
@@ -263,14 +259,22 @@ h1 .bod { color: var(--crab); }
 }
 @keyframes chalk-on { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @media print { .slate * { visibility: visible !important; } }
-@media (max-width: 899px) {                                 /* one column: the text, the board, then what the answer is worth */
-  .bf-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "a" "room" "b"; grid-template-rows: auto; gap: 18px; }
-  .bf-room { max-width: 620px; align-self: start; width: 100%; }
-  .bf-b { margin: 0; }
+@media (max-width: 939px) {                                 /* one column: the text, the board, the body, then what the answer is worth */
+  .bf-head { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .bf-l, .bf-r { display: contents; }                       /* the five pieces in one column, the body straight under the board that works its tape */
+  .bf-a { order: 1; } .bf-room { order: 2; } .bfm { order: 3; } .bf-b { order: 4; } .bf-made { order: 5; }
+  .bf-a, .bf-room, .bfm, .bf-b, .bf-made { min-width: 0; }
+  .bf-room, .bfm, .bf-made { max-width: 620px; width: 100%; box-sizing: border-box; }
+}
+@media (min-width: 761px) and (max-width: 939px) {            /* a tablet: the body stands beside the board that works its tape; the rest runs under the two */
+  .bf-head { grid-template-columns: minmax(391px, 11fr) minmax(0, 9fr); gap: 18px 28px; }   /* 391: the narrowest board that holds the formula's two long lines */
+  .bf-a, .bf-b, .bf-made { grid-column: 1 / -1; }
+  .bf-room { grid-column: 1; align-self: start; }
+  .bfm { grid-column: 2; align-self: start; }
+  .bf-room, .bfm, .bf-made { max-width: none; }
 }
 @media (max-width: 600px) {
-  .bf-wall { padding: 0 4px 132px; }
-  .bf-wall::before, .bf-wall::after { height: 138px; width: 6px; }
+  .bf-room { padding: 0 4px 14px; }
   .slate { padding: 14px 14px 16px; border-width: 6px; }
   .slate::after { left: -10px; right: -10px; bottom: -18px; }
   .slate-t { font-size: 24px; margin-bottom: 12px; }
@@ -280,6 +284,60 @@ h1 .bod { color: var(--crab); }
   .slate .ans { font-size: clamp(44px, 14vw, 56px); }
   .slate .ans small { font-size: 22px; padding-bottom: 7px; }
 }
+/* ==== Body fat: the body, tape by tape (#bfm; section 7 of claudebod.js; the picture is crab.js: slim) ====
+   A control, then the picture with a column beside it: that morning's weight at the top, and the names of the
+   tower's blocks, each placed by script at its block's height (the column is exactly as tall as the picture). The
+   picture's box (.bfm-pic) is given a width and crab.js picks the size of a square from it: 7 px on a 390 px phone,
+   8 on a desk. Nothing here changes height from one view to the next. */
+.bfm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.bfm > .seg { justify-self: start; }
+.bfm-stage { display: flex; align-items: stretch; gap: 0 12px; border-bottom: 3px solid var(--iron); }
+.bfm-pic { flex: 0 0 auto; width: min(62%, 310px); }
+.bfm-side { position: relative; flex: 1 1 0; min-width: 0; container-type: inline-size; }
+.bfm-tags { position: absolute; inset: 0; }
+.bfm .cap { margin: -3px 0 0; }
+.bfm-now { position: absolute; top: 0; left: 0; right: 0; margin: 0; display: grid; justify-items: start; gap: 5px; font-family: var(--mono); font-size: 11px; line-height: 1.15; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+.bfm-now b { font-family: var(--display); font-weight: 400; font-size: 46px; line-height: .7; letter-spacing: .02em; color: var(--ink); white-space: nowrap; }
+.bfm-now b small { margin-left: 4px; font-size: 24px; color: var(--ink-2); }
+.bfm-now.is-fc > span { margin: -2px 0 0 -1px; padding: 2px 5px 1px; border: 1px dashed var(--muted); }   /* a forecast is boxed in dashes, as the phases to come are */
+.bfm-tag { position: absolute; left: 0; right: 0; margin: 0; display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 2px 7px; align-items: center;
+  font-family: var(--mono); font-size: 11px; line-height: 1.15; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+.bfm-tag i { grid-row: 1 / 3; width: 10px; height: 10px; background: var(--scale); }
+.bfm-tag b { grid-column: 2; font-family: var(--display); font-weight: 400; font-size: 28px; line-height: .74; letter-spacing: .03em; color: var(--ink); }
+.bfm-tag b small { margin-left: 3px; font-size: 17px; color: var(--ink-2); }
+.bfm-tag span { grid-column: 2; }
+.bfm-tag.k-lean i { background: var(--iron); }
+.bfm-tag.k-soon i { background: color-mix(in srgb, var(--ink) 20%, transparent); }
+.bfm-tag.k-flag { grid-template-columns: minmax(0, 1fr); }
+.bfm-tag.k-flag b, .bfm-tag.k-flag span { grid-column: 1; }
+.bfm[data-view="2"] .bfm-stage { border-bottom-style: dashed; }   /* at the finish the floor is dashed too: nobody stands there yet */
+.bfm.is-moving .bfm-tags { visibility: hidden; }              /* while the squares fly the names are away; they come back on the new count */
+/* the picture's own states: a slot, a brick of fat, a brick of the rest, a brick still to come; the grin from the second tape on; the flex at the finish */
+.sc-slim .sl { fill: var(--ink); fill-opacity: .2; }
+.sc-slim .fb.fat { fill: var(--scale); } .sc-slim .fb.lean { fill: var(--iron); } .sc-slim .fb.soon { fill: var(--scale); fill-opacity: .36; }
+.sc-slim.is-up .m-grin, .sc-slim.is-fin .a-flex { opacity: 1; }
+.sc-slim.is-fin .a-rest { opacity: 0; }
+@container (min-width: 216px) {                              /* room beside the tower: a name is one line, and so is the weight */
+  .bfm-tag { display: flex; align-items: baseline; gap: 8px; font-size: 12px; }
+  .bfm-tag i { flex: none; align-self: center; }
+  .bfm-tag b { font-size: 32px; }
+  .bfm-now { display: flex; align-items: baseline; gap: 10px; font-size: 12px; }
+  .bfm-now b { font-size: 56px; } .bfm-now b small { font-size: 28px; }
+}
+@media (min-width: 940px) {                                   /* two columns: ten pixels a square from the first of them, and the caption shares the control's row */
+  .bfm-pic { width: min(67%, 310px); }
+  .bfm { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .bfm > .seg { grid-area: 1 / 1; } .bfm > .cap { grid-area: 1 / 2; justify-self: end; margin: 0; } .bfm > .bfm-stage { grid-area: 2 / 1 / 3 / 3; }
+}
+@media (max-width: 560px) { .bfm > .seg { justify-self: stretch; } .bfm > .seg button { flex: 1 1 0; } }
+@container (max-width: 111px) {                               /* a narrow strip beside the tower (a 320 px phone, the narrowest tablet): smaller type, so that every name stays on one line */
+  .bfm-tag { grid-template-columns: 8px minmax(0, 1fr); gap: 1px 5px; font-size: 9.5px; letter-spacing: .02em; }
+  .bfm-tag i { width: 8px; height: 8px; }
+  .bfm-tag b { font-size: 21px; white-space: nowrap; } .bfm-tag b small { font-size: 14px; margin-left: 2px; }
+  .bfm-now { font-size: 10px; letter-spacing: .02em; }
+  .bfm-now b { font-size: 36px; } .bfm-now b small { font-size: 19px; }
+}
+/* end: #bfm */
 .katex { font: normal 1.21em KaTeX_Main, "Times New Roman", serif; line-height: 1.2; position: relative; text-indent: 0; text-rendering: auto; }
 .katex * { border-color: currentColor; }
 .katex .katex-mathml { position: absolute; -webkit-clip-path: inset(50%); clip-path: inset(50%); padding: 0; border: 0; height: 1px; width: 1px; overflow: hidden; }
@@ -1455,11 +1513,6 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
   .walk-row .tv { font-size: 38px; }                             /* a million steps beside their name in 330 px */
 }
 .sub-d { margin: -4px 0 14px; max-width: 40rem; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
-@media (max-width: 374px) {                                        /* the pair at three pixels a square: four no longer fit between the legs */
-  .bf-wall { padding-bottom: 94px; }
-  .bf-wall::before, .bf-wall::after { height: 100px; }
-  .bf-crab { width: 204px; margin-left: -102px; }
-}
 @media (max-width: 374px) { .soon-card .sec-t { font-size: 46px; } }
 @media (max-width: 339px) { .soon-card { grid-template-columns: 94px minmax(0, 1fr); } }   /* the picture at two pixels a square, so the name still fits beside it */
 /* end: data */
@@ -1961,4 +2014,10 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 @keyframes hf-4 { 0% { opacity: 0; } 66.667% { opacity: 1; } 75%, 100% { opacity: 0; } }
 @keyframes hf-5 { 0% { opacity: 0; } 83.333% { opacity: 1; } 91.667%, 100% { opacity: 0; } }
 .sc-eatCarrot .hf-1 { animation: hf-1 var(--cb-loop) steps(1, end) infinite; } .sc-eatCarrot .hf-2 { animation: hf-2 var(--cb-loop) steps(1, end) infinite; } .sc-eatCarrot .hf-3 { animation: hf-3 var(--cb-loop) steps(1, end) infinite; } .sc-eatCarrot .hf-4 { animation: hf-4 var(--cb-loop) steps(1, end) infinite; } .sc-eatCarrot .hf-5 { animation: hf-5 var(--cb-loop) steps(1, end) infinite; }
+/* slim (the Body fat figure): he blinks, the flag stirs and the tape's loose end sways. Everything else in it is moved by section 7 of claudebod.js,
+   which also says when the flexed arms and the grin show; left alone he stands with his arms out and a straight face */
+.sc-slim { --cb-loop: 4.8s; --cb-t: .8s; }
+.sc-slim .a-flex, .sc-slim .m-grin, .sc-slim .sl-bl { opacity: 0; }
+.sc-slim .sl-bl { animation: sl-blink 4.8s steps(1, end) infinite; }
+@keyframes sl-blink { 0%, 91% { opacity: 0; } 92%, 96% { opacity: 1; } 97%, 100% { opacity: 0; } }
 /* end: scenes */
