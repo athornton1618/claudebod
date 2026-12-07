@@ -142,7 +142,6 @@
   var pulls = byMove["Pull-up"] || [], kjs = D.days.filter(function (r) { return r.kj; });
   var lowPast = OLD.reduce(function (a, b) { return b.lb < a.lb ? b : a; }, OLD[0] || { lb: last.lb, iso: last.date });
   var stepDays = D.days.filter(function (r) { return r.steps != null; });
-  var topStep = stepDays.reduce(function (a, b) { return b.steps > a.steps ? b : a; }, stepDays[0]);
   var nowClass = bmiClass(last.lb);
   var B = {
     day: S.day, latest: f1(last.lb), latestDate: fmt(last.date),
@@ -151,8 +150,8 @@
     vsLine: last.vs == null ? "past the end of the line" : Math.abs(last.vs) < 0.05 ? "exactly on the line" : f1(Math.abs(last.vs)) + " lb " + (last.vs < 0 ? "under" : "over") + " the line",
     logged: S.logged, span: S.span, streakNote: S.missed.length ? S.missed.length + " missed since Day 1" : "none missed since Day 1",
     tallied: S.tallied, reported: S.reported, deficit: int(S.deficit), planned: int(S.planned), fat: f1(S.deficit / 3500),
-    avgIntake: int(S.avgIntake), avgProtein: S.avgProtein, avgSteps: int(S.avgSteps), totalSteps: int(S.totalSteps), maxSteps: int(S.maxSteps),
-    maxStepsNote: topStep ? "on " + fmt(topStep.date, "md") : "", sessions: S.sessions, kitkatDays: S.kitkatDays, pizzaDays: S.pizzaDays, fairlife: S.fairlife,
+    avgIntake: int(S.avgIntake), avgProtein: S.avgProtein, avgSteps: int(S.avgSteps), totalSteps: int(S.totalSteps),
+    sessions: S.sessions, kitkatDays: S.kitkatDays, pizzaDays: S.pizzaDays, fairlife: S.fairlife,
     gA: S.grades.A || 0, gB: S.grades.B || 0, gC: S.grades.C || 0, gD: (S.grades.D || 0) + (S.grades.F || 0),
     graded: (S.grades.A || 0) + (S.grades.B || 0) + (S.grades.C || 0) + (S.grades.D || 0) + (S.grades.F || 0), toP2: Math.max(0, P2START - TODAY),
     goal2: Math.round(M.goal2), goal3: Math.round(M.goal3), stepDays: S.stepDays, avg7: f1(bfNow.lb),
@@ -853,7 +852,6 @@
   function dayTitle(r) { return fmt(r.date, "long") + " · Day " + r.n; }
 
   var defs = D.days.map(function (r) { return r.deficit; }), plans = D.days.map(function (r) { return r.plan || 0; });
-  var worst = D.days.reduce(function (a, b) { return b.deficit < a.deficit ? b : a; }, D.days[0]);
 
   // =====================================================================
   // 6 · the lifts: small multiples
@@ -1136,43 +1134,149 @@
   // =====================================================================
   // 10 · a typical day: the graded days, a brick each, stacked into bins
   // =====================================================================
-  // One brick is one graded day, stacked in its bin. Three flags take turns over the stacks: the typical day (the
-  // median), the best one and the worst one. The buttons above the chart say the same three numbers and pick a flag.
-  // A day that was never graded is not in the plot at all: it was not a day he could have played better, and left in
-  // it sits further out than the day the "worst" flag points at.
-  var GLYPH = { best: ["X..X..X", "XX.X.XX", "XXXXXXX", "XXXXXXX"], worst: [".XXX.", "X.X.X", "XXXXX", ".XXX.", ".X.X."] };
-  function glyph(kind) {
-    var rows = GLYPH[kind], d = "";
-    rows.forEach(function (r, j) { for (var i = 0; i < r.length; i++) if (r.charAt(i) === "X") d += "M" + i + " " + j + "h1v1h-1z"; });
-    return '<svg class="gl gl-' + kind + '" viewBox="0 0 ' + rows[0].length + " " + rows.length + '" width="' + rows[0].length * 2 + '" height="' + rows.length * 2 +
-      '" shape-rendering="crispEdges" aria-hidden="true"><path d="' + d + '"/></svg>';
+  // One brick is one graded day, stacked in its bin. Three facts are written on the wall itself and stand still: the
+  // typical day (the median, a line through the wall with its number), and the best day and the worst, each a flag on
+  // its brick with the number and the date. The latest day's brick is lit and tagged with the word the cards at the
+  // head of each section use for it (Today, Yesterday, a weekday). Alex, Dec 6 2026: "the tiles for that take up a ton
+  // of space. just annotate the histogram in place rather than animating that. also, highlight the box corresponding
+  // to the most recent data, either today or yesterday". Best is the most protein, the fewest calories, the biggest
+  // deficit, the most steps. A day that was never graded is not in the plot at all: it was not a day he could have
+  // played better, and left in it sits further out than the day the "worst" flag points at.
+  var GLYPH = { best: ["X..X..X", "XX.X.XX", "XXXXXXX", "XXXXXXX"], worst: [".XXX.", "X.X.X", "XXXXX", ".XXX.", ".X.X."] };   // a crown, a skull
+  function glyphPath(kind) {
+    var d = "";
+    GLYPH[kind].forEach(function (r, j) { for (var i = 0; i < r.length; i++) if (r.charAt(i) === "X") d += "M" + i + " " + j + "h1v1h-1z"; });
+    return d;
   }
-  // what a wall is built from: the graded days sorted into bins, the three records, and the buttons that name them
+  // what a record's flag may say, fullest first: its mark, the number, the date (and among the days what kind of day it
+  // was, where there is room). c is what saying less costs. On a wide plot that is more than any pole is long: the date
+  // is written wherever it fits at all. On a narrow one the date is worth 40 px of pole and no more: it is written where
+  // it can sit by its mark, and left to the tooltip where it would hang high over the plot. The mark is the last thing to
+  // go, since a bare number over a brick does not say whether it is the best day or the worst
+  function recVars(kind, num, date, narrow, note) {
+    var gw = GLYPH[kind][0].length * 1.5 + 4, list = [];
+    if (!narrow && note) list.push({ g: kind, t: num + " \u00b7 " + note + ", " + date });
+    list.push({ g: kind, t: num + " \u00b7 " + date }, { g: kind, t: num }, { t: num, c: 6e3 });
+    list.forEach(function (v, i) { v.w = Math.ceil(v.t.length * 7 + (v.g ? gw : 0)); if (v.c == null) v.c = i * (narrow ? 40 : 1e3); });
+    return list;
+  }
+  // the latest day's tag: the word on the cards at the head of each section, and a short form for where there is no room
+  function tagVars(iso) {
+    var t = dayTab(iso), brief = t === "Yesterday" ? "Yest." : DAYS.indexOf(t) >= 0 ? t.slice(0, 3) : t;
+    return (brief === t ? [t] : [t, brief]).map(function (x, i) { return { t: x.toUpperCase(), w: Math.ceil(x.length * 6.6 + 8), c: i * 1e3 }; });
+  }
+  // Flags: the labels that stand on the marks they name (the best day, the worst day, the latest day), in a wall and
+  // among the days. A flag is its words beside the top of a pole, or over it, and the pole down to a tip over its mark.
+  // It sits as low as it can without touching a mark, a line or another label; which side of its pole the words go on,
+  // and how much they say, is the arrangement of all the flags together that keeps them clear, says the most, and then
+  // has the shortest poles (every arrangement is tried: three flags, five ways to hang the words, four wordings at
+  // most). Where nothing fits, a flag is left out sooner than drawn over something: the latest day's tag first (its
+  // brick stays lit), a record's last. The tooltip and the figure's description still say all of it.
+  //   flags: [{ key, cx, ty, vars, tag, ride, down, half }]. vars: what it may say, fullest first ({ t, w, g }). tag: a
+  //     filled tag, not words. ride: the index of the flag whose label this one sits on, when both name the same
+  //     mark. down: a bar that hangs under the zero line; it is named beside its end, with no pole (half: half its width).
+  //   env: { x0, x1, y0, up(xa, xb), down(xa, xb), boxes }. The room, the top of the tallest mark under a span (the
+  //     bottom of the lowest, for down), and what else to keep clear of ([xa, ya, xb, yb, a pole may cross it]).
+  //   cls: more classes for each flag (" fade": it comes in after the bricks, on arrival).
+  function plant(g, flags, env, cls) {
+    var LH = 13, A = 5, pick = [], win = null;                 // five ways to hang the words: right of the pole, left of it, or over it (centred, or reaching left, or right)
+    flags.forEach(function (f) { f.vars = f.vars.concat({ none: 1, w: 0, c: f.tag ? 2e4 : 5e4 }); });   // the last wording of all is none
+    function hit(a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
+    function fit(x, w) { return Math.max(env.x0, Math.min(env.x1 - w, x)); }
+    // the flag on the tallest mark is set first, and one that shares its mark straight after it: a flag on a short stack can
+    // always go up and over, one on a tall stack has nowhere else to be
+    var order = [];
+    flags.map(function (f, i) { return i; }).filter(function (i) { return flags[i].ride == null; }).sort(function (a, b) { return flags[a].ty - flags[b].ty; })
+      .forEach(function (i) { order.push(i); flags.forEach(function (f, j) { if (f.ride === i) order.push(j); }); });
+    function lay() {
+      var boxes = env.boxes.slice(), cost = 0, out = [];
+      order.forEach(function (i) {
+        var f = flags[i], v = f.vars[Math.floor(pick[i] / A)]; if (v.none) { cost += v.c; out[i] = null; return; }
+        var w = v.w, host = f.ride != null ? out[f.ride] : null, a = host ? host.a : pick[i] % A, side = f.down && !host, over = a > 1, xa, xb, edge, turn, j, box, to;
+        if (host) {
+          xa = host.a > 1 ? fit(host.xa + (host.xb - host.xa - w) / 2, w) : host.a ? host.xb - w : host.xa; edge = host.edge - LH - 3;
+          if (!host.side) edge = Math.min(edge, env.up(xa - 2, xa + w + 2) - 4); else if (env.down(xa - 2, xa + w + 2) > edge - LH) cost += 1e5;
+        }
+        else if (side) { xa = a ? f.cx - f.half - 6 - w : f.cx + f.half + 6; edge = f.ty; if (over) cost += 1e6; }
+        else {
+          xa = a === 0 ? f.cx + 6 : a === 1 ? f.cx - 6 - w : fit(a === 2 ? f.cx - w / 2 : a === 3 ? f.cx - w + 7 : f.cx - 7, w);
+          if (over && (f.cx < xa + 4 || f.cx > xa + w - 4)) cost += 1e6;                // the pole must come out from under its words
+          edge = Math.min(env.up(xa - 2, xa + w + 2) - 4, f.ty - 9);
+          if (a === 2) for (turn = 0; turn < 3; turn++) {                                // words centred over their pole step aside from what stands beside them, sooner than go up over it
+            for (box = null, j = 0; j < boxes.length && !box; j++) if (hit([xa - 3, edge - LH - 2, xa + w + 3, edge + 2], boxes[j])) box = boxes[j];
+            to = !box ? null : box[0] > f.cx ? box[0] - 3.01 - w : box[2] < f.cx ? box[2] + 3.01 : null;
+            if (to == null || to < env.x0 || to + w > env.x1 || f.cx < to + 4 || f.cx > to + w - 4) break;
+            xa = to; edge = Math.min(env.up(xa - 2, xa + w + 2) - 4, f.ty - 9);
+          }
+        }
+        xb = xa + w;
+        if (xa < env.x0 || xb > env.x1) cost += 1e6;                                     // off the plot
+        if (side && env.down(xa - 2, xb + 2) > edge - LH) cost += 1e5;                   // a bar hangs into it
+        for (turn = 0; turn < 8; turn++) {                                               // up, over whatever is in the way
+          for (box = null, j = 0; j < boxes.length && !box; j++) if (hit([xa - 3, edge - LH - 2, xb + 3, edge + 2], boxes[j])) box = boxes[j];
+          if (!box) break;
+          if (side) { cost += 1e5; break; }
+          edge = box[1] - 3;
+        }
+        if (turn === 8 || edge - LH < env.y0) cost += 1e6;                               // out of the top
+        if (!side && !host) {                                                            // its pole may not run through a label, and a short pole is a good one
+          boxes.forEach(function (b) { if (!b[4] && hit([f.cx - 2, edge, f.cx + 2, f.ty - 9], b)) cost += 1e5; });
+          cost += f.ty - edge;
+        }
+        cost += v.c + (side ? [.5, 0][a] || 0 : [0, .5, 1, 1.5, 1.5][a]);
+        out[i] = { a: a, xa: xa, xb: xb, edge: edge, v: v, pole: !side && !host, over: over, side: side };
+        boxes.push([xa, edge - LH, xb, edge]);
+        if (!side && !host) boxes.push([f.cx - 2, over ? edge : edge - LH, f.cx + 2, f.ty]);
+      });
+      return { cost: cost, out: out };
+    }
+    (function next(i) {
+      if (i === flags.length) { var r = lay(); if (!win || r.cost < win.cost) win = r; return; }
+      flags[i].vars.forEach(function (v, n) { for (var a = 0; a < (v.none || flags[i].ride != null ? 1 : A); a++) { pick[i] = n * A + a; next(i + 1); } });
+    })(0);
+    win.out.forEach(function (p, i) {
+      if (!p) return;
+      var f = flags[i], fg = g.appendChild(stagger(mk("g", { class: "flag f-" + f.key + (cls || "") }), 3 + i)), x = p.xa, gk = p.v.g, y1 = p.over ? p.edge + 1 : p.edge - LH + 1;
+      if (p.pole) {
+        if (f.ty - 9 - y1 > 1) fg.appendChild(mk("line", { x1: f.cx, x2: f.cx, y1: y1, y2: f.ty - 9, class: "h-pole" }));
+        fg.appendChild(mk("path", { d: "M" + (f.cx - 4) + " " + (f.ty - 9) + "h8l-4 6z", class: "h-tip" }));
+      }
+      if (f.tag) {
+        fg.appendChild(mk("rect", { x: x, y: p.edge - LH, width: p.v.w, height: LH, class: "tag-bg" }));
+        fg.appendChild(mk("text", { x: x + p.v.w / 2, y: p.edge - 3.5, "text-anchor": "middle", class: "tag-tx" }, p.v.t));
+        return;
+      }
+      if (gk) {
+        fg.appendChild(mk("path", { d: glyphPath(gk), transform: "translate(" + x + " " + (p.edge - 4 - GLYPH[gk].length * 1.5) + ") scale(1.5)", class: "gl-" + gk, "shape-rendering": "crispEdges" }));
+        x += GLYPH[gk][0].length * 1.5 + 4;
+      }
+      label(fg, x, p.edge - 3, p.v.t, "lbl");
+    });
+  }
+  // what a wall is built from: the graded days sorted into bins, the typical day, the two records and the latest day
   function wallStats(id, o) {
     var rows = D.days.filter(function (r) { return !r.assumed && r.grade && o.value(r) != null; }).map(function (r) { return { v: o.value(r), date: r.date, r: r }; })
       .sort(function (a, b) { return a.v - b.v; });
     if (!rows.length || !$(id)) return null;
     var N = rows.length, med = N % 2 ? rows[(N - 1) / 2].v : (rows[N / 2 - 1].v + rows[N / 2].v) / 2;
-    var best = o.up ? rows[N - 1] : rows[0], worst = o.up ? rows[0] : rows[N - 1];
+    var best = o.up ? rows[N - 1] : rows[0], worst = o.up ? rows[0] : rows[N - 1], now = rows.filter(function (q) { return q.date === lastDay.date; })[0] || null;
     var lo = Math.floor(rows[0].v / o.bin) * o.bin, hi = (Math.floor(rows[N - 1].v / o.bin) + 1) * o.bin, n = Math.round((hi - lo) / o.bin), bins = [], i;
     for (i = 0; i < n; i++) bins.push([]);
     function binOf(v) { return Math.min(n - 1, Math.floor((v - lo) / o.bin)); }
     rows.forEach(function (r) { bins[binOf(r.v)].push(r); });
-    [worst, best].forEach(function (r) { var b = bins[binOf(r.v)]; b.splice(b.indexOf(r), 1); b.push(r); });         // a record sits on top of its stack, where it can be pointed at
+    // a brick that is pointed at sits on top of its stack: the latest day, and a record over it if they share one
+    [now, worst, best].forEach(function (r) { if (!r) return; var b = bins[binOf(r.v)]; b.splice(b.indexOf(r), 1); b.push(r); });
     var top = Math.max.apply(null, bins.map(function (b) { return b.length; })), ystep = top > 30 ? 10 : top > 12 ? 5 : top > 6 ? 2 : 1;
-    var FLAGS = [["typ", "Typical", med, "median"], ["best", "Best", best.v, fmt(best.date, "md")], ["worst", "Worst", worst.v, fmt(worst.date, "md")]];
-    var rec = $(id + "Rec");
-    if (rec) rec.innerHTML = FLAGS.map(function (f) {
-      return '<button type="button" data-flag="' + f[0] + '" aria-pressed="' + (f[0] === "typ") + '"><span class="rk">' + (GLYPH[f[0]] ? glyph(f[0]) : "") + f[1] +
-        '</span><b class="rv">' + o.num(f[2]) + (o.unit ? "<small>" + o.unit + "</small>" : "") + '</b><span class="rd">' + f[3] + "</span></button>";
-    }).join("");
-    return { rows: rows, N: N, med: med, best: best, worst: worst, lo: lo, hi: hi, n: n, bins: bins, binOf: binOf, ystep: ystep, yhi: Math.ceil(top / ystep) * ystep, FLAGS: FLAGS,
-      label: o.name + " on " + N + " graded days, one brick a day: from " + o.fmt(rows[0].v) + " to " + o.fmt(rows[N - 1].v) + ". Typical day " + o.fmt(med) +
-        ". Best " + o.fmt(best.v) + " on " + fmt(best.date, "md") + ", worst " + o.fmt(worst.v) + " on " + fmt(worst.date, "md") + "." };
+    // the same facts in a sentence, for a reader who cannot see the flags
+    var facts = "Typical graded day " + o.fmt(med) + ", best " + o.fmt(best.v) + " on " + fmt(best.date, "md") + ", worst " + o.fmt(worst.v) + " on " + fmt(worst.date, "md") +
+      (now ? ", " + dayWord(now.date) + " " + o.fmt(now.v) : "") + ".";
+    return { rows: rows, N: N, med: med, best: best, worst: worst, now: now, lo: lo, hi: hi, n: n, bins: bins, binOf: binOf, ystep: ystep, yhi: Math.ceil(top / ystep) * ystep, facts: facts,
+      label: o.name + " on " + N + " graded days, one brick a day, from " + o.fmt(rows[0].v) + " to " + o.fmt(rows[N - 1].v) + ". " + facts };
   }
-  // everything of a wall but its bricks: the count grid and the round figures under it (into `under`), the three flags and
-  // the line the days are measured against (into `over`, which is drawn after the bricks). It returns where a brick goes
-  function wallFrame(under, over, W, o, Wd, H, m) {
+  // everything of a wall but its bricks: the count grid and the round figures under it (into `under`); the typical line,
+  // the line the days are measured against, and the flags on the best day, the worst and the latest (into `over`, which
+  // is drawn after the bricks). It returns where a brick goes
+  function wallFrame(under, over, W, o, Wd, H, m, fade) {
     var lo = W.lo, hi = W.hi, n = W.n, bins = W.bins, pw = Wd - m.l - m.r, bw = pw / n, gap = bw > 12 ? 2 : 1, pitch = Math.max(3, Math.floor((H - m.t - m.b) / W.yhi)), Y0 = H - m.b;
     var X = function (v) { return m.l + (v - lo) / (hi - lo) * pw; }, Y = function (c) { return Y0 - c * pitch; };
     yGrid(under, Y, 0, W.yhi, W.ystep, m.l, Wd - m.r, function (v) { return v; }, true);
@@ -1184,45 +1288,60 @@
       g.appendChild(mk("text", { x: flush ? Wd - m.r : tx, y: H - m.b + 15, "text-anchor": flush ? "end" : "middle" }, o.tick(v)));
     }
     function edges(k) { var a = Math.round(X(lo + k * o.bin) + gap / 2), b = Math.round(X(lo + (k + 1) * o.bin) - gap / 2); return [a, Math.max(2, b - a)]; }
-    // the three flags: a pole from the top margin down to the median, or to the top of the record's stack
-    W.FLAGS.forEach(function (f) {
-      var isMed = f[0] === "typ", r = f[0] === "best" ? W.best : W.worst, k = isMed ? 0 : W.binOf(r.v), e = isMed ? null : edges(k);
-      var x = isMed ? X(W.med) : e[0] + e[1] / 2, yTo = isMed ? Y0 : Y(bins[k].length) - 3, text = f[1].toLowerCase() + " " + o.fmt(f[2]), tw = text.length * 7;
-      var fg = over.appendChild(mk("g", { class: "flag f-" + f[0] })), right = x + 6 + tw < Wd - 2;
-      fg.appendChild(mk("line", { x1: x, x2: x, y1: 4, y2: yTo - (isMed ? 0 : 5), class: isMed ? "h-med" : "h-pole" }));
-      if (!isMed) fg.appendChild(mk("path", { d: "M" + (x - 4) + " " + (yTo - 6) + "h8l-4 6z", class: "h-tip" }));
-      label(fg, right ? x + 6 : x - 6, 15, text, "lbl", right ? "start" : "end");
-    });
-    // a line the days are measured against, where there is one. Its name goes on the side with the shorter stacks, and is
-    // drawn after the flags so that a pole passes behind it
+    // the typical day: a line through the wall at the median, its number in the top margin
+    var xm = X(W.med), tt = "typical " + o.fmt(W.med), tw = tt.length * 7, right = xm + 6 + tw < Wd - 2, fg = over.appendChild(stagger(mk("g", { class: "flag f-typ" + (fade || "") }), 2));
+    fg.appendChild(mk("line", { x1: xm, x2: xm, y1: 2, y2: Y0, class: "h-med" }));
+    label(fg, right ? xm + 6 : xm - 6, 13, tt, "lbl", right ? "start" : "end");
+    var boxes = [[xm - 3, 0, xm + 3, Y0], right ? [xm + 4, 1, xm + 8 + tw, 16] : [xm - 8 - tw, 1, xm - 4, 16]];
+    // a line the days are measured against, where there is one. Its name goes on the side with the shorter stacks
     if (o.ref != null && o.ref > lo && o.ref < hi) {
       var rk = W.binOf(o.ref), tall = function (a, b) { var t = 0; for (var q = Math.max(0, a); q <= Math.min(n - 1, b); q++) t = Math.max(t, bins[q].length); return t; };
-      var left = tall(rk - 3, rk - 1) <= tall(rk, rk + 2), rw = o.refName.length * 6.7 + 5;
-      if (X(o.ref) - rw < m.l + 3) left = false; else if (X(o.ref) + rw > Wd - m.r) left = true;         // and never over the axis figures or off the plot
-      over.appendChild(mk("line", { x1: X(o.ref), x2: X(o.ref), y1: Y(W.yhi) - 2, y2: Y0, class: "h-ref", "stroke-dasharray": "2 3" }));
-      label(over, X(o.ref) + (left ? -5 : 5), Y(W.yhi) + 10, o.refName, "lbl2", left ? "end" : "start");
+      var left = tall(rk - 3, rk - 1) <= tall(rk, rk + 2), rw = o.refName.length * 6.7 + 5, xr = X(o.ref);
+      if (xr - rw < m.l + 3) left = false; else if (xr + rw > Wd - m.r) left = true;                     // and never over the axis figures or off the plot
+      over.appendChild(mk("line", { x1: xr, x2: xr, y1: Y(W.yhi) - 2, y2: Y0, class: "h-ref", "stroke-dasharray": "2 3" }));
+      label(over, xr + (left ? -5 : 5), Y(W.yhi) + 10, o.refName, "lbl2", left ? "end" : "start");
+      boxes.push(left ? [xr - 5 - rw, Y(W.yhi) - 1, xr - 3, Y(W.yhi) + 13] : [xr + 3, Y(W.yhi) - 1, xr + 5 + rw, Y(W.yhi) + 13]);
     }
+    // the flags: the best day and the worst on their bricks, and the latest day's tag (on a record's flag when it shares
+    // the stack). A pole stands on the middle of its stack. Two flagged stacks side by side lean their poles apart, so
+    // that on a narrow wall the words of one still fit between the two; and no pole runs along the typical line
+    var marked = [W.best, W.worst].concat(W.now ? [W.now] : []).map(function (q) { return W.binOf(q.v); });
+    function spot(q) {
+      var k = W.binOf(q.v), e = edges(k), cx = e[0] + e[1] / 2, lean = Math.max(0, Math.min(e[1] / 2 - 4, (64 - bw) / 2));
+      if (marked.indexOf(k + 1) >= 0 && marked.indexOf(k - 1) < 0) cx -= lean; else if (marked.indexOf(k - 1) >= 0 && marked.indexOf(k + 1) < 0) cx += lean;
+      if (Math.abs(cx - xm) < 8) cx = Math.max(e[0] + 2, Math.min(e[0] + e[1] - 2, xm + (cx >= xm ? 9 : -9)));   // a pole never runs along the typical line
+      return { cx: cx, ty: Y(bins[k].length) };
+    }
+    var narrow = Wd < 440, flags = [["best", W.best], ["worst", W.worst]].map(function (p) {
+      var s = spot(p[1]); return { key: p[0], cx: s.cx, ty: s.ty, vars: recVars(p[0], o.fmt(p[1].v), fmt(p[1].date, "md"), narrow) };
+    });
+    if (W.now) {
+      var sn = spot(W.now), kn = W.binOf(W.now.v);
+      flags.push({ key: "now", tag: true, cx: sn.cx, ty: sn.ty, vars: tagVars(W.now.date), ride: kn === W.binOf(W.best.v) ? 0 : kn === W.binOf(W.worst.v) ? 1 : null });
+    }
+    plant(over, flags, { x0: m.l, x1: Wd - m.r, y0: 1, boxes: boxes,
+      up: function (xa, xb) { var t = Y0, k, e; for (k = 0; k < n; k++) { e = edges(k); if (bins[k].length && e[0] < xb && e[0] + e[1] > xa) t = Math.min(t, Y(bins[k].length)); } return t; } }, fade);
     return { Y: Y, Y0: Y0, bw: bw, pitch: pitch, edges: edges };
   }
-  function binTip(W, o, k) {                                   // what a stack says: its range, how many days, and a record if it holds one
+  function binTip(W, o, k) {                                   // what a stack says: its range, how many days, and a record or the latest day if it holds one
     var b = W.bins[k], note = [];
     if (b.indexOf(W.best) >= 0) note.push("The best day, " + fmt(W.best.date, "md") + ": " + o.fmt(W.best.v) + ".");
     if (b.indexOf(W.worst) >= 0) note.push("The worst day, " + fmt(W.worst.date, "md") + ": " + o.fmt(W.worst.v) + ".");
+    if (W.now && b.indexOf(W.now) >= 0) { var t = dayTab(W.now.date), md = fmt(W.now.date, "md"); note.push((t === md ? md : t + ", " + md) + ": " + o.fmt(W.now.v) + "."); }
     return { title: o.range(W.lo + k * o.bin, W.lo + (k + 1) * o.bin), rows: [["Days", b.length], ["Share", Math.round(b.length / W.N * 100) + "%"]], note: note.join(" ") };
   }
   function bricks(id, o) {
     var W = wallStats(id, o); if (!W) return;
     chart(id, function (Wd, api) {
-      var m = { l: 26, r: 8, t: 34, b: 24 }, H = m.t + 150 + m.b;
+      var m = { l: 26, r: 8, t: 40, b: 24 }, H = m.t + 150 + m.b;
       var svg = mk("svg", { viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img", "aria-label": W.label });
       var under = svg.appendChild(mk("g")), hl = svg.appendChild(mk("rect", { class: "band", visibility: "hidden" }));
-      var wall = svg.appendChild(mk("g", { class: "wall", "shape-rendering": "crispEdges" })), f = wallFrame(under, svg, W, o, Wd, H, m), seq = 0;
+      var wall = svg.appendChild(mk("g", { class: "wall", "shape-rendering": "crispEdges" })), f = wallFrame(under, svg, W, o, Wd, H, m, " fade"), seq = 0;
       hl.setAttribute("y", f.Y(W.yhi)); hl.setAttribute("width", f.bw); hl.setAttribute("height", f.Y0 - f.Y(W.yhi));
       W.bins.forEach(function (b, k) {
         var e = f.edges(k), neg = o.neg && o.neg(W.lo + k * o.bin);
         b.forEach(function (r, j) {
-          var cls = "bk" + (neg ? " bk-neg" : "") + (r === W.best ? " bk-best" : "") + (r === W.worst ? " bk-worst" : "");
-          wall.appendChild(stagger(mk("rect", { x: e[0], y: f.Y(j + 1) + 1, width: e[1], height: f.pitch - 1, class: cls }), seq++));
+          wall.appendChild(stagger(mk("rect", { x: e[0], y: f.Y(j + 1) + 1, width: e[1], height: f.pitch - 1, class: "bk" + (neg ? " bk-neg" : "") + (r === W.now ? " bk-new" : "") }), seq++));
         });
       });
       hover(svg, function (ev) {
@@ -1246,15 +1365,17 @@
   //   eased, on a slight arc), the days' furniture arrives (.80 to .96) and last the days that are not in the
   //   wall (assumed or ungraded ones, from .90). The way back is the same film run backwards, so a press in mid-flight
   //   simply turns k round. The SVG is one height in both views; words that differ by view share their cells
-  //   ([data-in] in the markup). fig.__at(k) holds the flight at k for a headless frame.
+  //   ([data-in] in the markup). The typical day, the best, the worst and the latest are marked in both views: flags on
+  //   the wall, and a level and flags among the days; the latest day's mark is lit all the way, so the eye can follow it.
+  //   fig.__at(k) holds the flight at k for a headless frame.
   function morph(id, o) {
     var W = wallStats(id, o), box = $(id); if (!W || !box) return;
     var fig = box.parentNode, segBox = $(id + "Seg"), dd = o.days, T = 1700, F0 = .08, F1 = .9, FL = .28;
-    var st = { k: 0, to: 0, tk: 0 }, G = null, raf = 0, guard = 0, last = 0, inWall = {}, fly = [], only = [], none = [], byN = {};
+    var st = { k: 0, to: 0, tk: 0 }, G = null, raf = 0, guard = 0, last = 0, inWall = {}, fly = [], only = [], none = [], byN = {}, byDate = {};
     W.rows.forEach(function (q) { inWall[q.date] = q; });
     D.days.forEach(function (r) {
       var v = o.value(r); byN[r.n] = r;
-      if (v == null) none.push(r); else if (inWall[r.date]) fly.push({ r: r, v: v, q: inWall[r.date] }); else only.push({ r: r, v: v });
+      if (v == null) none.push(r); else if (inWall[r.date]) fly.push(byDate[r.date] = { r: r, v: v, q: inWall[r.date] }); else only.push({ r: r, v: v });
     });
     var api = chart(id, function (Wd, capi) {
       var phone = Wd < 560, H = o.height ? o.height(Wd) : phone ? 250 : 320, first = !box.classList.contains("in");
@@ -1263,10 +1384,12 @@
       var marks = svg.appendChild(mk("g", { class: "wall" })), dO = svg.appendChild(mk("g")), dX = svg.appendChild(mk("g")), wO = svg.appendChild(mk("g"));
       var pick = svg.appendChild(mk("rect", { class: "mo-pick", visibility: "hidden" }));
       // the wall, as bricks() draws it
-      var wm = { l: 26, r: 8, t: 34, b: 24 }, wf = wallFrame(wU, wO, W, o, Wd, H, wm), seq = 0, at = {};
+      var wm = { l: 26, r: 8, t: 40, b: 24 }, wf = wallFrame(wU, wO, W, o, Wd, H, wm, first ? " fade" : ""), seq = 0, at = {};
+      // the wall's flags come in after its bricks, once: the class goes when they are in, or they would come in again after every flight back
+      if (first) [].forEach.call(wO.querySelectorAll(".fade"), function (el) { el.addEventListener("animationend", function () { el.classList.remove("fade"); }); });
       W.bins.forEach(function (b, k) { var e = wf.edges(k); b.forEach(function (q, j) { at[q.date] = { x: e[0], w: e[1], top: wf.Y(j + 1) + 1, i: seq++ }; }); });
       // the days in order: one bar per tallied day, the planned line, the line the steps are counted from
-      var m = { l: phone ? 38 : 44, r: 6, t: 14, b: 28 }, n1 = Math.max(lastDay.n, 28), pw = Wd - m.l - m.r, pitch = pw / n1, bw = Math.max(1.6, Math.min(13, pitch - (pitch > 6 ? 3 : 1)));
+      var m = { l: phone ? 38 : 44, r: 6, t: 40, b: 28 }, n1 = Math.max(lastDay.n, 28), pw = Wd - m.l - m.r, pitch = pw / n1, bw = Math.max(1.6, Math.min(13, pitch - (pitch > 6 ? 3 : 1)));
       var lo = dd.lo, hi = dd.hi, Y = function (v) { return m.t + (hi - v) / (hi - lo) * (H - m.t - m.b); }, XC = function (n) { return m.l + (n - .5) * pitch; };
       yGrid(dU, Y, lo, hi, phone ? dd.step * 2 : dd.step, m.l, Wd - m.r, dd.fmt, true);
       monthAxis(dU, D0, D0 + n1 - 1, function (d) { return m.l + (d - D0) * pitch; }, H - m.b, 1, false);
@@ -1276,16 +1399,31 @@
         f.a = { x: a.x, w: a.w, y0: up ? a.top + wf.pitch - 1 : a.top, y1: up ? a.top : a.top + wf.pitch - 1 };       // y0 is the end that stands on the zero line, y1 the rounded one
         f.b = { x: x, w: bw, y0: Y(0), y1: Y(f.v) };
         f.arc = Math.min(26, 8 + Math.abs(x - a.x) * .05);
-        f.el = marks.appendChild(stagger(mk("path", { class: "mo-m" + (f.v < 0 && o.neg ? " neg" : "") + (f.q === W.best ? " bk-best" : "") + (f.q === W.worst ? " bk-worst" : "") + (first ? " bk" : "") }), a.i));
+        f.el = marks.appendChild(stagger(mk("path", { class: "mo-m" + (f.v < 0 && o.neg ? " neg" : "") + (f.q === W.now ? " bk-new" : "") + (first ? " bk" : "") }), a.i));
       });
       D.days.forEach(function (r) { var t = dd.tick ? dd.tick(r) : null; if (t != null) dO.appendChild(mk("rect", { x: XC(r.n) - bw / 2 - 1, y: Y(t) - 1, width: bw + 2, height: 2, class: "plan-tick" })); });
       if (dd.ref != null) dO.appendChild(mk("line", { x1: m.l, x2: Wd - m.r, y1: Y(dd.ref), y2: Y(dd.ref), class: "s-ref over", "stroke-dasharray": "2 4" }));
-      if (dd.mark) dd.mark(dO, XC, Y, phone);
-      var fm = dO.appendChild(mk("g", { class: "flag f-typ" }));           // the typical day is a level in this view
-      fm.appendChild(mk("line", { x1: m.l, x2: Wd - m.r, y1: Y(W.med), y2: Y(W.med), class: "h-pole" }));
-      var tx = "typical " + o.fmt(W.med), cover = Math.ceil((tx.length * 7 + 8) / pitch), over = [0, 0];   // its name goes at the end where fewer bars stand taller than it
+      // the typical day is a level in this view; its name goes at the end where fewer bars stand taller than it
+      var fm = dO.appendChild(mk("g", { class: "flag f-typ" })), ym = Y(W.med);
+      fm.appendChild(mk("line", { x1: m.l, x2: Wd - m.r, y1: ym, y2: ym, class: "h-pole" }));
+      var tx = "typical " + o.fmt(W.med), tw = tx.length * 7, cover = Math.ceil((tw + 8) / pitch), over = [0, 0];
       fly.concat(only).forEach(function (d) { if (d.v > W.med) { if (d.r.n <= cover) over[0]++; if (d.r.n > n1 - cover) over[1]++; } });
-      label(fm, over[0] <= over[1] ? m.l + 4 : Wd - m.r - 3, Y(W.med) - 5, tx, "lbl", over[0] <= over[1] ? "start" : "end");
+      var atLeft = over[0] <= over[1];
+      label(fm, atLeft ? m.l + 4 : Wd - m.r - 3, ym - 5, tx, "lbl", atLeft ? "start" : "end");
+      // the best day, the worst and the latest are named where their bars are, as they are on the wall
+      var bars = fly.concat(only).map(function (d) { var x = XC(d.r.n) - bw / 2; return [x, Y(Math.max(d.v, 0)), x + bw, Y(Math.min(d.v, 0))]; }), flags = [];
+      D.days.forEach(function (r) { var t = dd.tick ? dd.tick(r) : null, x = XC(r.n) - bw / 2; if (t != null) bars.push([x - 1, Y(t) - 1, x + bw + 1, Y(t) + 1]); });   // a planned tick is a mark too
+      function post(key, q, vars, ride) {                             // a record that hangs under the zero line is named at its end; the latest day's tag always stands over its bar
+        var f = byDate[q.date], hang = f.v < 0 && key !== "now";
+        flags.push({ key: key, cx: XC(f.r.n), ty: Y(hang ? f.v : Math.max(f.v, 0)), down: hang, half: bw / 2, vars: vars, ride: ride, tag: key === "now" });
+      }
+      post("best", W.best, recVars("best", o.fmt(W.best.v), fmt(W.best.date, "md"), phone));
+      post("worst", W.worst, recVars("worst", o.fmt(W.worst.v), fmt(W.worst.date, "md"), phone, dd.note && dd.note(W.worst.r)));
+      if (W.now) post("now", W.now, tagVars(W.now.date), W.now === W.best ? 0 : W.now === W.worst ? 1 : null);
+      plant(dO, flags, { x0: m.l, x1: Wd - m.r, y0: 1,
+        boxes: [[m.l, ym - 6, Wd - m.r, ym + 3, 1], atLeft ? [m.l + 2, ym - 17, m.l + 6 + tw, ym - 2] : [Wd - m.r - 5 - tw, ym - 17, Wd - m.r - 1, ym - 2]],
+        up: function (xa, xb) { var t = Y(0); bars.forEach(function (b) { if (b[0] < xb && b[2] > xa && b[1] < t) t = b[1]; }); return t; },
+        down: function (xa, xb) { var t = Y(0); bars.forEach(function (b) { if (b[0] < xb && b[2] > xa && b[3] > t) t = b[3]; }); return t; } });
       only.forEach(function (d) { dX.appendChild(mk("path", { d: barPath(XC(d.r.n) - bw / 2, Y(0), bw, Y(d.v)), class: dd.cls(d.r, d.v) })); });
       none.forEach(function (r) { dX.appendChild(mk("rect", { x: XC(r.n) - bw / 2, y: Y(0) - 2, width: bw, height: 2, class: "bar-none" })); });
 
@@ -1323,7 +1461,7 @@
       G.wall.forEach(function (g) { show(g, clamp(1 - k / .12, 0, 1)); });
       G.days.forEach(function (g) { show(g, clamp((k - .8) / .16, 0, 1)); });
       show(G.only, clamp((k - .9) / .1, 0, 1));
-      if (rest) G.svg.setAttribute("aria-label", k >= 1 ? dd.label : W.label);
+      if (rest) G.svg.setAttribute("aria-label", k >= 1 ? dd.label + " " + W.facts : W.label);
       each("#" + fig.id + " [data-in]", function (el) {        // the words that belong to one view: out before the flight, in after it
         if (rest) { el.style.opacity = el.style.visibility = ""; return; }
         var a = el.getAttribute("data-in") === "days" ? clamp((k - .84) / .16, 0, 1) : clamp(1 - k / .12, 0, 1);
@@ -1378,11 +1516,7 @@
       lo: Math.floor(Math.min(0, Math.min.apply(null, defs)) / 500) * 500, hi: Math.ceil(Math.max(Math.max.apply(null, defs), Math.max.apply(null, plans)) / 500) * 500,
       step: 500, fmt: function (v) { return v < 0 ? "−" + int(-v) : int(v); }, tick: function (r) { return r.plan; },
       cls: function (r, v) { return r.assumed ? "bar-asm" : v < 0 ? "bar-neg" : "bar-act"; },
-      mark: function (svg, XC, Y, phone) {
-        if (!worst || worst.deficit >= 0) return;
-        var left = XC(worst.n) > 150;
-        label(svg, XC(worst.n) + (left ? -8 : 8), Y(worst.deficit) - 2, (phone ? "" : short(worst.kind, 22) + ", ") + fmt(worst.date, "md"), "lbl2", left ? "end" : "start");
-      },
+      note: function (r) { return r.kind ? short(r.kind, 22) : ""; },                 // the worst day's flag says what kind of day it was, where there is room
       tip: function (r) {
         return tipHtml(dayTitle(r), [[r.deficit < 0 ? "Surplus" : "Deficit", int(Math.abs(r.deficit)) + " kcal", r.deficit < 0 ? "c" : "g"], ["Planned", int(r.plan || 0) + " kcal", "p"],
           ["Intake", int(r.intake) + " kcal"], r.protein != null ? ["Protein", r.protein + " g"] : null, ["Grade", r.grade ? esc(r.grade) : r.assumed ? "assumed day" : "not graded"]], short(r.note, 120));
@@ -1390,45 +1524,24 @@
     } });
   morph("hSteps", { name: "Steps", bin: 2500, steps: [2500, 5000, 10000], up: true, unit: "", value: function (r) { return r.steps; }, num: int, fmt: function (v) { return int(v); },
     tick: function (v) { return v ? v / 1000 + "k" : "0"; }, ref: 5000, refName: "5,000", range: function (a, b) { return span(a, b, "steps"); }, sw: function () { return "t"; },
-    // beside the walk and its two totals, and as tall as both: the plot takes what the card's head and records leave, whatever size the walk is drawn at
+    // beside the walk and its total, and as tall as both: the plot takes what the card's head leaves, whatever size the walk is drawn at
     height: function (Wd) {
-      var row = $("walking"), walk = row && row.querySelector(".ch-crab"), tot = row && row.querySelector(".tiles"), rec = $("hStepsRec");
-      if (!walk || !tot || !rec || !(window.matchMedia && window.matchMedia("(min-width: 761px)").matches)) return Wd < 560 ? 250 : 320;
-      var card = rec.parentNode, cs = getComputedStyle(card);
-      var above = rec.getBoundingClientRect().bottom - card.getBoundingClientRect().top + (parseFloat(getComputedStyle(rec).marginBottom) || 0);
+      var row = $("walking"), walk = row && row.querySelector(".ch-crab"), tot = row && row.querySelector(".tiles"), plot = $("hSteps");
+      if (!walk || !tot || !plot || !(window.matchMedia && window.matchMedia("(min-width: 761px)").matches)) return Wd < 560 ? 250 : 320;
+      var card = plot.parentNode, cs = getComputedStyle(card), top = card.getBoundingClientRect().top, above = 0;
+      [].forEach.call(card.children, function (el) { if (el !== plot) above = Math.max(above, el.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(el).marginBottom) || 0) - top); });
       var want = walk.offsetHeight + (parseFloat(getComputedStyle(row).rowGap) || 0) + tot.offsetHeight - above - (parseFloat(cs.paddingBottom) || 0) - (parseFloat(cs.borderBottomWidth) || 0);
-      return Math.max(250, Math.min(380, Math.round(want)));
+      return Math.max(250, Math.min(400, Math.round(want)));
     },
     days: {
       label: "Daily steps on " + S.stepDays + " days, averaging " + int(S.avgSteps) + ".",
       lo: 0, hi: Math.ceil(S.maxSteps / 5000) * 5000, step: 5000, fmt: function (v) { return v ? v / 1000 + "k" : "0"; },
       cls: function () { return "bar-step"; }, ref: 5000,
-      mark: function (svg, XC, Y, phone) { if (topStep) label(svg, XC(topStep.n) - 8, Y(topStep.steps) + 11, int(topStep.steps) + (phone ? "" : " · " + fmt(topStep.date, "md")), "lbl", "end"); },
       tip: function (r) {
         return tipHtml(dayTitle(r), [["Steps", r.steps == null ? "not reported" : int(r.steps), r.steps == null ? "" : "t"],
           r.steps != null ? ["Credited", int(Math.max(0, (r.steps - 5000) * 0.045)) + " kcal"] : null, ["Day", esc(r.kind)], r.kj ? ["Ride", r.kj + " kJ"] : null]);
       }
     } });
-  // the four cards flip together: typical, best, worst, every few seconds, from the moment the first of them is reached (three
-  // stand in Food and one in Steps). A press on a button picks that flag on every card and holds it for a while. With motion
-  // off nothing flips, and the buttons still work.
-  (function () {
-    var cards = document.querySelectorAll(".hcard"); if (!cards.length) return;
-    var ORDER = ["typ", "best", "worst"], at = 0, hold = 0;
-    function show(k) {
-      at = ORDER.indexOf(k);
-      each(".hcard", function (c) { c.setAttribute("data-show", k); });
-      each(".hc-rec button", function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-flag") === k ? "true" : "false"); });
-    }
-    each(".hc-rec button", function (b) { b.addEventListener("click", function () { hold = Date.now() + 15000; show(b.getAttribute("data-flag")); }); });
-    var turning = false;
-    if (!CALM) each(".hcard", function (c) {
-      arrive(c, function () {
-        if (turning) return; turning = true;
-        setInterval(function () { if (document.hidden || Date.now() < hold) return; show(ORDER[(at + 1) % ORDER.length]); }, 2800);
-      });
-    });
-  })();
 
   // =====================================================================
   // 12 · the most recent day, at the head of Food, Workouts and Steps; the Kit Kat counter; a new day in an open tab

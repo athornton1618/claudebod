@@ -394,24 +394,22 @@
     <h4 class="sub" id="typical">A typical day</h4>
     <p class="sub-d">Each of the <span data-b="graded">76</span> graded days is one brick, stacked where its number landed. The tallest stack is a typical day.</p>
     <div class="histos">
-    <figure class="fig hcard hc-eat" data-show="typ">
+    <figure class="fig hcard hc-eat">
       <div class="hc-head">
         <span class="hc-i" id="hIntakeIcon" aria-hidden="true"></span>
         <div><h4>Calories</h4><p>Eaten a day, kcal</p></div>
       </div>
-      <div class="hc-rec" id="hIntakeRec" role="group" aria-label="Calories: the typical day, the best and the worst"></div>
       <div class="chart" id="hIntake"></div>
     </figure>
-    <figure class="fig hcard hc-pro" data-show="typ">
+    <figure class="fig hcard hc-pro">
       <div class="hc-head">
         <span class="hc-i" id="hProteinIcon" aria-hidden="true"></span>
         <div><h4>Protein</h4><p>Grams a day</p></div>
       </div>
-      <div class="hc-rec" id="hProteinRec" role="group" aria-label="Protein: the typical day, the best and the worst"></div>
       <div class="chart" id="hProtein"></div>
     </figure>
     </div>
-    <figure class="fig hcard hc-def mo mo-wide" id="defFig" data-show="typ" data-view="wall">
+    <figure class="fig hcard hc-def mo mo-wide" id="defFig" data-view="wall">
       <div class="hc-head">
         <span class="hc-i" id="hDeficitIcon" aria-hidden="true"></span>
         <div><h4>Deficit</h4><div class="mo-swap"><p data-in="wall">Calories burned minus eaten</p><p class="mo-say" data-in="days" aria-hidden="true">Calories: what the day burned, minus what he ate.</p></div></div>
@@ -420,7 +418,6 @@
         <button type="button" data-v="wall" aria-pressed="true">Stacked</button>
         <button type="button" data-v="days" aria-pressed="false">Day by day</button>
       </div>
-      <div class="hc-rec" id="hDeficitRec" role="group" aria-label="Deficit: the typical day, the best and the worst"></div>
       <ul class="legend">
         <li><i class="key-bar"></i>Deficit</li>
         <li><i class="key-neg"></i>Surplus</li>
@@ -490,11 +487,10 @@
         </div>
         <p class="cap"><b>Outside</b><span>the audiobook, as he hears it</span></p>
       </div>
-      <div class="tiles t2">
+      <div class="tiles t1">
         <div class="tile"><div class="tk">In all</div><div class="tv"><span data-b="totalSteps" data-count>983,263</span></div><div class="ts">steps since Day 1</div></div>
-        <div class="tile hot"><div class="tk">Longest day</div><div class="tv"><span data-b="maxSteps" data-count>33,051</span></div><div class="ts" data-b="maxStepsNote">a half marathon, Nov 29</div></div>
       </div>
-      <figure class="fig hcard hc-step mo" id="stepFig" data-show="typ" data-view="wall">
+      <figure class="fig hcard hc-step mo" id="stepFig" data-view="wall">
         <div class="hc-head">
           <span class="hc-i" id="hStepsIcon" aria-hidden="true"></span>
           <div><h4>Steps</h4><div class="mo-swap"><p data-in="wall">Steps a day</p><p class="mo-say" data-in="days" aria-hidden="true">Every step past 5,000 earns 0.045 calories.</p></div></div>
@@ -503,7 +499,6 @@
           <button type="button" data-v="wall" aria-pressed="true">Stacked</button>
           <button type="button" data-v="days" aria-pressed="false">Day by day</button>
         </div>
-        <div class="hc-rec" id="hStepsRec" role="group" aria-label="Steps: the typical day, the best and the worst"></div>
         <div class="chart" id="hSteps"></div>
       </figure>
     </div>

@@ -373,8 +373,8 @@ h1 .bod { color: var(--crab); }
    grid so that its parts can be set out by width. Words that belong to one view ([data-in]) share a cell with the
    other view's (.mo-swap) or keep their room in their row (the key), so the figure is one height in both views.
    At rest the view comes from data-view on the figure; in flight the script sets each word's opacity. */
-.hcard.mo { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "seg" "rec" "keys" "chart"; grid-template-rows: auto auto auto auto 1fr; }
-.mo > .hc-head { grid-area: head; } .mo > .seg { grid-area: seg; justify-self: start; margin-bottom: 12px; } .mo > .hc-rec { grid-area: rec; }
+.hcard.mo { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "seg" "keys" "chart"; grid-template-rows: auto auto auto 1fr; }
+.mo > .hc-head { grid-area: head; } .mo > .seg { grid-area: seg; justify-self: start; margin-bottom: 12px; }
 .mo > .legend { grid-area: keys; } .mo > .chart { grid-area: chart; }
 .mo-swap { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .mo-swap > * { grid-area: 1 / 1; min-width: 0; }
@@ -384,16 +384,12 @@ h1 .bod { color: var(--crab); }
 .mo-pick { fill: none; stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }   /* the brick under the pointer */
 @media (max-width: 560px) { .mo > .seg { justify-self: stretch; } .mo > .seg button { flex: 1 1 0; } }   /* on a phone the control is the card's width, in two halves */
 @media (min-width: 761px) {                                   /* the deficit, a full row: its name and the control side by side */
-  .hcard.mo-wide { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head seg" "rec rec" "keys keys" "chart chart"; grid-template-rows: auto auto auto 1fr; column-gap: 22px; }
+  .hcard.mo-wide { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head seg" "keys keys" "chart chart"; grid-template-rows: auto auto 1fr; column-gap: 22px; }
   .mo-wide > .seg { align-self: center; }
 }
 @media (min-width: 1020px) {                                  /* the steps, beside the walk: the same, once its column is wide enough */
-  .walk-row > .hcard.mo { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head seg" "rec rec" "chart chart"; grid-template-rows: auto auto 1fr; column-gap: 22px; }
+  .walk-row > .hcard.mo { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head seg" "chart chart"; grid-template-rows: auto 1fr; column-gap: 22px; }
   .walk-row > .mo > .seg { align-self: center; }
-}
-@media (min-width: 1100px) {                                  /* the deficit on a desk: name, the three records and the control in one line over the plot */
-  .hcard.mo-wide { grid-template-columns: minmax(0, 320px) minmax(0, 1fr) auto; grid-template-areas: "head rec seg" "keys keys keys" "chart chart chart"; grid-template-rows: auto auto 1fr; align-items: center; }
-  .mo-wide > .hc-rec { margin-bottom: 12px; }
 }
 /* ============ end of the wall that turns into its days ============ */
 
@@ -643,8 +639,8 @@ h1 .bod { color: var(--crab); }
 /* ---------- a typical day: four walls of bricks, two by two ----------
    A brick is a graded day. Each card has its own colour, the colour of the picture in its corner: the blue of the
    shake, the orange of the chicken, the teal of the shoe. Deficit is the odd one out because it has two sides:
-   green bricks for a deficit and red ones for a surplus (left of the line marked so), as the arrow is green or red. Three flags take turns
-   (data-show on the card: typ, best, worst); the buttons name the same three numbers and the lit one is the flag shown. */
+   green bricks for a deficit and red ones for a surplus (left of the line marked so), as the arrow is green or red. The typical day,
+   the best and the worst are written on the wall and stand still, and the latest day's brick is lit (plant() in claudebod.js). */
 .histos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
 .hcard { --c: var(--scale); display: flex; flex-direction: column; border-top-color: var(--c); }
 .hc-pro { --c: var(--plan); } .hc-eat { --c: var(--scale); } .hc-def { --c: var(--good); } .hc-step { --c: var(--step); }
@@ -652,18 +648,6 @@ h1 .bod { color: var(--crab); }
 .hc-i { flex: none; display: block; width: 80px; }
 .hc-head h4 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: .86; letter-spacing: .02em; text-transform: uppercase; }
 .hc-head p { margin: 5px 0 0; font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.hc-rec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 10px; border: 2px solid var(--ink); }
-.hc-rec button { display: block; min-width: 0; margin: 0; padding: 8px 10px 7px; border: 0; border-left: 1px solid var(--rule); border-radius: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.hc-rec button:first-child { border-left: 0; }
-.hc-rec .rk { display: flex; align-items: center; gap: 6px; min-height: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.hc-rec .gl { flex: none; fill: var(--ink-2); } .hc-rec .gl-best { fill: var(--warn); }
-.hc-rec .rv { display: block; margin-top: 4px; font-family: var(--display); font-weight: 400; font-size: 31px; line-height: .9; }
-.hc-rec .rv small { display: inline-block; margin-left: 4px; font-family: var(--mono); font-size: 11px; line-height: 1.3; color: var(--muted); }   /* the unit drops under the number when the cell is narrow */
-.hc-rec .rd { display: block; margin-top: 3px; font-family: var(--mono); font-size: 11px; color: var(--ink-2); white-space: nowrap; }
-.hc-rec button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
-.hc-rec button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.hc-rec button[aria-pressed="true"] .rk, .hc-rec button[aria-pressed="true"] .rd, .hc-rec button[aria-pressed="true"] .rv small { color: var(--paper); }
-.hc-rec button[aria-pressed="true"] .gl { fill: var(--paper); }
 .hcard .chart { margin-top: auto; }
 .bk { fill: var(--c); }
 .bk-neg { fill: var(--crit); }
@@ -671,16 +655,14 @@ h1 .bod { color: var(--crab); }
 .h-ref { stroke: var(--ink); stroke-width: 1; opacity: .7; }
 .h-pole { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 2; }
 .h-tip { fill: var(--ink); }
-.flag { opacity: 0; }
-.hcard[data-show="typ"] .f-typ, .hcard[data-show="best"] .f-best, .hcard[data-show="worst"] .f-worst { opacity: 1; }
-.hcard[data-show="best"] .bk-best, .hcard[data-show="worst"] .bk-worst { fill: var(--ink); fill-opacity: 1; stroke: var(--ink); stroke-width: 1; animation: bk-lit .8s steps(1, end) infinite; }
-.hcard[data-show="best"] .f-best .h-tip, .hcard[data-show="worst"] .f-worst .h-tip { animation: bk-bob .8s steps(1, end) infinite; }
-@keyframes bk-lit { 50% { fill-opacity: .35; } }
-@keyframes bk-bob { 50% { transform: translateY(-2px); } }
+/* on the wall: a crown and a skull beside the best and the worst day's numbers, the latest day's brick lit in ink, and its tag */
+.gl-best { fill: var(--warn); } .gl-worst { fill: var(--ink-2); }
+.bk-new, .mo .mo-m.bk-new { fill: var(--ink); }
+.tag-bg { fill: var(--ink); }
+.tag-tx { font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .06em; fill: var(--paper); }
 /* the bricks drop in one at a time, left to right, when the reader gets there */
 .js .chart:not(.in) .bk { visibility: hidden; }
 .chart.in .bk { animation: bk-in .24s steps(2, end) backwards; animation-delay: calc(var(--i, 0) * 9ms); }
-.hcard[data-show="best"] .chart.in .bk-best, .hcard[data-show="worst"] .chart.in .bk-worst { animation: bk-lit .8s steps(1, end) infinite; }
 @keyframes bk-in { from { opacity: 0; transform: translateY(-12px); } }
 /* download: the files, and the brief */
 .take { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 22px; align-items: stretch; }
@@ -708,7 +690,6 @@ h1 .bod { color: var(--crab); }
 /* side by side, the files card is as tall as the brief's: its rows share the height, so there is no hole under the list */
 @media (min-width: 901px) { .take-card:not(.yours) { display: flex; flex-direction: column; } .take-card:not(.yours) .dl-list { flex: 1; display: grid; grid-auto-rows: 1fr; } .take-card:not(.yours) .dl-list a { height: 100%; } }
 @media (max-width: 760px) { .histos { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 380px) { .hc-rec button { padding-inline: 8px; } .hc-rec .rv small { display: block; margin: 3px 0 0; } }   /* number, unit, date: one under the other in all three cells */
 @media (max-width: 560px) { .take-card.yours { grid-template-columns: minmax(0, 1fr); } .take-card.yours .stage { max-width: 188px; }
   .take-card .src { grid-template-columns: 48px minmax(0, 1fr); gap: 14px; align-items: start; } .take-card .src .gh { width: 48px; height: 48px; } }
 .dl { display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--mono); font-size: 12.5px; }
@@ -1233,7 +1214,6 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
   html { scroll-behavior: auto; }
   .crab * { animation: none !important; }
   .crab .cb-read-off, .crab .cb-f2, .crab .cb-drop, .crab .cb-note, .crab .cb-strain { opacity: 0; }
-  .chart .h-tip { animation: none !important; }
   .chart .draw, .chart .rise, .chart .grow, .chart .pop, .chart .fade, .chart .bk { animation: none !important; visibility: visible !important; }
   .chart .draw { stroke-dasharray: none !important; }
 }
@@ -1457,10 +1437,13 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 @media print { .kk-ten i { visibility: visible !important; animation: none !important; } }   /* on paper the shelf is full, arrived or not */
 /* the four machines on the gym floor, and the pairs of figures further down (bricks beside the same thing day by day) */
 .reel.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.tiles.t2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-/* Steps, under its head: the walk outside (what he hears on it), the two totals, and the wall of bricks. One under the
-   other on a phone. From 761 px the walk stands over its two totals and the wall beside them is as tall as both (its
-   plot is drawn taller there: bricks(), ph). The days themselves run the full width under that. */
+/* Steps, under its head: the walk outside (what he hears on it), the one total, and the wall of bricks. One under the
+   other on a phone. From 761 px the walk stands over the total and the figure beside them is as tall as both (its plot
+   is drawn to that height: morph(), height). The total is one line, its name and its note with the number at the
+   right (Alex, Dec 6 2026: "just needs to show the summed total, the longest day is redundant with the visual"). */
+.tiles.t1 { grid-template-columns: minmax(0, 1fr); }
+.t1 > .tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "k v" "s v"; column-gap: 14px; align-items: center; }
+.t1 .tk { grid-area: k; align-self: end; } .t1 .ts { grid-area: s; align-self: start; margin-top: 2px; } .t1 .tv { grid-area: v; margin-top: 0; }
 .walk-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 22px; margin-bottom: 22px; }
 .walk-row > .fig, .walk-row > .tiles { margin-bottom: 0; }
 .walk-row > .ch-crab { order: 0; width: auto; }
@@ -1469,7 +1452,7 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
   .walk-row > .ch-crab { grid-area: crab; }
   .walk-row > .hcard { grid-area: bricks; }
   .walk-row > .tiles { grid-area: tiles; align-self: end; }
-  .walk-row .tv { font-size: 34px; }                             /* a million steps in half of 330 px */
+  .walk-row .tv { font-size: 38px; }                             /* a million steps beside their name in 330 px */
 }
 .sub-d { margin: -4px 0 14px; max-width: 40rem; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
 @media (max-width: 374px) {                                        /* the pair at three pixels a square: four no longer fit between the legs */
