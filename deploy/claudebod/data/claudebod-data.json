@@ -1,5 +1,5 @@
 {
- "built": "2026-12-07T04:30:39Z",
+ "built": "2026-12-07T04:56:38Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2091,9 +2091,9 @@
    "sub": "deficit C, protein B",
    "steps": 9124,
    "kj": null,
-   "kind": "Walk",
+   "kind": "Road day",
    "assumed": false,
-   "note": ""
+   "note": "Road day with no lift. 9,124 steps. BBQ for dinner: a quarter rack of ribs (four meaty bones), three smoked wings and a side of mac and cheese, plus two Fairlife shakes and the Kit Kat."
   },
   {
    "date": "2026-12-06",
@@ -3707,7 +3707,7 @@
    "neck": 16.5,
    "bf": 22.1,
    "lb": 190.0,
-   "note": ""
+   "note": "Quick morning tape; neck carried from Nov 22. Re-check Monday."
   }
  ],
  "history": [

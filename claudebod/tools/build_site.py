@@ -24,19 +24,21 @@ private folder, so this file is the privacy boundary:
     FAILS if any word in that file's "words" list survives into the output. The file is private, like the rest
     of data/, so this script holds none of the words itself and can be read by anyone.
 Add to both lists there rather than editing a note in days.json — days.json stays the full private record.
-  - TRAVEL. Nothing published says or implies that he is away from home while he still might be: a public log
-    should not double as a notice that nobody is in. A day counts as away when days.json says so ("away": true,
-    set by tools/log_day.py --away yes) or, without the flag, when anything logged for that date (the day's note,
-    a lift's label and notes, a tape note) matches TRAVEL below. Walking back from the end of the log, every away
-    day is held back until HOME_DAYS days in a row at home have been passed: a trip is history once three days at
-    home have been logged after it, so a quiet day in the middle of a trip does not release the days before it.
-    A held-back day keeps its numbers (weight, calories, protein, deficit, steps, grade) under a neutral day type
-    with no note; a lift or a tape measurement on it keeps its numbers but loses its free text, and so does one
-    dated after the last tallied day while anything is held. Among the last HOME_DAYS days of the log, any note,
-    lift note, tape note or milestone that mentions travel waits too, and so does a milestone dated in the future
-    that mentions it. Once the days are history they are published as they are.
+  - TRAVEL. While a trip is still going on, nothing published says so: a public log should not double as a
+    notice that nobody is in. That is all the rule does. It never removes what is already history, and it never
+    takes a day's food log off the page (the first version blanked the whole note of a day away and kept it
+    blank for three days after, which emptied a day that had already been published; that was wrong).
+    A day counts as away when days.json says so ("away": true, set by tools/log_day.py --away yes) or, without
+    the flag, when anything logged for that date (the day's note, a lift's label and notes, a tape note) matches
+    TRAVEL below. The trip still going on is the run of away days at the very end of the log: it is history as
+    soon as one day at home has been logged after it. A day in that run is published the day it is logged, with
+    all its numbers and its note, less the sentences that mention travel (calm() below), under the day type the
+    rest of the note gives; a lift or a tape measurement on it loses the same sentences and nothing else, and so
+    does one dated after the last tallied day while a trip is on. On the last day of the log a note, lift note,
+    tape note or milestone that mentions travel is treated the same way whatever the flag says, and so is a
+    milestone dated in the future. Once a day at home follows, everything is published as it was written.
     What this cannot do: tell a trip that is over from one that is planned (a note must never announce travel
-    ahead), or read a place name (which is what the flag is for).
+    ahead), or read a place name (keep anything that places him in the sentence that says he is away).
 """
 import csv, datetime as dt, io, json, pathlib, re, sys
 
@@ -77,13 +79,21 @@ REDACT, PRIVATE_WORDS = load_redact()   # (pattern, public replacement) applied 
 # ---- travel (see WHAT IS PUBLIC above). Generic words only: place names cannot be listed, which is why the flag exists.
 TRAVEL = re.compile(r"\broad[- ]?(?:day|trip)s?\b|\bon the road\b|\btravel(?:l?ing|l?ed|s)?\b|\btrips?\b|\bflights?\b|\bflew\b|\bflying\b"
                     r"|\bairports?\b|\bhotels?\b|\bmotels?\b|\bairbnb\b|\bvacation\b|\bout of town\b|\baway from home\b|\blayover\b", re.I)
-HOME_DAYS = 3            # a trip is history once three days in a row at home have been logged after it
+HOME_DAYS = 1            # a trip is history as soon as one day at home has been logged after it
 SUB_GRADES = re.compile(r"deficit [A-F][+−-]?(?: vs break-even)?, protein (?:[A-F][+−-]?|n/a)")   # the grade detail a held-back day may keep
 
 
+def calm(text):
+    """A note without the sentences that mention travel: what a day of a trip still going on says in public.
+    Everything else in it stays, the food first of all."""
+    parts = re.split(r"(?<=[.!?])\s+", (text or "").strip())
+    return " ".join(x for x in parts if x and not TRAVEL.search(x))
+
+
 def trip_hold(days, lifts, tape):
-    """Which dates wait until a trip is history. Returns (held, edge, quiet): the held-back dates, the first of the
-    last HOME_DAYS days of the log, and quiet(date, *texts): must free text with this date stay unpublished for now?"""
+    """Which dates belong to a trip still going on. Returns (held, edge, quiet): those dates (the run of away days
+    at the end of the log), the first of the last HOME_DAYS days of the log, and quiet(date, *texts): must free
+    text with this date go through calm() for now?"""
     said = {}                                 # date → every free text logged for it
     for r in days:
         said.setdefault(r["date"], []).extend([r.get("note") or "", r.get("say") or ""])
@@ -97,7 +107,7 @@ def trip_hold(days, lifts, tape):
         return flag[date] if date in flag else bool(TRAVEL.search(" ".join(said.get(date, []))))
 
     held, home = set(), 0
-    for r in reversed(days):                  # back from the end of the log, until HOME_DAYS days in a row at home
+    for r in reversed(days):                  # back from the end of the log, until HOME_DAYS day(s) at home
         if away(r["date"]):
             held.add(r["date"])
             home = 0
@@ -211,7 +221,7 @@ def build():
     withheld = {"days": [], "lifts": 0, "tape": 0, "milestones": 0}
     n_miles = len(miles)
     # milestones are the page's own words, not that day's log: only one that mentions travel waits (a future date is past the edge too)
-    miles = [m for m in miles if not (m["date"] >= edge and TRAVEL.search(m.get("title", "") + " " + m.get("text", "")))]
+    miles = [m for m in miles if not ((m["date"] in held or m["date"] >= edge) and TRAVEL.search(m.get("title", "") + " " + m.get("text", "")))]
     withheld["milestones"] = n_miles - len(miles)
 
     def line(date):  # the plan line for a date, or None
@@ -248,17 +258,19 @@ def build():
         note = r.get("note") or ""
         grade, sub, text = parse_grade(note)
         hold = quiet(r["date"], note, r.get("say"))
+        shown = calm(text) if hold else text  # a day of a trip still going on: the note less its travel sentences
         if hold:
-            withheld["days"].append(r["date"])
+            if shown != text or TRAVEL.search(r.get("say") or ""):
+                withheld["days"].append(r["date"])
             if sub and sub != "not graded" and not SUB_GRADES.fullmatch(sub):
-                sub = ""                      # the grade's detail is free text: a held-back day keeps only the usual two sub-grades
+                sub = ""                      # the grade's detail is free text: such a day keeps only the usual two sub-grades
         full_note[r["date"]] = public_note(text)
         if r.get("grade"):
             grade = r["grade"]
         steps = r.get("steps") if r.get("steps") is not None else parse_steps(note)
         kj = r.get("kj") if r.get("kj") is not None else parse_kj(note)
         session = sess_by.get(r["date"], {}).get("session")
-        if session and (hold or TRAVEL.search(session)):
+        if session and hold and TRAVEL.search(session):
             session = neutral_session(session)
         if re.search(r"Lift [ABC]\b(?! (skipped|moved to))", note) and not session and not re.search(r"Lift [ABC] (skipped|moved to)", note):
             warn("%s: the note describes a lift but lifts.json has no session — add it with tools/log_lift.py" % r["date"])
@@ -267,10 +279,10 @@ def build():
             "intake": r["intake"], "protein": r.get("protein"), "burn": r.get("burn"), "base": r.get("base"),
             "deficit": r.get("deficit"), "plan": r.get("plan"),
             "grade": grade, "sub": sub, "steps": steps, "kj": kj,
-            "kind": day_kind("" if hold else text, session, kj, steps),
-            "assumed": bool(r.get("assumed")), "note": "" if hold else public_note(text),
+            "kind": day_kind(shown, session, kj, steps),
+            "assumed": bool(r.get("assumed")), "note": public_note(shown),
         })
-        if r.get("say") and not hold:         # the coach's sentence for the Today card (optional, tools/log_day.py --say)
+        if r.get("say") and not (hold and TRAVEL.search(r["say"])):   # the coach's sentence for the Today card (optional, tools/log_day.py --say)
             food[-1]["say"] = public_note(r["say"])
     for s in lifts:
         if s["date"] not in {r["date"] for r in days} and s["date"] <= days[-1]["date"]:
@@ -294,16 +306,16 @@ def build():
         moves, cut = [], 0
         for mv in s["moves"]:
             name, ld, reps, mnote = (list(mv) + ["", "", ""])[:4]
-            if mnote and quiet(s["date"], mnote):
-                mnote, cut = "", cut + 1
+            if mnote and quiet(s["date"], mnote) and calm(mnote) != mnote:
+                mnote, cut = calm(mnote), cut + 1
             if quiet(s["date"], name, ld):    # a held session's movements lose any travel word ("Hotel DB press")
                 name, ld = [re.sub(r"\s{2,}", " ", TRAVEL.sub("", x)).strip() for x in (name, ld)]
                 name = name or "Exercise"
             moves.append({"m": name, "load": ld, "lb": load_lb(ld), "reps": reps, "note": mnote})
         snote, label = s.get("note", ""), s["session"]
-        if snote and quiet(s["date"], snote):
-            snote, cut = "", cut + 1
-        if quiet(s["date"]) or TRAVEL.search(label):
+        if snote and quiet(s["date"], snote) and calm(snote) != snote:
+            snote, cut = calm(snote), cut + 1
+        if TRAVEL.search(label) and quiet(s["date"], label):   # only a label that says so, and only while the trip is on
             label = neutral_session(label)
         withheld["lifts"] += 1 if cut else 0
         ex.append({"date": s["date"], "n": (date - START).days + 1, "session": label, "moves": moves, "note": snote})
@@ -313,8 +325,8 @@ def build():
     for t in tape:
         w = w_by.get(t["date"])
         tnote = t.get("note", "")
-        if tnote and quiet(t["date"], tnote):
-            tnote, withheld["tape"] = "", withheld["tape"] + 1
+        if tnote and quiet(t["date"], tnote) and calm(tnote) != tnote:
+            tnote, withheld["tape"] = calm(tnote), withheld["tape"] + 1
         tp.append({"date": t["date"], "waist": t["waist"], "neck": t["neck"], "bf": navy_bf(t["waist"], t["neck"]), "lb": w, "note": tnote})
 
     # ---- the home-scale readings (MyFitnessPal + Happy Scale). The gap statistics are counted on these only.
@@ -468,7 +480,7 @@ def build():
     print("latest %.1f lb · day %d · %.1f down · %d of %d mornings logged%s"
           % (latest["lb"], latest["n"], stats["lost"], stats["logged"], span, (" · MISSED " + ", ".join(missed)) if missed else ""))
     if withheld["days"] or withheld["lifts"] or withheld["tape"] or withheld["milestones"]:
-        print("holding back travel: %d day(s)%s, %d lift note(s), %d tape note(s), %d milestone(s); published once the trip is history"
+        print("a trip still going on: travel sentences left out of %d day(s)%s, %d lift note(s), %d tape note(s), %d milestone(s) waiting; all of it is published once a day at home is logged"
               % (len(withheld["days"]), (" (" + ", ".join(withheld["days"]) + ")") if withheld["days"] else "",
                  withheld["lifts"], withheld["tape"], withheld["milestones"]))
     for w in warnings:
