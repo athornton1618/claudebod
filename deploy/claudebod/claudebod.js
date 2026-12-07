@@ -602,7 +602,7 @@
   })();
 
   // =====================================================================
-  // 3 · the full plan: the ruler from 216 to 162 on the BMI scale, at the head of Execution. Alex and the crab walk
+  // 3 · the full plan: the ruler from 216 to 162 on the BMI scale, at the head of Execution. The crab walks
   //     it from Day 1 to today, then the three phases arrive as arrows under it, each ending on its finish line
   // =====================================================================
   (function () {
@@ -620,7 +620,7 @@
       { a: M.goal1, b: M.goal2, says: ["down to " + g2 + ", ten percent body fat", "down to " + g2 + ", 10% body fat", g2 + ", 10% body fat", "to " + g2, ""] },
       { a: M.goal2, b: M.goal3, says: ["back up to " + g3 + ", adding muscle", "back up to " + g3, "to " + g3, ""] }
     ];
-    // The walk, replayed: where the pair stands on each logged morning. A five-day mean of the weigh-ins (the two ends
+    // The walk, replayed: where the crab stands on each logged morning. A five-day mean of the weigh-ins (the two ends
     // are the readings themselves), never stepping back (a bad week is a pause, not a retreat) and never past today,
     // so the walk ends exactly on the latest weight.
     var path = W.map(function (w, i) {
@@ -637,8 +637,8 @@
     function draw() {
       var Wd = Math.floor(box.clientWidth); if (!Wd || Wd === lastW) return; lastW = Wd;
       var old = box.querySelector("svg.rule"); if (old) box.removeChild(old);
-      // Three sizes. On a phone the pair's two lines are written over their heads and each phase's words over its
-      // arrow, so everything can be big; from 560 px the words go beside the pair and beside the arrows.
+      // Three sizes. On a phone the crab's two lines are written over his head and each phase's words over its
+      // arrow, so everything can be big; from 560 px the words go beside him and beside the arrows.
       var phone = Wd < 560, mid = Wd < 900, u = phone ? (Wd >= 330 ? 3 : 2) : mid ? 4 : 5, pad = phone ? 10 : 28, ww = SW * u, wh = SH * u, cov = phone ? 6 : 8;
       var big = phone ? 30 : mid ? 40 : 56, small = phone ? 11 : 12, fs = phone ? (Wd >= 350 ? 12 : 11.5) : mid ? 13 : 14, CH = fs * 0.61;   // CH: the width of a character of the arrows' labels
       var headH = phone ? big * 0.7 + small + 12 : 0, top = headH + wh + cov + 6, bedH = phone ? 40 : mid ? 48 : 56, cell = phone ? 3 : 4;
@@ -666,7 +666,7 @@
         if (best) svg.appendChild(mk("text", { x: (best[0] + best[1]) / 2, y: top + Math.round(bedH * 0.44), class: "lbl-cap tape-cap", "text-anchor": "middle" }, name));
         if (b.hi < hiW) svg.appendChild(mk("line", { x1: bx, x2: bx, y1: top, y2: top + bedH, class: "tk maj" }));
       });
-      // a rail along the top of the scale for them to walk on, and under it the stretch they have covered, filled in as far as the pin
+      // a rail along the top of the scale for him to walk on, and under it the stretch he has covered, filled in as far as the pin
       svg.appendChild(mk("rect", { x: x0, y: top - cov - 2, width: x1 - x0, height: 2, class: "tape-rail" }));
       var cover = svg.appendChild(mk("rect", { x: x0, y: top - cov, width: 0, height: cov, class: "tape-cov" }));
       var pin = svg.appendChild(mk("rect", { x: x0 - 1, y: top - cov - 2, width: 2, height: cov + 2, class: "tape-pin" }));  // the end of the covered stretch: exactly where he is
@@ -719,7 +719,7 @@
         grp.appendChild(tx);
         return grp;
       });
-      // what is written over the ruler: where it started, and by the walkers the weight and the day they have reached
+      // what is written over the ruler: where it started, and by the crab the weight and the day he has reached
       var noteY = top - cov - 8, day1 = ["Day 1 · " + fmt(M.start, "md"), "Day 1"];
       var d1 = label(svg, x0, noteY, day1[0], "lbl2"), say1 = label(svg, 0, 0, "", "tw"), say2 = label(svg, 0, 0, "", "lbl2 tape-say");
       say1.style.fontSize = big + "px"; say2.style.fontSize = small + "px";
@@ -738,14 +738,14 @@
       var n = W.length - 1, k = n > 0 ? clamp((t - T0) / (T1 - T0), 0, 1) : 1, f = k * n, i = Math.floor(f), j = Math.min(n, i + 1), there = k >= 1;
       var lb = there ? at : path[i] + (path[j] - path[i]) * (f - i), day = W[Math.round(f)], x0 = o.X(hiW), x = Math.round(o.X(lb));
       o.cover.setAttribute("width", Math.max(0, x - x0)); o.pin.setAttribute("x", x - 1);
-      // the walkers' frame slides along with them, its left edge on the start and its right edge on the far end, so it never leaves the ruler
+      // the crab's frame slides along with him, its left edge on the start and its right edge on the far end, so it never leaves the ruler
       var left = Math.round((x - o.pad) / (o.Wd - 2 * o.pad) * (o.Wd - o.ww) / o.u) * o.u;
       walker.style.left = left + "px";
       if (wsvg) wsvg.classList.toggle("is-walking", t > T0 && !there);
       var l1 = (there ? f1(last.lb) + " lb now" : f1(day.lb) + " lb").toUpperCase();
       var l2 = there ? "Day " + last.n + " · " + B.pctTotal + "% of the way" : "Day " + day.n + " · " + fmt(day.date, "md");
       var lw = Math.max(l1.length * o.big * 0.44, l2.length * o.small * 0.61), right = true, lx, edge;
-      if (o.phone) {                                                    // over their heads, as near the middle of the pair as the edges allow
+      if (o.phone) {                                                    // over his head, as near the middle of him as the edges allow
         lx = clamp(left + o.ww / 2, lw / 2 + 2, o.Wd - lw / 2 - 2); edge = left;
         [o.say1, o.say2].forEach(function (e) { e.setAttribute("text-anchor", "middle"); });
       } else {                                                          // beside them: on their right while there is room
@@ -756,7 +756,7 @@
         if (r[0].textContent !== r[1]) r[0].textContent = r[1];
         r[0].setAttribute("x", lx); r[0].setAttribute("y", r[2]);
       });
-      // "Day 1" is written over the start once the walkers (and their words, when those are on their left) are clear of it: with the date if there is room
+      // "Day 1" is written over the start once the crab (and his words, when those are on his left) is clear of it: with the date if there is room
       var room = edge - x0 - 10, d1 = room > o.day1[0].length * 6.7 ? o.day1[0] : room > o.day1[1].length * 6.7 ? o.day1[1] : "";
       if (o.d1.textContent !== d1) o.d1.textContent = d1;
       // each phase: its arrow from TP, its finish line carried along the scale in step with the arrow's head (eleven steps), and planted when they get there
@@ -776,7 +776,7 @@
         now = (Date.now() - t0) / 1000;
         if (now >= TEND) return finish();
         pose(now);
-        if (!hopped && now >= T1) { hopped = true; walker.classList.add("hop"); hopT = setTimeout(function () { walker.classList.remove("hop"); }, 600); }   // they are at today: a small jump
+        if (!hopped && now >= T1) { hopped = true; walker.classList.add("hop"); hopT = setTimeout(function () { walker.classList.remove("hop"); }, 600); }   // he is at today: a small jump
       }, 40);
     }
     if ("ResizeObserver" in window) new ResizeObserver(draw).observe(box); else window.addEventListener("resize", draw);
@@ -1316,55 +1316,44 @@
   })();
 
   // =====================================================================
-  // 12 · the most recent day, at the head of Food, Workouts and Steps
+  // 12 · the most recent day, at the head of Food, Workouts and Steps; the Kit Kat counter; a new day in an open tab
   // =====================================================================
   // Each of the three opens with the latest day there is for it (.recent in index.html): the last tallied day's food,
   // the last session in the gym, the last day with a step count. (Body fat's is the blackboard: the last tape, worked
-  // through the formula.) The tab names the day against today's date where the log is kept. The notepad shows what the
-  // log says for that day, a line to each part of it; a day can arrive without a note, and then the card is the scene
-  // and the numbers, and says nothing about it.
-  function clauses(text) {                                   // "a (b; c); d; e" → ["a (b; c)", "d", "e"]
-    var out = [], depth = 0, cur = "", i, ch;
-    text = String(text || "");
-    for (i = 0; i < text.length; i++) {
-      ch = text.charAt(i);
-      if (ch === "(") depth++; else if (ch === ")") depth = Math.max(0, depth - 1);
-      if (ch === ";" && !depth) { out.push(cur); cur = ""; } else cur += ch;
-    }
-    out.push(cur);
-    return out.map(function (t) { return t.replace(/^\s+|\s+$/g, ""); }).filter(function (t) { return t; });
-  }
+  // through the formula.) It is a small tile on the model of the averages tile: a tab that names the day against
+  // today's date where the log is kept, then that day's numbers, each under its own moving picture. The numbers and
+  // nothing else (Alex, Dec 6 2026: "The Yesterday blocks should be smaller, they're too detailed right now"): no
+  // second lines, no notes. So the tile is the same on a day that came with a note and on one that did not, and the
+  // note itself is in The logs.
   function recent(id, iso, o) {
-    var box = $(id); if (!box) return;
-    function put(k, html) { var n = box.querySelector('[data-r="' + k + '"]'); if (n) n.innerHTML = html; return n; }
-    var pad = o.pad || [], body;
-    put("tab", dayTab(iso)); put("title", o.title); put("tag", o.tag || ""); put("side", o.side);
-    put("when", fmt(iso) + " &middot; " + (o.also ? esc(o.also) : "Day " + (dn(iso) - D0 + 1)));        // the date, and the day's number or the session's name
-    body = put("body", pad.length ? '<p class="pad-k">The crab&rsquo;s notes</p><ul>' + pad.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "");
-    if (body) body.hidden = !pad.length;
-    Array.prototype.forEach.call(box.querySelectorAll(".rc-v .count"), function (n) { arrive(n, countUp); });
-    arrive(box, function () { box.classList.add("in"); });                                // the tag is stamped on as the card comes up
+    var box = $(id), tile = box && box.querySelector(".rc-tile"); if (!tile) return;
+    function put(k, html) { var n = tile.querySelector('[data-r="' + k + '"]'); if (n) n.innerHTML = html; return n; }
+    put("tab", dayTab(iso)); put("tag", o.tag || ""); put("side", o.side);
+    if (window.Crab) Array.prototype.forEach.call(tile.querySelectorAll("[data-pic]"), function (el) {
+      window.Crab.mount(el, el.getAttribute("data-pic"), { value: el.getAttribute("data-dir") || undefined, max: 4, cls: el.hasAttribute("data-off") ? "is-off" : undefined });
+    });
+    Array.prototype.forEach.call(tile.querySelectorAll(".count"), function (n) { arrive(n, countUp); });
+    arrive(tile, function () { tile.classList.add("in"); });                              // the grade is stamped on as the tile comes up
   }
-  function figure(v, unit, name, against, cls) {             // one number: what it is in, what it counts, what it is set against
-    return "<li" + (cls ? ' class="' + cls + '"' : "") + '><b class="rc-v"><span class="count">' + v + '</span></b><span class="rc-u"><i>' + unit + "</i> " + name + "</span>" +
-      (against ? '<span class="rc-c">' + against + "</span>" : "") + "</li>";
+  // one number under its picture (crab.js: chicken, shake, arrow, shoe), with its unit and what it counts under it. A
+  // number that was not reported is a dash, and its picture is dim and still
+  function counter(pic, v, unit, name, dir) {
+    var off = v == null;
+    return "<li" + (off ? ' class="is-off"' : "") + '><span class="df-i" data-pic="' + pic + '"' + (dir ? ' data-dir="' + dir + '"' : "") + (off ? " data-off" : "") + ' aria-hidden="true"></span>' +
+      '<b class="df-v"><span' + (off ? "" : ' class="count"') + ">" + (off ? '–<span class="vh"> not reported:</span>' : int(v)) + '</span></b><span class="df-k"><i>' + unit + "</i> " + name + "</span></li>";
   }
   function stamp(cls, text, title) { return '<p class="gtag ' + cls + '"' + (title ? ' title="' + esc(title) + '"' : "") + "><b>" + esc(text) + "</b></p>"; }
-  // food: the last tallied day. Eaten against what the day burned, protein against the floor, the deficit against the plan's
+  // food: the last tallied day. Eaten, protein and the deficit, under the drumstick, the shaker and the arrow; the grade as a stamp
   (function () {
     var r = lastDay; if (!r || !$("recFood")) return;
-    var burned = (r.base || 0) + (r.burn || 0), over = r.deficit < 0, graded = r.grade && r.grade !== "–";
+    var over = r.deficit < 0, graded = r.grade && r.grade !== "–";
     recent("recFood", r.date, {
-      title: "What Alex ate",
       tag: graded ? stamp(r.grade.charAt(0).replace("F", "D"), "Grade " + r.grade, r.sub) : stamp("x", r.assumed ? "Assumed" : "Not graded"),
-      side: '<ul class="rc-facts">' +
-        figure(int(r.intake), "kcal", r.assumed ? "assumed" : "eaten", burned ? "burned " + int(burned) : "") +
-        figure(r.protein == null ? "–" : int(r.protein), "grams", "protein", r.protein == null ? "not reported" : "floor 165") +
-        figure(int(Math.abs(r.deficit)), "kcal", over ? "surplus" : "deficit", r.plan ? "plan " + int(r.plan) : r.plan === 0 ? "plan: even" : "", over ? "neg" : "") + "</ul>",
-      pad: clauses(r.note)
+      side: '<ul class="dayfacts d3">' + counter("chicken", r.intake, "kcal", r.assumed ? "assumed" : "eaten") + counter("shake", r.protein, "grams", "protein") +
+        counter("arrow", r.deficit == null ? null : Math.abs(r.deficit), "kcal", over ? "surplus" : "deficit", over ? "up" : "down") + "</ul>"
     });
   })();
-  // workouts: the last session, movement by movement
+  // workouts: the last session, as one tight list. A load (on the bar, a set) that beats every session before it is lit
   (function () {
     var s = D.lifts[D.lifts.length - 1]; if (!s || !$("recLift")) return;
     function load(mv) {
@@ -1380,27 +1369,53 @@
       if (/^BW$/i.test(mv.load || "")) { now = bestSet(mv.reps) || 0; was = Math.max.apply(null, a.map(function (e) { return bestSet(e.reps) || 0; })); return mv.m === "Pull-up" && now > was; }
       return mv.lb > Math.max.apply(null, a.map(function (e) { return e.lb || 0; }));
     }
-    var any = false, rows = s.moves.map(function (mv) {
-      var b = best(mv); any = any || b;
-      return '<tr class="' + (b ? "is-best" : "") + (mv.note ? " has-nt" : "") + '"><th scope="row">' + esc(mv.m) + "</th><td>" + esc(load(mv)) + "</td><td>" +
-        esc(String(mv.reps || "").replace(/(\d)x(\d)/g, "$1×$2")) + (b ? '<span class="vh"> (his best yet)</span>' : "") + "</td></tr>" +
-        (mv.note ? '<tr class="nt"><td colspan="3">' + esc(mv.note) + "</td></tr>" : "");
+    var rows = s.moves.map(function (mv) {
+      var b = best(mv);
+      return "<tr" + (b ? ' class="is-best" title="His best yet"' : "") + '><th scope="row">' + esc(mv.m) + "</th><td>" + esc(load(mv)) + "</td><td>" +
+        esc(String(mv.reps || "").replace(/(\d)x(\d)/g, "$1×$2")) + (b ? '<span class="vh"> (his best yet)</span>' : "") + "</td></tr>";
     }).join("");
-    recent("recLift", s.date, {
-      title: "What Alex lifted", also: s.session,
-      side: '<table class="rc-moves"><tbody>' + rows + "</tbody></table>" + (any ? '<p class="rc-key" aria-hidden="true">' + glyph("best") + "his best yet</p>" : ""),
-      pad: s.note ? [s.note] : []
-    });
+    recent("recLift", s.date, { tag: s.session ? '<p class="rc-name">' + esc(s.session) + "</p>" : "", side: '<table class="rc-moves"><tbody>' + rows + "</tbody></table>" });
   })();
-  // steps: the last day with a count, and what the count earned (the same sum as the chart's tooltip)
+  // steps: the last day with a count, under the running shoe, and beside it what the count earned (the same sum as the chart's tooltip)
   (function () {
     var r = lastStep;
     if (!r || !$("recStep")) return;
     recent("recStep", r.date, {
-      title: "How far Alex walked",
-      side: '<ul class="rc-facts f2">' + figure(int(r.steps), "steps", "walked", "his average " + int(S.avgSteps)) +
-        figure(int(Math.max(0, (r.steps - 5000) * 0.045)), "kcal", "credited", "past 5,000 steps") + "</ul>"
+      side: '<ul class="dayfacts d1">' + counter("shoe", r.steps, "steps", "walked") +
+        '<li class="df-q"><b class="df-v"><span class="count">' + int(Math.max(0, (r.steps - 5000) * 0.045)) + '</span></b><span class="df-k"><i>kcal</i> credited</span></li></ul>'
     });
+  })();
+  // The Kit Kat counter (Alex, Dec 6 2026: "I would like a cool Kit Kat counter here as a dedicated widget with
+  // animation"): the days he reported that had one, as a number and as a shelf with one bar for each. Every bar lands as
+  // the number counts past it, and afterwards a glint runs along the shelf. The total is all there is on purpose: day by
+  // day, a run without one could show while he is away (the travel rule in build_site.py), so no day is ever marked.
+  (function () {
+    var box = $("kitkat"), shelf = $("kkShelf"), num = $("kkCount"); if (!box || !shelf || !num) return;
+    var n = Math.max(0, S.kitkatDays || 0), h = "", i, slot = box.querySelector("[data-crab]");
+    for (i = 1; i <= n; i++) {                                // in tens. countUp() eases out over 900 ms: each bar's turn is when the number reaches it
+      h += (i % 10 === 1 ? '<span class="kk-ten">' : "") + '<i style="--i:' + (i - 1) + ";--d:" + Math.round((1 - Math.pow(1 - i / n, 1 / 3)) * 900) + 'ms"></i>' + (i % 10 === 0 || i === n ? "</span>" : "");
+    }
+    shelf.innerHTML = h;
+    shelf.style.setProperty("--w", Math.round(2400 / Math.max(1, n)) + "ms");               // the glint crosses the whole shelf in 2.4 s, however many bars there are
+    if (slot && slot.firstChild) box.classList.add("has-crab");                           // the crab with his bar (crab.js: kitkat); the counter stands without him too
+    arrive(num, function () { countUp(num); box.classList.add("in"); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { box.classList.toggle("is-paused", !e[e.length - 1].isIntersecting); }, { rootMargin: "80px" }).observe(box);
+  })();
+  // A new day in an open tab. The date at home is read once, when the page is drawn (NOW), and the three weigh-in states
+  // and every "yesterday" hang on it. So when the reader comes back to a tab that was left open and the date there has
+  // moved on, the page is loaded again, once for that date. With ?now= the clock is fixed, and nothing reloads.
+  (function () {
+    var drawn = homeDay(), tried = false;
+    function check() {
+      if (tried || document.hidden) return;
+      var d = homeDay(); if (d === drawn) return;
+      tried = true;
+      try { if (sessionStorage.getItem("cb-day") === d) return; sessionStorage.setItem("cb-day", d); } catch (e) { /* no storage here: the flag above still stops a second try */ }
+      location.reload();
+    }
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("pageshow", function (e) { if (e.persisted) check(); });        // back from the back-forward cache: nothing was redrawn
+    window.addEventListener("focus", check);
   })();
 
   // =====================================================================

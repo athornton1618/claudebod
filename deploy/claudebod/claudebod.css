@@ -1310,79 +1310,120 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 /* The head of the Data part carries Alex and the crab the way the head of Execution does: .part.has-duo, with the full plan's rules. */
 
 /* Food, Workouts and Steps each open with the most recent day there is for them (.recent; Body fat's is the
-   blackboard, with the last tape worked through it). The card is the Today tile's cousin: a tab on its corner names the
-   day, white where Today's is lit, and says "Yesterday" only when it was. Under it Alex and the crab, that day's
-   numbers, and what was written down, on a page of the crab's notepad. The card is whole without the notepad.
-   On a desk the card stands beside the section's title and story; on a phone it comes straight under the standfirst. */
-.day-head { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "top card" "story card" "quote card"; grid-template-rows: auto auto 1fr; gap: 0 40px; align-items: start; }
-.dh-top { grid-area: top; } .dh-story { grid-area: story; } .day-head > .recent { grid-area: card; }
-/* his line about bland food closes Food's story. On a day that came without a note the card is a short one, and the
-   line goes under it instead, so neither column ends long before the other. */
-.dh-quote { grid-area: quote; max-width: 33rem; margin: 18px 0 0; }
+   blackboard, with the last tape worked through it). It is a small tile on the model of the averages tile (Alex, Dec 6
+   2026: "The Yesterday blocks should be smaller, they're too detailed right now ... keep them smaller and less
+   bloated"): a white tab on its corner names the day, "Yesterday" only when it was, and under it are that day's
+   numbers, each under its own moving picture. Nothing else is in it, so it is the same tile on every day.
+   Alex and the crab stand outside it (.dh-duo), on the page: beside the standfirst on a phone, beside the tile from
+   600 px. From 1020 px the head is two columns, the title and the story on the left, the pair and the tile on the
+   right, standing on the story's last line. */
+.day-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "tile" "story"; gap: 18px 20px; align-items: start; }
+.dh-top { grid-area: top; }
+.dh-story { grid-area: story; margin-top: 0; }
+.dh-quote { max-width: 33rem; margin: 0; }                         /* his line about bland food closes Food's story */
 .dh-quote::before, .dh-quote::after { display: none; }             /* no crab under it here for the bubble to belong to */
-@media (min-width: 1020px) {
-  .day-head:has(.dh-quote):has(.rc-body[hidden]) { grid-template-areas: "top card" "story card" "story quote"; grid-template-rows: auto auto auto; }
-  .day-head:has(.rc-body[hidden]) .dh-quote { max-width: none; margin-top: 24px; }
-}
-.recent { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 16px 20px 18px; background: var(--surface); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); container-type: inline-size; }
+.dh-side, .recent { display: contents; }                           /* below 1020 px their children are the head's own cells */
+.dh-duo { grid-area: top; align-self: end; justify-self: end; width: 136px; }   /* 68 squares: two pixels a square */
+.dh-top .standfirst { min-height: 79px; margin-right: 150px; }     /* the sentence keeps clear of the pair, and is never shorter than they are tall */
+.rc-tile { grid-area: tile; min-width: 0; padding: 10px 14px 12px; background: var(--surface); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); container-type: inline-size; }
+.rc-top { display: flex; align-items: flex-start; gap: 10px; }
+.rc-top .tod-k { height: 27px; margin: -10px 0 0 -14px; padding: 1px 12px 0 14px; font-size: 27px; }
 .rc-k { color: var(--paper); background: var(--ink); }
-.rc-when { position: absolute; top: 10px; right: 18px; margin: 0; font-family: var(--mono); font-size: 11px; line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-.rc-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px 24px; margin-top: 12px; }
-.rc-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; min-height: 37px; }
-.rc-head h4 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(24px, 8cqi, 36px); line-height: .82; letter-spacing: .02em; text-transform: uppercase; text-wrap: balance; }
+.rc-tag { margin: -4px -4px 0 auto; }                              /* what stands at the tab's line's other end: the grade, or the session's name */
 .rc-tag:empty { display: none; }
+.rc-tile .gtag { padding: 4px 8px 3px; font-size: 22px; }
+.rc-name { margin: 3px 4px 0 0; font-family: var(--display); font-size: 24px; line-height: .8; letter-spacing: .03em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
 .rc-side { min-width: 0; }
-/* the day's numbers: in a row under the scene on a phone, each over its unit, what it counts, and what it is set against */
-.rc-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; margin: 0; padding: 0; list-style: none; }
-.rc-facts.f2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.rc-facts li { min-width: 0; }
-.rc-v { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(30px, 11.6cqi, 40px); line-height: .8; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.f2 .rc-v { font-size: clamp(38px, 13.5cqi, 52px); }
-.rc-facts .neg .rc-v { color: var(--crit); }
-.rc-u, .rc-c { display: block; font-family: var(--mono); font-size: clamp(9.5px, 3.1cqi, 11px); line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; }
-.rc-u { margin-top: 6px; color: var(--muted); }
-.rc-u i { display: block; font-style: normal; color: var(--ink-2); }
-.rc-c { margin-top: 5px; padding-top: 4px; border-top: 1px solid var(--rule); color: var(--muted); letter-spacing: .05em; }
-/* the session, movement by movement. A load (or, on the bar, a set) that is his best yet is lit in the crown's yellow */
-.rc-moves { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.3; }
-.rc-moves th, .rc-moves td { padding: 6px 0 5px; border: 0; border-top: 1px solid var(--rule); vertical-align: baseline; }
-.rc-moves tr:first-child th, .rc-moves tr:first-child td { border-top: 0; padding-top: 2px; }
+/* the day's numbers: three in a row in Food, each under its picture at three pixels a square */
+.rc-tile .dayfacts { margin-top: 11px; gap: 0 10px; }
+.dayfacts.d3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rc-tile .df-i { max-width: 60px; }
+.rc-tile .df-v { margin-top: 6px; font-size: clamp(26px, 9.6cqi, 40px); }
+.rc-tile .df-k { margin-top: 4px; }
+/* Steps has one number, so it runs along the tile: the shoe, the count beside it, and what the count earned, quieter */
+.dayfacts.d1 { grid-template-columns: auto auto; justify-content: start; align-items: end; gap: 0 clamp(14px, 7cqi, 44px); }
+.d1 li:first-child { grid-template-columns: 60px auto; grid-template-areas: "pic v" "pic k"; align-content: end; column-gap: 12px; }
+.d1 li:first-child .df-i { grid-area: pic; align-self: end; }
+.d1 li:first-child .df-v { grid-area: v; align-self: end; margin-top: 0; font-size: clamp(34px, 13.5cqi, 50px); }
+.d1 li:first-child .df-k { grid-area: k; }
+.d1 .df-k i { display: inline; }
+.d1 .df-q { align-content: end; }
+.d1 .df-q .df-v { margin-top: 0; font-size: clamp(22px, 8.4cqi, 32px); color: var(--ink-2); }
+/* the session, movement by movement: one tight list. A load (or, on the bar, a set) that is his best yet is lit in the crown's yellow */
+.rc-moves { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 13.5px; line-height: 1.3; }
+.rc-moves th, .rc-moves td { padding: 4px 0 3px; border: 0; border-top: 1px solid var(--rule); vertical-align: baseline; }
+.rc-moves tr:first-child th, .rc-moves tr:first-child td { border-top: 0; }
+.rc-moves tr:last-child th, .rc-moves tr:last-child td { padding-bottom: 0; }
 .rc-moves tbody tr:hover { background: none; }
 .rc-moves th { text-align: left; font-weight: 600; color: var(--ink); padding-right: 8px; }
-.rc-moves .nt td { padding: 0 0 6px; border: 0; font-family: var(--body); font-size: 12.5px; line-height: 1.3; text-align: left; white-space: normal; color: var(--muted); }
-.rc-moves .has-nt th, .rc-moves .has-nt td { padding-bottom: 1px; }
 .rc-moves td { padding-left: 10px; font-family: var(--mono); font-size: 12px; text-align: right; color: var(--ink-2); white-space: nowrap; }
 .rc-moves .is-best td { color: var(--warn); font-weight: 600; }
-.rc-key .gl { fill: var(--warn); }
-.rc-key { display: flex; align-items: center; justify-content: flex-end; gap: 7px; margin: 7px 0 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-/* what was written down that day: a page of the notepad the crab is holding */
-.rc-body { position: relative; margin-top: 14px; padding: 15px 14px 8px; background: var(--ink); color: var(--paper); box-shadow: 3px 3px 0 var(--muted); }
-.rc-body::before { content: ""; position: absolute; left: 13px; right: 13px; top: 5px; height: 4px; background: repeating-linear-gradient(90deg, var(--paper) 0 4px, transparent 4px 14px); opacity: .5; }   /* the holes along the top of the page */
-.pad-k { margin: 0 0 3px; font-family: var(--mono); font-size: 10.5px; font-weight: 600; line-height: 1.3; letter-spacing: .1em; text-transform: uppercase; opacity: .62; }
-.rc-body ul { margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; }
-.rc-body li { padding: 5px 0; }
-.rc-body li + li { border-top: 1px solid color-mix(in srgb, var(--paper) 20%, transparent); }   /* the page's ruled lines */
-/* a card with room: the scene on the left at four pixels a square, the numbers down its right, one to a line, with
-   every figure ending on the same edge and every caption starting on the next */
-@container (min-width: 500px) {
-  .rc-in { grid-template-columns: 272px minmax(0, 1fr); grid-template-areas: "head head" "stage side"; align-items: end; }
-  .rc-head { grid-area: head; } .rc-in > .stage { grid-area: stage; } .rc-side { grid-area: side; }
-  /* a list (the session's movements) is taller than the scene: it runs the card's height beside the title and the scene */
-  .rc-in.rc-list { grid-template-areas: "head side" "stage side"; grid-template-rows: auto 1fr; }
-  .rc-list .rc-head { align-self: start; }
-  .rc-facts, .rc-facts.f2 { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .rc-facts li { display: grid; grid-template-columns: minmax(5.3ch, max-content) minmax(0, 1fr); grid-template-areas: "v u" "v c"; align-items: center; gap: 0 14px; padding: 8px 0 7px; border-top: 2px solid var(--rule); font-family: var(--display); font-size: clamp(34px, 7.1cqi, 40px); }
-  .rc-facts.f2 li { grid-template-columns: minmax(5.4ch, max-content) minmax(0, 1fr); padding: 12px 0 11px; font-size: clamp(40px, 8.9cqi, 52px); }
-  .rc-facts li:first-child { border-top: 0; padding-top: 0; }
-  .rc-facts li:last-child { padding-bottom: 0; }
-  .rc-v, .f2 .rc-v { grid-area: v; font-size: 1em; text-align: right; }
-  .rc-u { grid-area: u; align-self: end; margin: 0; color: var(--ink-2); }
-  .rc-u i { display: inline; }
-  .rc-c { grid-area: c; align-self: start; margin: 2px 0 0; padding: 0; border: 0; }
+@media (min-width: 480px) {                                        /* the pair at three pixels a square */
+  .dh-duo { width: 204px; }
+  .dh-top .standfirst { min-height: 117px; margin-right: 220px; }
 }
-@container (min-width: 500px) and (max-width: 555px) {             /* a card this wide gives the list the room: the scene at three pixels a square */
-  .rc-in.rc-list { grid-template-columns: 204px minmax(0, 1fr); }
+@media (min-width: 600px) {                                        /* the pair and the tile side by side, on one floor */
+  .day-head { grid-template-columns: 204px minmax(0, 1fr); grid-template-areas: "top top" "duo tile" "story story"; }
+  .dh-duo { grid-area: duo; width: auto; justify-self: stretch; }
+  .dh-top .standfirst { min-height: 0; margin-right: 0; }
+  .rc-tile { align-self: end; }
+  .day-head .kk, .dh-quote { grid-column: 1 / -1; }
 }
+@media (min-width: 761px) { .day-head { grid-template-columns: 272px minmax(0, 1fr); column-gap: 24px; } }
+@media (min-width: 1020px) {
+  .day-head { --duo: 204px; grid-template-columns: minmax(0, 1fr) calc(var(--duo) + 336px); grid-template-areas: "top side" "story side"; grid-template-rows: auto 1fr; gap: 18px 40px; }
+  .day-head.dh-3 { grid-template-areas: "top side" "story side" "quote side"; grid-template-rows: auto auto 1fr; }
+  .day-head > .recent, .dh-side { grid-area: side; align-self: end; }
+  .dh-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .recent { display: grid; grid-template-columns: var(--duo) minmax(0, 1fr); gap: 0 20px; align-items: end; }
+  .dh-duo, .rc-tile { grid-area: auto; }
+  .dh-quote { grid-area: quote; }
+  .day-head .kk { grid-column: auto; }
+}
+@media (min-width: 1100px) { .day-head { --duo: 272px; } }
+
+/* The Kit Kat counter (Alex, Dec 6 2026: "I would like a cool Kit Kat counter here as a dedicated widget with
+   animation"). It stands after the paragraph about them: under the story on a phone, beside it on a desk. The crab
+   with his bar (crab.js: kitkat) on the left when that scene exists, the number in the display type, and a shelf with
+   one bar for every day that had one, in tens so that they can be counted: a red wrapper torn back from one end of
+   the chocolate, no word on it. The bars land one at a time as the number counts up, and afterwards a glint runs
+   along the shelf every 4.8 s. Only colours and visibility are animated, so a bar never becomes a layer of its own. */
+.kk { --kk: #d6312e; --kk-lit: #ff9a8f; --choc: #8d5b36; --foil: #d5d9da; min-width: 0; padding: 10px 14px 12px; background: var(--surface); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); container-type: inline-size; }
+.kk-k { height: 27px; margin: -10px 0 0 -14px; padding: 1px 12px 0 14px; font-size: 27px; }
+.kk-in { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "n" "shelf"; gap: 10px 14px; align-items: end; margin-top: 6px; }
+.kk-crab { display: none; grid-area: crab; }
+.kk.has-crab .kk-in { grid-template-columns: 141px minmax(0, 1fr); grid-template-areas: "crab n" "shelf shelf"; }   /* 47 squares: three pixels a square */
+.kk.has-crab .kk-crab { display: block; }
+.kk-n { grid-area: n; display: flex; align-items: flex-end; gap: 6px 12px; min-width: 0; margin: 0; }
+.kk.has-crab .kk-n { display: block; }
+.kk-n b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(60px, 21cqi, 88px); line-height: .76; font-variant-numeric: tabular-nums; }
+.kk-u { display: block; margin: 6px 0 0; font-family: var(--mono); font-size: clamp(9.5px, 3.1cqi, 11px); line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.kk-u i { display: block; font-style: normal; color: var(--ink-2); }
+.kk-shelf { grid-area: shelf; display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.kk-ten { display: flex; gap: 1px; width: 119px; }                 /* ten bars, or the last few */
+.kk-ten i { flex: none; width: 11px; height: 8px; visibility: hidden; background: var(--kk) linear-gradient(90deg, var(--choc) 0 2px, var(--foil) 2px 3px, transparent 3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -1px 0 rgba(0, 0, 0, .3); }
+.kk.in .kk-ten i { visibility: visible; }
+@container (min-width: 320px) {                                    /* a 390 px phone: two tens to a row */
+  .kk-ten { gap: 2px; width: 158px; }
+  .kk-ten i { width: 14px; height: 9px; background-image: linear-gradient(90deg, var(--choc) 0 3px, var(--foil) 3px 4px, transparent 4px); }
+}
+@container (min-width: 440px) {                                    /* a counter with room: the crab at four pixels a square, the number beside him, the shelf under both */
+  .kk.has-crab .kk-in { grid-template-columns: 188px minmax(0, 1fr); }
+  .kk-shelf { gap: 5px 12px; }
+  .kk-ten { width: 178px; }
+  .kk-ten i { width: 16px; height: 10px; }
+}
+@container (min-width: 560px) {                                    /* and the shelf beside both, once a whole ten (178 px) fits in what is left; narrower than this it ran out of the box */
+  .kk.has-crab .kk-in { grid-template-columns: 188px auto minmax(0, 1fr); grid-template-areas: "crab n shelf"; column-gap: 22px; }
+}
+@keyframes kk-land { 0% { visibility: hidden; } 1%, 100% { visibility: visible; background-color: var(--kk-lit); } }
+@keyframes kk-glint { 0% { background-color: var(--kk-lit); } 3%, 100% { background-color: var(--kk); } }
+@media (prefers-reduced-motion: no-preference) {
+  .kk.in .kk-ten i { animation: kk-land .28s steps(1, end) var(--d, 0ms) backwards, kk-glint 4.8s steps(1, end) calc(1.6s + var(--i, 0) * var(--w, 45ms)) infinite; }
+  .kk.is-paused .kk-ten i { animation-play-state: running, paused; }   /* off screen the glint waits; a bar's landing is never held, or it would stay hidden */
+}
+@media (prefers-reduced-motion: reduce) { .kk-ten i { visibility: visible; } }
+@media print { .kk-ten i { visibility: visible !important; animation: none !important; } }   /* on paper the shelf is full, arrived or not */
 /* the four machines on the gym floor, and the pairs of figures further down (bricks beside the same thing day by day) */
 .reel.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tiles.t2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1403,24 +1444,12 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 .duet { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 22px; }
 .duet > .fig { display: flex; flex-direction: column; }
 .duet > .fig > .chart { margin-top: auto; }
-@media (max-width: 1019px) {                                       /* below this the card beside the text would be too narrow to set its scene beside its numbers, and would stand taller than the text */
-  .day-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "card" "story"; grid-template-rows: auto; gap: 18px; }
-  .dh-story { margin-top: 0; }
-  .dh-quote { grid-area: auto; margin-top: 0; }                  /* the next row down, where there is one */
-}
 @media (max-width: 899px) { .duet { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 374px) {                                        /* the pair at three pixels a square: four no longer fit between the legs */
   .bf-wall { padding-bottom: 94px; }
   .bf-wall::before, .bf-wall::after { height: 100px; }
   .bf-crab { width: 204px; margin-left: -102px; }
 }
-@media (max-width: 560px) {
-  .recent { padding: 10px 14px 14px; box-shadow: 4px 4px 0 var(--ink); }
-  .rc-when { top: 6px; right: 12px; font-size: 10.5px; }
-  .rc-in { margin-top: 10px; }
-  .rc-head { min-height: 34px; }
-}
-@media (max-width: 374px) { .rc-when { font-size: 9.5px; letter-spacing: .04em; } }   /* the date still clears a nine-letter tab once the day count has three figures */
 @media (max-width: 374px) { .soon-card .sec-t { font-size: 46px; } }
 @media (max-width: 339px) { .soon-card { grid-template-columns: 94px minmax(0, 1fr); } }   /* the picture at two pixels a square, so the name still fits beside it */
 /* end: data */
@@ -1634,43 +1663,35 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 @keyframes tw-6 { 0% { opacity: 0; } 40.909% { opacity: 1; } 77.273%, 100% { opacity: 0; } }
 @keyframes tw-7 { 0% { opacity: 0; } 77.273%, 100% { opacity: 1; } }
 .sc-duoTape .tw-1 { animation: tw-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoTape .tw-2 { animation: tw-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoTape .tw-3 { animation: tw-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoTape .tw-4 { animation: tw-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoTape .tw-5 { animation: tw-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoTape .tw-6 { animation: tw-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoTape .tw-7 { animation: tw-7 var(--cb-loop) steps(1, end) infinite; }
-/* the notes, 5.6 s. Alex (na): a bite (1, 3, 5), a chew (2, 4, 6), the clean bone (7), and a hand out for the next (8). The crab (nc): the
-   glass (1), a line on the pad (2, 3, 4), and done (5). The lines (nl, nm, nn) and the tick (no) stay once they are written. */
-.sc-duoNotes { --cb-loop: 5.6s; --cb-t: .4s; }
-.crab .lens { fill: #8cc4ff; opacity: .22; }
-/* .na-n, in 28 ticks: 1x2 2x4 3x2 4x4 5x2 6x4 7x7 8x3 */
-.sc-duoNotes .na-3 { opacity: 1; }
-@keyframes na-1 { 0% { opacity: 1; } 7.143%, 100% { opacity: 0; } }
-@keyframes na-2 { 0% { opacity: 0; } 7.143% { opacity: 1; } 21.429%, 100% { opacity: 0; } }
-@keyframes na-3 { 0% { opacity: 0; } 21.429% { opacity: 1; } 28.571%, 100% { opacity: 0; } }
-@keyframes na-4 { 0% { opacity: 0; } 28.571% { opacity: 1; } 42.857%, 100% { opacity: 0; } }
-@keyframes na-5 { 0% { opacity: 0; } 42.857% { opacity: 1; } 50%, 100% { opacity: 0; } }
-@keyframes na-6 { 0% { opacity: 0; } 50% { opacity: 1; } 64.286%, 100% { opacity: 0; } }
-@keyframes na-7 { 0% { opacity: 0; } 64.286% { opacity: 1; } 89.286%, 100% { opacity: 0; } }
-@keyframes na-8 { 0% { opacity: 0; } 89.286%, 100% { opacity: 1; } }
-.sc-duoNotes .na-1 { animation: na-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .na-2 { animation: na-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .na-3 { animation: na-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .na-4 { animation: na-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .na-5 { animation: na-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .na-6 { animation: na-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .na-7 { animation: na-7 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .na-8 { animation: na-8 var(--cb-loop) steps(1, end) infinite; }
-/* .nc-n, in 28 ticks: 1x3 2x3 1x3 3x3 1x3 4x3 5x10 */
-.sc-duoNotes .nc-3 { opacity: 1; }
-@keyframes nc-1 { 0% { opacity: 1; } 10.714% { opacity: 0; } 21.429% { opacity: 1; } 32.143% { opacity: 0; } 42.857% { opacity: 1; } 53.571%, 100% { opacity: 0; } }
-@keyframes nc-2 { 0% { opacity: 0; } 10.714% { opacity: 1; } 21.429%, 100% { opacity: 0; } }
-@keyframes nc-3 { 0% { opacity: 0; } 32.143% { opacity: 1; } 42.857%, 100% { opacity: 0; } }
-@keyframes nc-4 { 0% { opacity: 0; } 53.571% { opacity: 1; } 64.286%, 100% { opacity: 0; } }
-@keyframes nc-5 { 0% { opacity: 0; } 64.286%, 100% { opacity: 1; } }
-.sc-duoNotes .nc-1 { animation: nc-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .nc-2 { animation: nc-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .nc-3 { animation: nc-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .nc-4 { animation: nc-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .nc-5 { animation: nc-5 var(--cb-loop) steps(1, end) infinite; }
-/* .nl-n, in 28 ticks: 0x5 1x23 */
-.sc-duoNotes .nl-1 { opacity: 1; }
-@keyframes nl-1 { 0% { opacity: 0; } 17.857%, 100% { opacity: 1; } }
-.sc-duoNotes .nl-1 { animation: nl-1 var(--cb-loop) steps(1, end) infinite; }
-/* .nm-n, in 28 ticks: 0x11 1x17 */
-.sc-duoNotes .nm-1 { opacity: 1; }
-@keyframes nm-1 { 0% { opacity: 0; } 39.286%, 100% { opacity: 1; } }
-.sc-duoNotes .nm-1 { animation: nm-1 var(--cb-loop) steps(1, end) infinite; }
-/* .nn-n, in 28 ticks: 0x17 1x11 */
-@keyframes nn-1 { 0% { opacity: 0; } 60.714%, 100% { opacity: 1; } }
-.sc-duoNotes .nn-1 { animation: nn-1 var(--cb-loop) steps(1, end) infinite; }
-/* .no-n, in 28 ticks: 0x20 1x8 */
-@keyframes no-1 { 0% { opacity: 0; } 71.429%, 100% { opacity: 1; } }
-.sc-duoNotes .no-1 { animation: no-1 var(--cb-loop) steps(1, end) infinite; }
+/* lunch is served, 5.6 s. Alex (va): he waits (1), sees it (2), takes it (3), a bite (4, 6, 8) and a chew (5, 7, 9), the bone goes back (10)
+   and he is full (11). The crab (vc): the dome down (1), up (2, and 3 while he watches), down again (4). The tray (vp): a drumstick (1), the bone (2). */
+.sc-duoServe { --cb-loop: 5.6s; --cb-t: .4s; }
+/* .va-n, in 28 ticks: 1x3 2x3 3x2 4x2 5x3 6x2 7x3 8x2 9x3 10x2 11x3 */
+.sc-duoServe .va-2 { opacity: 1; }
+@keyframes va-1 { 0% { opacity: 1; } 10.714%, 100% { opacity: 0; } }
+@keyframes va-2 { 0% { opacity: 0; } 10.714% { opacity: 1; } 21.429%, 100% { opacity: 0; } }
+@keyframes va-3 { 0% { opacity: 0; } 21.429% { opacity: 1; } 28.571%, 100% { opacity: 0; } }
+@keyframes va-4 { 0% { opacity: 0; } 28.571% { opacity: 1; } 35.714%, 100% { opacity: 0; } }
+@keyframes va-5 { 0% { opacity: 0; } 35.714% { opacity: 1; } 46.429%, 100% { opacity: 0; } }
+@keyframes va-6 { 0% { opacity: 0; } 46.429% { opacity: 1; } 53.571%, 100% { opacity: 0; } }
+@keyframes va-7 { 0% { opacity: 0; } 53.571% { opacity: 1; } 64.286%, 100% { opacity: 0; } }
+@keyframes va-8 { 0% { opacity: 0; } 64.286% { opacity: 1; } 71.429%, 100% { opacity: 0; } }
+@keyframes va-9 { 0% { opacity: 0; } 71.429% { opacity: 1; } 82.143%, 100% { opacity: 0; } }
+@keyframes va-10 { 0% { opacity: 0; } 82.143% { opacity: 1; } 89.286%, 100% { opacity: 0; } }
+@keyframes va-11 { 0% { opacity: 0; } 89.286%, 100% { opacity: 1; } }
+.sc-duoServe .va-1 { animation: va-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoServe .va-2 { animation: va-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoServe .va-3 { animation: va-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoServe .va-4 { animation: va-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoServe .va-5 { animation: va-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoServe .va-6 { animation: va-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoServe .va-7 { animation: va-7 var(--cb-loop) steps(1, end) infinite; } .sc-duoServe .va-8 { animation: va-8 var(--cb-loop) steps(1, end) infinite; } .sc-duoServe .va-9 { animation: va-9 var(--cb-loop) steps(1, end) infinite; } .sc-duoServe .va-10 { animation: va-10 var(--cb-loop) steps(1, end) infinite; } .sc-duoServe .va-11 { animation: va-11 var(--cb-loop) steps(1, end) infinite; }
+/* .vc-n, in 28 ticks: 1x3 2x3 3x19 4x3 */
+.sc-duoServe .vc-2 { opacity: 1; }
+@keyframes vc-1 { 0% { opacity: 1; } 10.714%, 100% { opacity: 0; } }
+@keyframes vc-2 { 0% { opacity: 0; } 10.714% { opacity: 1; } 21.429%, 100% { opacity: 0; } }
+@keyframes vc-3 { 0% { opacity: 0; } 21.429% { opacity: 1; } 89.286%, 100% { opacity: 0; } }
+@keyframes vc-4 { 0% { opacity: 0; } 89.286%, 100% { opacity: 1; } }
+.sc-duoServe .vc-1 { animation: vc-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoServe .vc-2 { animation: vc-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoServe .vc-3 { animation: vc-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoServe .vc-4 { animation: vc-4 var(--cb-loop) steps(1, end) infinite; }
+/* .vp-n, in 28 ticks: 1x8 0x15 2x5 */
+.sc-duoServe .vp-1 { opacity: 1; }
+@keyframes vp-1 { 0% { opacity: 1; } 28.571%, 100% { opacity: 0; } }
+@keyframes vp-2 { 0% { opacity: 0; } 82.143%, 100% { opacity: 1; } }
+.sc-duoServe .vp-1 { animation: vp-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoServe .vp-2 { animation: vp-2 var(--cb-loop) steps(1, end) infinite; }
 /* the walk, 4.4 s: five steps with the counter going up (1 to 5), ten thousand (6), and a jump (7) */
 .sc-duoWalk { --cb-loop: 4.4s; --cb-t: .4s; }
 /* .wk-n, in 11 ticks: 1x1 2x1 3x1 4x1 5x1 6x1 7x5 */
@@ -1788,7 +1809,19 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 @keyframes cw-2 { 0% { opacity: 0; } 25% { opacity: 1; } 43.75% { opacity: 0; } 62.5% { opacity: 1; } 75%, 100% { opacity: 0; } }
 @keyframes cw-3 { 0% { opacity: 0; } 18.75% { opacity: 1; } 25% { opacity: 0; } 43.75% { opacity: 1; } 50% { opacity: 0; } 75%, 100% { opacity: 1; } }
 .sc-cobweb .cw-1 { animation: cw-1 var(--cb-loop) steps(1, end) infinite; } .sc-cobweb .cw-2 { animation: cw-2 var(--cb-loop) steps(1, end) infinite; } .sc-cobweb .cw-3 { animation: cw-3 var(--cb-loop) steps(1, end) infinite; }
-/* the pair on the ruler stand still unless they are told to walk */
-.sc-miniDuo .md-walk { display: none; }
-.sc-miniDuo.is-walking .md-walk { display: inline; } .sc-miniDuo.is-walking .md-rest { display: none; }
+/* the chocolate bar, 4.8 s: in its wrapper (1), the wrapper half down (2) and down (3), a finger snaps off (4), goes over his head (5) into the other
+   claw (6), a bite (7), another (8), and he is pleased (9) */
+.sc-kitkat { --cb-loop: 4.8s; --cb-t: .4s; }
+/* .kk-n, in 12 ticks: 1x2 2x1 3x1 4x1 5x1 6x1 7x1 8x1 9x3 */
+.sc-kitkat .kk-6 { opacity: 1; }
+@keyframes kk-1 { 0% { opacity: 1; } 16.667%, 100% { opacity: 0; } }
+@keyframes kk-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes kk-3 { 0% { opacity: 0; } 25% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes kk-4 { 0% { opacity: 0; } 33.333% { opacity: 1; } 41.667%, 100% { opacity: 0; } }
+@keyframes kk-5 { 0% { opacity: 0; } 41.667% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes kk-6 { 0% { opacity: 0; } 50% { opacity: 1; } 58.333%, 100% { opacity: 0; } }
+@keyframes kk-7 { 0% { opacity: 0; } 58.333% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes kk-8 { 0% { opacity: 0; } 66.667% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes kk-9 { 0% { opacity: 0; } 75%, 100% { opacity: 1; } }
+.sc-kitkat .kk-1 { animation: kk-1 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-2 { animation: kk-2 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-3 { animation: kk-3 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-4 { animation: kk-4 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-5 { animation: kk-5 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-6 { animation: kk-6 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-7 { animation: kk-7 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-8 { animation: kk-8 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-9 { animation: kk-9 var(--cb-loop) steps(1, end) infinite; }
 /* end: scenes */

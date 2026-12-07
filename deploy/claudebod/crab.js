@@ -11,9 +11,9 @@
    Alex is on the same grid: 15 squares wide and 36 tall, brown hair, fitted tee
    (alexBody(), below). No glasses: at this size they read as sunglasses. He shares two scenes with the crab, "board"
    and "origin", and all of the "duo" ones: thirteen little scenes 68 squares by 38 in which the two of them do
-   something together (a high five, a spot on the bench, the tape measure, lunch under the magnifying glass, the step
+   something together (a high five, a spot on the bench, the tape measure, lunch under a serving dome, the step
    counter, the day's grade, a set of curls, the chart, pull-ups, the weigh-in, the shake, the spin bike, a finish
-   line), plus "miniDuo", the pair small, for the ruler.
+   line). Each stands in one place on the page.
 
    Four scenes have no crab in them: chicken, shake, arrow and shoe, the small pictures over the day's four numbers
    on the Today card. They are 20 squares wide and drawn from rows of characters (pix(), below).
@@ -39,7 +39,7 @@
   "use strict";
 
   // one rect; cls: o crab · k iron · e eye · w paper · m grey · b blue · t teal · r red · y yellow · bl blush
-  //           (and, in the scenes further down: lens the magnifying glass · cw cobweb thread · gd the green of an A)
+  //           (and, in the scenes further down: cw cobweb thread · gd the green of an A)
   function R(x, y, w, h, cls) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" class="' + cls + '"/>'; }
   function G(cls, inner) { return '<g class="' + cls + '">' + inner + "</g>"; }
   var W = 47, X = 12;                                   // every station scene is 47 wide with the body at 12, so he is one size everywhere
@@ -1248,49 +1248,37 @@
         st("tw", 6, man(down, true, "rip") + bot(glad, "high") + band + says) +
         st("tw", 7, man(alexEyes(ax, ay, "f"), true, "flex") + frames(star(3, 6) + star(30, 3), "") + bot(glad, "vee") + wave) };
     },
-    /* the crab logs his lunch. Alex stands at a high table and eats a drumstick down to the bone in three bites; the
-       crab is on the table, holding a magnifying glass over the plate, and after every bite he looks over at his
-       pad and writes a line. Three lines, a tick, and the page starts again. */
-    duoNotes: function () {
-      var ax = 2, ay = 1, cx = 37, cy = 6, T = 23, lx = 22, ly = 7, px = 20, py = 17, PX = 61, PY = 14;
+    /* lunch is served. The crab is the waiter, up on the table with a napkin over one arm: he lifts the dome off a
+       drumstick, Alex takes it, eats it down to the bone in three bites and puts the bone back, and the dome goes
+       down over it. When it comes up again there is another drumstick under it. */
+    duoServe: function () {
+      var ax = 2, ay = 1, cx = 40, cy = 6, T = 23, px = 24, py = 17, DX = 23;
       var table = R(0, T, 68, 1, "wd") + R(0, T + 1, 68, 1, "wd2") + R(1, T + 2, 2, 12, "wd2") + R(65, T + 2, 2, 12, "wd2");
-      var plate = R(px - 1, py + 5, 11, 1, "k") + R(px, py + 1, 1, 3, "bn") + R(px + 1, py + 2, 2, 1, "bn") +
-        R(px + 4, py, 3, 1, "ck") + R(px + 3, py + 1, 5, 3, "ck") + R(px + 4, py + 4, 3, 1, "ck") + R(px + 5, py + 1, 2, 1, "ck2") + R(px + 8, py + 3, 2, 2, "t");
-      // the glass: a ring nine squares across, what it shows of the drumstick, and a handle down to his claw
-      var ring = [[2, 5], [1, 7], [0, 9], [0, 9], [0, 9], [0, 9], [0, 9], [1, 7], [2, 5]];
-      function glass(dy) {
-        var y = ly + dy;
-        return ring.map(function (r, i) { return R(lx + r[0], y + i, r[1], 1, "k"); }).join("") +
-          ring.slice(1, 8).map(function (r, i) { return R(lx + Math.max(1, r[0] + 1), y + 1 + i, Math.min(7, r[1] - 2), 1, "lens"); }).join("") +
-          R(lx + 3, y + 2, 3, 1, "ck") + R(lx + 2, y + 3, 5, 3, "ck") + R(lx + 3, y + 6, 3, 1, "ck") + R(lx + 4, y + 3, 2, 1, "ck2") +
-          R(lx + 7, y + 7, 2, 2, "wd") + R(lx + 9, y + 8, 2, 2, "wd");
+      var tray = R(DX - 2, T - 1, 17, 1, "k") + R(px + 8, py + 3, 2, 2, "t");
+      var meat = R(px, py + 1, 1, 3, "bn") + R(px + 1, py + 2, 2, 1, "bn") + R(px + 4, py, 3, 1, "ck") + R(px + 3, py + 1, 5, 3, "ck") + R(px + 4, py + 4, 3, 1, "ck") + R(px + 5, py + 1, 2, 1, "ck2");
+      var bone = R(px, py + 2, 1, 3, "bn") + R(px + 1, py + 3, 5, 1, "bn") + R(px + 6, py + 2, 1, 3, "bn");
+      function dome(top) {                                 // thirteen squares across and eight tall, a knob on it; top is its top row
+        return R(DX + 5, top - 2, 3, 1, "k") + R(DX + 6, top - 1, 1, 1, "k") + R(DX + 3, top, 7, 1, "k") + R(DX + 1, top + 1, 11, 1, "k") + R(DX, top + 2, 13, 5, "k") +
+          R(DX, top + 7, 13, 1, "m") + R(DX + 2, top + 2, 1, 3, "pw");
       }
-      var pad = R(PX, PY, 7, 9, "pw") + R(PX, PY, 7, 1, "m");
-      function line(n) { return R(PX + 1, PY + 2 * n, 5 - (n === 2 ? 1 : 0), 1, "b"); }
-      function pencil(x, tip) { return R(x, tip - 2, 1, 2, "y") + R(x, tip, 1, 1, "e"); }
-      function write(n) {                                  // his arm down to line n of the pad, and the pencil going
-        var a = [[0, 7, 3, 1]]; if (n > 1) a.push([2, 8, 1, 2 * n - 2]);
-        return arm(1, cx, cy, a) + frames(pencil(PX + 1, PY + 2 * n), pencil(PX + 3, PY + 2 * n));
-      }
-      var up = arm(1, cx, cy, "pumpUp") + R(cx + 25, cy + 2, 1, 3, "y");                                  // the pencil held up, between lines
-      function bot(face, dy, right) { return shell(cx, cy) + face + arm(-1, cx, cy, dy ? [[0, 7], [1, 8], [2, 9], [3, 9]] : "low") + glass(dy ? -1 : 0) + right; }
-      // Alex: the drumstick at his mouth (what is left of it is n squares of meat), and held beside him while he chews
+      var napkin = R(cx + 24, cy + 8, 3, 5, "pw");
+      function bot(face, up) { return shell(cx, cy) + face + arm(-1, cx, cy, up ? "high" : "low") + arm(1, cx, cy, "out") + napkin + dome(up ? 4 : 14); }
       function face(look, mouth) { return alexEyes(ax, ay, look) + mouth; }
       var open = R(ax + 6, ay + 8, 3, 2, "e"), chew = frames(alexMouth(ax, ay), R(ax + 6, ay + 8, 2, 1, "mo") + R(ax + 10, ay + 7, 1, 2, "sk2"));
-      var idle = alexArm(-1, ax, ay, "down");
+      var idle = alexArm(-1, ax, ay, "down"), stand = idle + alexArm(1, ax, ay, "down");
       function bite(n) { return face("r", open) + idle + R(ax + 14, ay + 10, 2, 5, "sk") + R(ax + 13, ay + 8, 2, 2, "sk") + R(ax + 12, ay + 8, 1, 1, "bn") + R(ax + 12 - n, ay + 7, n, 3, "ck") + (n > 2 ? R(ax + 10, ay + 7, 1, 1, "ck2") : ""); }
       function hold(n, look, mouth) {                      // n: 2 = a bite out of it, 1 = half gone, 0 = the bone
-        var hx = ax + 16, hy = ay + 11, meat = n === 2 ? R(hx - 1, hy - 2, 4, 2, "ck") + R(hx + 1, hy - 4, 2, 2, "ck") : n === 1 ? R(hx - 1, hy - 2, 3, 2, "ck") + R(hx, hy - 3, 1, 1, "bn") : R(hx, hy - 3, 1, 3, "bn") + R(hx - 1, hy - 4, 3, 1, "bn");
-        return face(look, mouth) + idle + R(ax + 15, ay + 13, 2, 3, "sk") + R(hx, hy, 2, 2, "sk") + meat;
+        var hx = ax + 16, hy = ay + 11, left = n === 2 ? R(hx - 1, hy - 2, 4, 2, "ck") + R(hx + 1, hy - 4, 2, 2, "ck") : n === 1 ? R(hx - 1, hy - 2, 3, 2, "ck") + R(hx, hy - 3, 1, 1, "bn") : R(hx, hy - 3, 1, 3, "bn") + R(hx - 1, hy - 4, 3, 1, "bn");
+        return face(look, mouth) + idle + R(ax + 15, ay + 13, 2, 3, "sk") + R(hx, hy, 2, 2, "sk") + left;
       }
-      var reach = face("r", alexMouth(ax, ay, true)) + idle + R(ax + 15, ay + 14, 2, 2, "sk") + R(ax + 17, ay + 15, 2, 2, "sk") + R(ax + 19, ay + 16, 2, 2, "sk");
-      var look = gaze(cx, cy, -1, 1), over = gaze(cx, cy, 1, 1), glad = eyes(cx, cy, "happy") + blush(cx, cy);
-      return { w: 68, h: 38, label: "Alex eats a drumstick at a table while the crab studies his plate through a magnifying glass and writes it all down", html:
-        duoFloor() + alexBody(ax, ay) + table + plate + legs(cx, cy) + pad +
-        st("nl", 1, line(1)) + st("nm", 1, line(2)) + st("nn", 1, line(3)) + st("no", 1, R(PX + 4, PY + 7, 1, 1, "t") + R(PX + 5, PY + 6, 1, 1, "t") + R(PX + 3, PY + 6, 1, 1, "t")) +
-        st("nc", 1, bot(look, 1, up)) + st("nc", 2, bot(over, 0, write(1))) + st("nc", 3, bot(over, 0, write(2))) + st("nc", 4, bot(over, 0, write(3))) + st("nc", 5, bot(glad, 0, up)) +
-        st("na", 1, bite(4)) + st("na", 2, hold(2, "f", chew)) + st("na", 3, bite(3)) + st("na", 4, hold(1, "f", chew)) + st("na", 5, bite(2)) + st("na", 6, hold(0, "f", chew)) +
-        st("na", 7, hold(0, "f", alexMouth(ax, ay, true))) + st("na", 8, reach) };
+      var hand = idle + R(ax + 15, ay + 14, 2, 2, "sk") + R(ax + 17, ay + 15, 2, 2, "sk") + R(ax + 19, ay + 16, 2, 2, "sk") + R(ax + 21, ay + 17, 2, 2, "sk");
+      var glad = eyes(cx, cy, "happy") + blush(cx, cy), grin = alexMouth(ax, ay, true);
+      return { w: 68, h: 38, label: "The crab, a napkin over one arm, lifts the lid off a drumstick and Alex eats it down to the bone", html:
+        duoFloor() + alexBody(ax, ay) + table + tray + st("vp", 1, meat) + st("vp", 2, bone) + legs(cx, cy) +
+        st("vc", 1, bot(eyes(cx, cy), 0)) + st("vc", 2, bot(glad, 1) + frames(star(19, 13) + star(35, 16), star(20, 15) + star(34, 14))) + st("vc", 3, bot(gaze(cx, cy, -1, 0), 1)) + st("vc", 4, bot(glad, 0)) +
+        st("va", 1, face("r", alexMouth(ax, ay)) + stand) + st("va", 2, face("r", grin) + stand) + st("va", 3, face("r", grin) + hand) +
+        st("va", 4, bite(4)) + st("va", 5, hold(2, "f", chew)) + st("va", 6, bite(3)) + st("va", 7, hold(1, "f", chew)) + st("va", 8, bite(2)) + st("va", 9, hold(0, "f", chew)) +
+        st("va", 10, face("r", grin) + hand) + st("va", 11, face("f", grin) + stand) };
     },
     /* out getting the steps in. They march side by side and the crab carries the step counter over his head: it goes
        up one with every step, and when it gets to the day's number it lights up and they both jump. o.value is that
@@ -1540,22 +1528,6 @@
           alexArm(-1, ax, ay, "cheer1") + alexArm(1, ax, ay, "cheer1") + bot(glad, "vee", held, -2) + flag(67, 59, -2) + star(36, 5) + star(52, 12),
           alexArm(-1, ax, ay, "cheer2") + alexArm(1, ax, ay, "cheer2") + bot(glad, "high", held) + right)) };
     },
-    /* the two of them, small, for the ruler: the crab as in "mini" and Alex at twenty squares tall, with the same
-       hair, tee, trousers and shoes. They stand; with cls "is-walking" they walk, in step. */
-    miniDuo: function () {
-      var x = 5, y = 5, ax = 35, ay = 2;
-      function leg(lx, up) { return R(lx + 1, ay + 14, 3, up ? 3 : 4, "pa") + R(lx, ay + 18 - up, 4, 1, "o") + R(lx, ay + 19 - up, 4, 1, "m"); }
-      function man(l, r, swing) {                          // l, r: is that foot off the ground; swing: 1 or -1, which arm is forward
-        return leg(ax, l) + leg(ax + 4, r).replace(/x="(\d+)" y="(\d+)" width="4"/g, function (m, a, b) { return 'x="' + (+a + 1) + '" y="' + b + '" width="4"'; }) +
-          R(ax, ay + 9, 1, swing > 0 ? 3 : 4, "sk") + R(ax + 8, ay + 9, 1, swing < 0 ? 3 : 4, "sk");
-      }
-      var body = R(ax + 2, ay, 4, 1, "hr") + R(ax + 1, ay + 1, 7, 1, "hr") + R(ax + 1, ay + 2, 3, 1, "hr") + R(ax + 7, ay + 2, 1, 1, "hr") + R(ax + 4, ay + 2, 3, 1, "sk") +
-        R(ax + 1, ay + 3, 7, 4, "sk") + R(ax + 2, ay + 4, 1, 2, "e") + R(ax + 6, ay + 4, 1, 2, "e") + R(ax + 3, ay + 6, 3, 1, "mo") +
-        R(ax, ay + 7, 9, 2, "te") + R(ax + 1, ay + 9, 7, 4, "te") + R(ax + 1, ay + 13, 7, 1, "pa");
-      return { w: 46, h: 22, label: "Alex and the Claude Bod crab", html: legs(x, y) + torso(x, y) + body +
-        G("md-rest", arms(x, y, "low") + man(0, 0, 0)) +
-        G("md-walk", frames(arm(-1, x, y, "low") + arm(1, x, y, "out") + man(1, 0, 1), arm(-1, x, y, "out") + arm(1, x, y, "low") + man(0, 1, -1))) };
-    },
     /* ===== the scale, when there is no weigh-in to show. Both are the size of "scale" and stand where it does ===== */
     /* no weigh-in yet today: he is on the scale, waiting, and nodding off. His eyes get heavy, he sinks, the Zs come
        one at a time, and then his head jerks up and it starts again. The display has nothing to say. */
@@ -1606,6 +1578,30 @@
         st("cw", 1, bot(gaze(X, y, -2, 0), "low")) +
         st("cw", 2, bot(gaze(X, y, 2, 0), "low")) +
         st("cw", 3, bot(gaze(X, y, 0, -1, 4), "out", R(X + 25, y + 1, 1, 2, "b"))) };
+    },
+    /* a chocolate bar of four fingers in a red wrapper (our own: there is no word on it). He holds it up, the wrapper
+       comes down off it, one finger snaps off and goes over his head into the other claw, and he eats it in two
+       bites. For the Kit Kat counter: the count is the counter's own, and there is no number in the picture. */
+    kitkat: function () {
+      var x = 7, y = 10, bx = x + 25, top = y - 7;         // he stands left of his usual place: the bar is fifteen squares across, held up to his right
+      function finger(fx, fy, n) { return R(fx, fy, 1, n, "wd") + R(fx + 1, fy, 2, n, "wd2"); }
+      function bar(rows, from) {                           // the fingers from number `from` on, and the wrapper over the lowest `rows` rows of the eleven, foil at both its ends
+        var s = "", k, wy = top + 11 - rows;
+        for (k = from || 0; k < 4; k++) s += finger(bx + 4 * k, top, 9);
+        return s + R(bx, wy, 15, rows, "r") + R(bx, wy, 15, 1, "k") + R(bx, top + 10, 15, 1, "k") + (rows > 6 ? R(bx + 2, wy + 2, 1, 3, "lz2") : "");
+      }
+      function bot(face, l, rest) { return shell(x, y) + face + arm(-1, x, y, l) + arm(1, x, y, "high") + rest; }
+      var glad = eyes(x, y, "happy") + blush(x, y), shut = eyes(x, y, "closed") + blush(x, y);
+      return { h: 27, label: "The crab unwraps a four-finger chocolate bar in a red wrapper, snaps a finger off and eats it", html: legs(x, y) +
+        st("kk", 1, bot(gaze(x, y, 1, 0), "low", bar(11))) +
+        st("kk", 2, bot(gaze(x, y, 1, 0), "low", bar(6))) +
+        st("kk", 3, bot(gaze(x, y, 1, 0), "low", bar(3))) +
+        st("kk", 4, bot(gaze(x, y, 1, -1), "out", bar(3, 1) + finger(bx - 3, top - 2, 8) + R(bx + 1, top + 4, 1, 5, "y") + R(bx - 1, top + 6, 5, 1, "y") + R(bx - 1, top + 4, 1, 1, "pw") + R(bx + 3, top + 4, 1, 1, "pw") + R(bx - 1, top + 8, 1, 1, "pw"))) +
+        st("kk", 5, bot(gaze(x, y, 0, -1), "high", bar(3, 1) + R(x + 7, 3, 9, 1, "wd") + R(x + 7, 4, 9, 2, "wd2") + R(x + 18, 4, 3, 1, "m") + R(x + 22, 5, 2, 1, "m"))) +
+        st("kk", 6, bot(gaze(x, y, -1, 0), "high", bar(3, 1) + finger(x - 6, y - 5, 9))) +
+        st("kk", 7, bot(shut, "high", bar(3, 1) + finger(x - 6, y - 1, 5) + R(x - 7, y - 3, 1, 1, "wd") + R(x - 3, y - 2, 1, 1, "wd") + R(x - 5, y - 4, 1, 1, "wd2"))) +
+        st("kk", 8, bot(shut, "high", bar(3, 1) + finger(x - 6, y + 2, 2) + R(x - 7, y, 1, 1, "wd") + R(x - 3, y + 1, 1, 1, "wd2"))) +
+        st("kk", 9, frames(bot(glad, "vee", bar(3, 1)), bot(glad, "high", bar(3, 1)) + star(1, y - 5))) };
     },
     /* the mark in the bar: two dumbbells held up. While the page scrolls he does a set instead (.is-busy), a
        different one for each section (data-act picks .rp-1 to .rp-6): dumbbell press, squat, jumping jacks,

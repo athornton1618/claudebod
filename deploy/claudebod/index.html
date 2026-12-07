@@ -33,7 +33,7 @@
   <div class="hero">
     <p class="kicker">Alex&rsquo;s AI-assisted fitness odyssey<span class="wide">, daily updates</span></p>
     <h1><span>Claude</span> <span class="bod">Bod</span></h1>
-    <div class="hero-duo"><div class="stage"><span data-crab="duoFive" data-cycle="duoFive,duoSpot,duoTape" data-label="Alex and the Claude Bod crab, at work on it together"></span></div></div>
+    <div class="hero-duo"><div class="stage"><span data-crab="duoFive" data-cycle="duoFive,duoSpot,duoTape,duoServe" data-label="Alex and the Claude Bod crab, at work on it together"></span></div></div>
     <p class="dek"><a href="https://www.linkedin.com/in/alex-thornton/" rel="author noopener" target="_blank">Alex Thornton</a> partnered with an AI to build his new body. The AI has never lifted a dumbbell or felt hunger. Here's how it's going.</p>
   </div>
 </header>
@@ -362,21 +362,28 @@
 
   <!-- ====================== food ====================== -->
   <section class="chapter" id="food" aria-labelledby="h-food">
-    <div class="chapter-head day-head">
+    <div class="chapter-head day-head dh-3">
       <div class="dh-top">
         <p class="eyebrow">Data</p>
         <h3 class="sec-t" id="h-food">Food</h3>
         <p class="standfirst">Shakes, chicken, rice, sauce, and a Kit Kat on most days.</p>
       </div>
-      <div class="recent" id="recFood">
-        <p class="tod-k rc-k" data-r="tab">Latest</p>
-        <p class="rc-when" data-r="when"></p>
-        <div class="rc-in">
-          <div class="rc-head"><h4 data-r="title">What Alex ate</h4><div class="rc-tag" data-r="tag"></div></div>
-          <div class="stage"><span data-crab="duoShake" data-max="4"></span></div>
-          <div class="rc-side" data-r="side"></div>
+      <div class="dh-side">
+        <div class="recent" id="recFood">
+          <div class="stage dh-duo"><span data-crab="duoShake" data-max="4"></span></div>
+          <div class="rc-tile">
+            <div class="rc-top"><h4 class="tod-k rc-k"><span data-r="tab">Latest</span><span class="vh">: what Alex ate</span></h4><div class="rc-tag" data-r="tag"></div></div>
+            <div class="rc-side" data-r="side"></div>
+          </div>
         </div>
-        <div class="rc-body" data-r="body" hidden></div>
+        <div class="kk" id="kitkat" role="group" aria-labelledby="h-kitkat">
+          <h4 class="avgs-k kk-k" id="h-kitkat">Kit Kat counter</h4>
+          <div class="kk-in">
+            <div class="kk-crab"><span data-crab="kitkat" data-max="4"></span></div>
+            <p class="kk-n"><b><span data-b="kitkatDays" id="kkCount">52</span></b><span class="kk-u"><i>days with a Kit&nbsp;Kat</i> of <span data-b="reported">79</span> reported</span></p>
+            <div class="kk-shelf" id="kkShelf" aria-hidden="true"></div>
+          </div>
+        </div>
       </div>
       <div class="story dh-story">
         <p>Most days are built from the same parts: protein shakes (<span data-b="fairlife">137</span> so far), chicken breast, a rice pouch, and enough sauce that he will eat it again tomorrow. The Kit Kat and the pizza (<span data-b="pizzaDays">25</span> days of it) get priced and counted like everything else, which is why neither has sunk anything.</p>
@@ -437,14 +444,11 @@
         <p class="standfirst">Three lifts a week. <b><span data-b="sessions">33</span> sessions</b> so far.</p>
       </div>
       <div class="recent" id="recLift">
-        <p class="tod-k rc-k" data-r="tab">Latest</p>
-        <p class="rc-when" data-r="when"></p>
-        <div class="rc-in rc-list">
-          <div class="rc-head"><h4 data-r="title">What Alex lifted</h4><div class="rc-tag" data-r="tag"></div></div>
-          <div class="stage"><span data-crab="duoLift" data-cycle="duoLift,duoPull,duoRide" data-max="4"></span></div>
+        <div class="stage dh-duo"><span data-crab="duoLift" data-cycle="duoLift,duoPull,duoRide" data-max="4"></span></div>
+        <div class="rc-tile">
+          <div class="rc-top"><h4 class="tod-k rc-k"><span data-r="tab">Latest</span><span class="vh">: what Alex lifted</span></h4><div class="rc-tag" data-r="tag"></div></div>
           <div class="rc-side" data-r="side"></div>
         </div>
-        <div class="rc-body" data-r="body" hidden></div>
       </div>
       <div class="story dh-story">
         <p>The goal in the gym is to keep muscle while the weight comes off. He lifts three days a week on progressive overload: the weight goes up whenever a lift allows it. Personal bests come regularly, and the clearest is on the pull-up bar. On November 23 he did three in a row from a dead hang, his first pull-ups in five years.</p>
@@ -473,14 +477,11 @@
         <p class="standfirst">Walking, every day: <b><span data-b="avgSteps">13,287</span> steps</b> on an average one.</p>
       </div>
       <div class="recent" id="recStep">
-        <p class="tod-k rc-k" data-r="tab">Latest</p>
-        <p class="rc-when" data-r="when"></p>
-        <div class="rc-in">
-          <div class="rc-head"><h4 data-r="title">How far Alex walked</h4><div class="rc-tag" data-r="tag"></div></div>
-          <div class="stage"><span data-crab="duoWalk" data-max="4" data-label="Alex and the crab, out walking together"></span></div>
+        <div class="stage dh-duo"><span data-crab="duoWalk" data-max="4" data-label="Alex and the crab, out walking together"></span></div>
+        <div class="rc-tile">
+          <div class="rc-top"><h4 class="tod-k rc-k"><span data-r="tab">Latest</span><span class="vh">: how far Alex walked</span></h4><div class="rc-tag" data-r="tag"></div></div>
           <div class="rc-side" data-r="side"></div>
         </div>
-        <div class="rc-body" data-r="body" hidden></div>
       </div>
       <div class="story dh-story">
         <p>Alex uses a Peloton, but most of his calorie deficit comes from steps. He listens to audiobooks while he walks, and is cruising through the <i>Dungeon Crawler Carl</i> series.</p>
