@@ -42,23 +42,6 @@
   --wide: 1120px;
   --pad: 20px;           /* page gutter */
 }
-/* Try-ons for the page's dark (Dec 7 2026): index.html sets data-bg from ?bg=. Take them out once Alex has chosen. */
-:root[data-bg="indigo"] {
-  --paper: #13112a; --surface: #1d1c36; --ink: #f0f0f4; --ink-2: #bcbcc8; --muted: #8f8fa0;
-  --rule: #31304b; --axis: #4a4a62; --grid: rgba(240, 240, 244, .04); --on-bright: #0e0c22;
-}
-:root[data-bg="plum"] {
-  --paper: #1b0e26; --surface: #261932; --ink: #f2f0f3; --ink-2: #c0bbc6; --muted: #958d9d;
-  --rule: #3a2d46; --axis: #53475e; --grid: rgba(242, 240, 243, .04); --on-bright: #15091e;
-}
-:root[data-bg="ink"] {
-  --paper: #0d121c; --surface: #171d27; --ink: #f0f1f2; --ink-2: #bbbec2; --muted: #8d9198;
-  --rule: #2e343e; --axis: #484d57; --grid: rgba(240, 241, 242, .04); --on-bright: #0b0f18;
-}
-:root[data-bg="black"] {
-  --paper: #0e100e; --surface: #171a17; --ink: #eef1ec; --ink-2: #b6bdb6; --muted: #8a928a;
-  --rule: #2a2f2a; --axis: #434a43; --grid: rgba(238, 241, 236, .04); --on-bright: var(--on-bright);
-}
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -219,63 +202,88 @@ h1 .bod { color: var(--crab); }
 .fig-head p { margin: 2px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.35; }
 /* ---------- the formula (Body fat) ----------
    Typeset ahead of time with KaTeX 0.19.1 (MIT): the markup in index.html is its output, printed by
-   claudebod/tools/formula.cjs, and these are the rules of katex.css that markup uses, with its roman face.
-   It is set twice. A desk gets two lines (.tex-wide). A phone gets four short ones (.tex-narrow), because the two
-   long lines only fit a phone at a size too small to read; its type is sized off the window so that the longest
-   line fills the board from 320 px up. Under it, his own numbers, in the same chalk. */
-.formula .tex-narrow { display: none; }
-@media (max-width: 600px) { .formula .tex-wide { display: none; } .formula .tex-narrow { display: block; } }
+   claudebod/tools/formula.cjs, and further down are the rules of katex.css that markup uses, with its roman face.
+   It is ONE line at every width (Alex, Dec 7 2026: "See if you can get the equation to collapse to one line to make
+   room"), and it gets there by being short, not small: the three readings are W, N and H, in the yellow chalk of his
+   numbers, and the list under it says which is which. The type is sized so that the line fills the board from edge
+   to edge (--tex-w is the line's width in em of the KaTeX face: measure it again if the formula changes).
 
-/* The formula is chalked on a blackboard, the one from The deal (same slate, same wood, same chalks), with one tape
-   worked through it under the formula. Beside it stands the body figure (#bfm, below), which says which tape that is.
+   The formula is chalked on a blackboard, the one from The deal (same slate, same wood, same chalks), and under it one
+   tape is worked through it: the three readings in a list, the answer beside them, large. Beside the board stands the
+   body figure (#bfm, below), which says which tape that is. At the figure's 10% stop the board runs the formula
+   backwards: the waist that reads 10% if the neck stays what it is, and it says so ("forecast", "if", and the plan's
+   blue chalk in place of the yellow of a measurement).
+   Every size on the board comes from the board's own width (--in), so it is one picture from a 320 px phone to a desk,
+   and it is ONE height at every stop: no line of it can wrap, and the list keeps room for its longest wording.
+   Where the board has something beside it (the body on a tablet, the right-hand column on a desk) it is stretched to
+   end level with that, and spreads its three blocks out; in one column it is as tall as its writing.
    On a desk (from 940 px) the head is two columns: the text, the board and what the answer is worth on the left; the
    body and what the weight is made of on the right, in the wider half. Below that the two wrappers dissolve and the
    pieces are put in reading order: in one column to 760 px, the body straight under the board that works its tape;
    from 761 to 939 px the body beside the board, and the rest under the two.
    The chalk goes on when the board is first on screen: the formula is wiped in from the left, then his numbers, then
-   the answer. A board 470 px wide or more (one column, 600 px up) sets the answer beside his numbers, where the slate
-   was empty; a narrower one keeps the answer on its own line. */
+   the answer. Each of those animations only holds its piece back (fill-mode backwards): when it ends, or if it never
+   runs, the piece is simply there. Nothing on the board may wait for an animation to end exactly: a reveal that did
+   once left half of this board hidden for good. */
 .bf-head { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 40px; align-items: start; }   /* the body gets the wider half */
 .bf-l, .bf-r { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.bf-l { align-self: stretch; grid-template-rows: auto 1fr auto; }   /* the board takes up whatever the right-hand column has over this one, so the two end level */
 .bf-head .bf-b, .bf-head .bf-made { margin: 0; }
-.bf-room { container-type: inline-size; padding: 0 8px 16px; }    /* the frame's edge and the chalk ledge hang out of the slate's box */
-.slate { position: relative; z-index: 1; margin: 0; padding: 18px 24px 22px; color: #f3f1e7; background-color: #25382f;
-  background-image: linear-gradient(101deg, transparent 0 14%, rgba(243, 241, 231, .035) 14% 37%, transparent 37% 58%, rgba(243, 241, 231, .03) 58% 81%, transparent 81%);   /* where it was last wiped */
-  border: 8px solid #a8713d; box-shadow: 0 0 0 2px #74491f, inset 0 0 0 2px #1b2a23; }
+.bf-room { container-type: inline-size; display: grid; padding: 0 8px 16px; }    /* the frame's edge and the chalk ledge hang out of the slate's box. A grid, so that the slate is as tall as its room where the room is stretched */
+.slate { --pad: 24px; --frame: 8px; --tex-w: 19.5; --in: min(300px, calc(100vw - 80px));   /* --in: the width inside the frame (this first value is for a browser without container units); --u: the same, to 560 px */
+  --u: min(560px, var(--in));
+  position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-around; margin: 0; padding: 18px var(--pad) 22px; color: #f3f1e7; background-color: #25382f;   /* a board taller than its writing spreads the three blocks out */
+  background-image: radial-gradient(58% 46% at 84% 90%, rgba(243, 241, 231, .05), transparent 72%), radial-gradient(42% 30% at 6% 10%, rgba(243, 241, 231, .035), transparent 70%),   /* chalk dust where the eraser rests */
+    linear-gradient(101deg, transparent 0 14%, rgba(243, 241, 231, .035) 14% 37%, transparent 37% 58%, rgba(243, 241, 231, .03) 58% 81%, transparent 81%);   /* where it was last wiped */
+  border: var(--frame) solid #a8713d; border-color: #ba844d #a06a38 #8e5a2b #b17b43; box-shadow: 0 0 0 2px #74491f, inset 0 0 0 2px #1b2a23; }   /* the wood catches the light from the top left */
+@supports (width: 1cqi) { .slate { --in: calc(100cqi - 2 * var(--frame) - 2 * var(--pad)); } }
 .slate::after { content: ""; position: absolute; left: -16px; right: -16px; bottom: -22px; height: 14px; background-color: transparent; background-repeat: no-repeat;   /* the ledge: a stick of white chalk, a stick of yellow, the eraser */
   background-image: linear-gradient(#f3f1e7, #f3f1e7), linear-gradient(#ffd95e, #ffd95e), linear-gradient(#59636b, #59636b), linear-gradient(#e9ece6, #e9ece6), linear-gradient(#74491f, #74491f);
   background-size: 20px 4px, 12px 4px, 34px 5px, 34px 3px, 100% 8px; background-position: 46px 2px, 74px 2px, 104px -2px, 104px 3px, 0 6px; }
-.slate-t { margin: 0 0 14px; padding-bottom: 8px; font-family: var(--display); font-size: 28px; line-height: .8; letter-spacing: .05em; text-transform: uppercase; color: #8cc4ff;
+.slate-t { margin: 0 0 12px; padding-bottom: 8px; font-family: var(--display); font-size: 28px; line-height: .8; letter-spacing: .05em; text-transform: uppercase; color: #8cc4ff;
   background: repeating-linear-gradient(90deg, rgba(243, 241, 231, .55) 0 7px, transparent 7px 10px) left bottom / 100% 2px no-repeat; }
-.slate .tex { color: #f3f1e7; font-size: 18px; font-size: clamp(14px, 3.5cqi, 21.5px); }
-.slate figcaption { display: grid; justify-items: start; gap: 9px; margin: 16px 0 0; padding: 0; border: 0; font-family: var(--display); text-transform: uppercase; color: #f3f1e7; }
-.slate .lab { font-family: var(--mono); font-size: 11px; line-height: 1.3; letter-spacing: .1em; color: rgba(243, 241, 231, .68); }
-.slate .vals { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 27px; line-height: .8; letter-spacing: .04em; }
-.slate .vals > span { white-space: nowrap; }
-.slate .vals b, .slate .ans b { font-weight: 400; color: #ffd95e; }
-.slate .vals b[data-b="waist"], .slate .vals b[data-b="neck"] { display: inline-block; min-width: 1.62em; }   /* as wide as the widest reading, so the row breaks the same way at every tape and at the finish's question marks */
-.slate .ans { display: flex; align-items: flex-end; gap: 10px; margin: 5px 0 0; font-size: 62px; line-height: .74; }
+.slate .tex { color: #f3f1e7; font-size: calc(var(--u) / (var(--tex-w) * 1.21)); overflow-x: clip; }   /* 1.21: the KaTeX face is set that much larger than the type around it. Clipped, so that a wider stand-in face can never widen the page */
+.slate .tex .katex-display, .slate .tex .katex-display > .katex { text-align: left; }
+.slate .tex .v { color: #ffd95e; }
+.slate figcaption { --val: calc(var(--u) / 13.4); --ans: calc(var(--u) / 5.4);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "lab lab" "vals ans"; gap: 9px 0; align-items: center; margin: 14px 0 0; padding: 0; border: 0;
+  font-family: var(--display); text-transform: uppercase; color: #f3f1e7; white-space: nowrap; }
+.slate .lab { grid-area: lab; font-family: var(--mono); font-size: 11px; line-height: 1.3; letter-spacing: .1em; color: rgba(243, 241, 231, .68); }
+.slate .vals { grid-area: vals; display: grid; grid-template-columns: auto auto; gap: .14em .42em; justify-content: start; font-size: var(--val); line-height: .8; letter-spacing: .04em; }
+.slate .vals .n { font-weight: 400; color: #ffd95e; }
+.slate .vals .w { display: inline-block; }
+.slate .vals .w::first-letter { color: #ffd95e; }   /* the W, the N and the H of the formula, in its chalk. A pseudo-element, so that each word stays one word when it is read aloud */
+.slate .vals .sz { visibility: hidden; height: 0; overflow: hidden; margin-top: -.14em; }   /* a row nobody sees: it keeps both columns as wide as their widest wording ("if neck", and 8 is the widest figure), so the "=" never moves */
+.slate .if { display: none; font-style: normal; color: #8cc4ff; }
+.slate .ans { grid-area: ans; justify-self: start; margin-left: calc(var(--u) / 19); display: flex; align-items: flex-end; gap: .15em; font-size: var(--ans); line-height: .74; }
 .slate .ans i { font-style: normal; }
-.slate .ans b { padding-bottom: 5px; border-bottom: 6px double #ffd95e; }
-.slate .ans small { font-size: 26px; line-height: .9; padding-bottom: 9px; color: #8cc4ff; }
-/* a wide board: the answer stands beside the tape it came from, where the slate was empty, and the board is as tall as the text beside it */
-@container (min-width: 470px) {
-  .slate figcaption { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "lab ans" "vals ans"; column-gap: 12px; align-items: end; }
-  .slate .lab { grid-area: lab; }
-  .slate .vals { grid-area: vals; flex-wrap: nowrap; gap: 0 2cqi; font-size: clamp(19px, 4.2cqi, 27px); }   /* the three readings stay on one line beside it */
-  .slate .ans { grid-area: ans; margin: 0; font-size: clamp(46px, 10cqi, 62px); }
+.slate .ans b > span { display: inline-block; }
+.slate .ans b { position: relative; display: inline-block; padding-bottom: 13px; font-weight: 400; color: #ffd95e; }
+.slate .ans .ul { position: absolute; left: 0; right: 0; bottom: 0; height: 7px;   /* underlined twice by hand: the second stroke starts late and stops short */
+  background: linear-gradient(currentColor, currentColor) 0 0 / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) 6px 5px / 80% 2px no-repeat; }
+.slate .ans small { font-size: .4em; line-height: .9; padding-bottom: .42em; color: #8cc4ff; }
+/* the finish: what the tape would have to read. The plan's blue chalk for what nobody has measured, and the "if" it hangs on */
+.slate .is-fc .if { display: inline; }
+.slate .is-fc .n[data-b="waist"], .slate .is-fc .ans b { color: #8cc4ff; }
+.slate .is-fc .ans .ul { background-image: repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 13px), repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 13px); }   /* and dashed, like every forecast on the page */
+@container (min-width: 440px) {   /* a board this wide writes large: thicker strokes under the answer */
+  .slate .ans b { padding-bottom: 16px; }
+  .slate .ans .ul { height: 10px; background-size: 100% 3px, 80% 3px; background-position: 0 0, 8px 7px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .slate:not(.in) .tex, .slate:not(.in) figcaption > *, .slate:not(.in) .vals > span { visibility: hidden; }
-  .slate.in .tex { animation: chalk-on 1.3s steps(18, end) .25s both; }
-  .slate.in .lab { animation: ph-pop .01s steps(1, end) 1.6s both; }
-  .slate.in .vals > span { animation: ph-pop .01s steps(1, end) both; }
-  .slate.in .vals > span:nth-child(1) { animation-delay: 1.85s; } .slate.in .vals > span:nth-child(2) { animation-delay: 2.15s; } .slate.in .vals > span:nth-child(3) { animation-delay: 2.45s; }
-  .slate.in .ans { animation: ph-pop .01s steps(1, end) 2.95s both; }
-  .slate.in .ans b { animation: stamp .4s steps(1, end) 2.95s both; transform-origin: 0 100%; display: inline-block; }
+  .js .slate:not(.in) .tex, .js .slate:not(.in) figcaption > * { visibility: hidden; }   /* only while the script that chalks it in is running */
+  .slate.in .tex { animation: chalk-on 1.1s steps(16, end) .2s backwards; }
+  .slate.in .lab { animation: chalk-wait .01s steps(1, end) 1.4s backwards; }
+  .slate.in .vals > :nth-child(-n+2) { animation: chalk-wait .01s steps(1, end) 1.65s backwards; }
+  .slate.in .vals > :nth-child(n+3):nth-child(-n+4) { animation: chalk-wait .01s steps(1, end) 1.9s backwards; }
+  .slate.in .vals > :nth-child(n+5):nth-child(-n+6) { animation: chalk-wait .01s steps(1, end) 2.15s backwards; }
+  .slate.in .ans { animation: chalk-wait .01s steps(1, end) 2.6s backwards; }
+  .slate.in .ans b { animation: stamp .4s steps(1, end) 2.6s backwards; transform-origin: 0 100%; }
+  .slate.in .ans .ul { animation: chalk-on .3s steps(6, end) 2.95s backwards; }
 }
 @keyframes chalk-on { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@media print { .slate * { visibility: visible !important; } }
+@keyframes chalk-wait { from, to { visibility: hidden; } }   /* hidden for as long as it lasts (its delay, with fill-mode backwards), and not a moment longer */
+@media print { .slate *:not(.sz) { visibility: visible !important; animation: none !important; } }   /* on paper the board is written, arrived or not */
 @media (max-width: 939px) {                                 /* one column: the text, the board, the body, then what the answer is worth */
   .bf-head { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .bf-l, .bf-r { display: contents; }                       /* the five pieces in one column, the body straight under the board that works its tape */
@@ -284,22 +292,19 @@ h1 .bod { color: var(--crab); }
   .bf-room, .bfm, .bf-made { max-width: 620px; width: 100%; box-sizing: border-box; }
 }
 @media (min-width: 761px) and (max-width: 939px) {            /* a tablet: the body stands beside the board that works its tape; the rest runs under the two */
-  .bf-head { grid-template-columns: minmax(391px, 11fr) minmax(0, 9fr); gap: 18px 28px; }   /* 391: the narrowest board that holds the formula's two long lines */
+  .bf-head { grid-template-columns: minmax(391px, 11fr) minmax(0, 9fr); gap: 18px 28px; }   /* 391 px was the narrowest board that held a two-line formula. The one line sizes itself now; the number stays so that the figure beside the board keeps its width */
   .bf-a, .bf-b, .bf-made { grid-column: 1 / -1; }
-  .bf-room { grid-column: 1; align-self: start; }
+  .bf-room { grid-column: 1; align-self: stretch; }        /* the board is as tall as the body beside it */
   .bfm { grid-column: 2; align-self: start; }
   .bf-room, .bfm, .bf-made { max-width: none; }
 }
 @media (max-width: 600px) {
   .bf-room { padding: 0 4px 14px; }
-  .slate { padding: 14px 14px 16px; border-width: 6px; }
+  .slate { --pad: 14px; --frame: 6px; padding-top: 14px; padding-bottom: 16px; }
   .slate::after { left: -10px; right: -10px; bottom: -18px; }
-  .slate-t { font-size: 24px; margin-bottom: 12px; }
-  .slate .tex { font-size: clamp(12.5px, 4.25vw, 17.5px); }
-  .slate figcaption { gap: 8px; margin-top: 14px; }
-  .slate .vals { font-size: clamp(20px, 6.2vw, 25px); gap: 4px 14px; }
-  .slate .ans { font-size: clamp(44px, 14vw, 56px); }
-  .slate .ans small { font-size: 22px; padding-bottom: 7px; }
+  .slate-t { font-size: 24px; margin-bottom: 10px; }
+  .slate figcaption { margin-top: 12px; gap: 8px 0; }
+  .slate .ans b { padding-bottom: 11px; }
 }
 /* ==== Body fat: the body, tape by tape (#bfm; section 7 of claudebod.js; the picture is crab.js: slim) ====
    A control, then the picture with a column beside it: that morning's weight at the top, and the names of the
@@ -324,14 +329,15 @@ h1 .bod { color: var(--crab); }
 .bfm-tag b small { margin-left: 3px; font-size: 17px; color: var(--ink-2); }
 .bfm-tag span { grid-column: 2; }
 .bfm-tag.k-lean i { background: var(--iron); }
-.bfm-tag.k-soon i { background: color-mix(in srgb, var(--ink) 20%, transparent); }
+.bfm-tag.k-soon i { background: color-mix(in srgb, var(--ink) 20%, var(--paper)); }
+.bfm[data-view="2"] .bfm-tag.k-soon i { background: color-mix(in srgb, var(--scale) 50%, var(--paper)); }   /* at the finish its squares are in the tower, dim: the name wears their colour */
 .bfm-tag.k-flag { grid-template-columns: minmax(0, 1fr); }
 .bfm-tag.k-flag b, .bfm-tag.k-flag span { grid-column: 1; }
 .bfm[data-view="2"] .bfm-stage { border-bottom-style: dashed; }   /* at the finish the floor is dashed too: nobody stands there yet */
 .bfm.is-moving .bfm-tags { visibility: hidden; }              /* while the squares fly the names are away; they come back on the new count */
 /* the picture's own states: a slot, a brick of fat, a brick of the rest, a brick still to come; the grin from the second tape on; the flex at the finish */
-.sc-slim .sl { fill: var(--ink); fill-opacity: .2; }
-.sc-slim .fb.fat { fill: var(--scale); } .sc-slim .fb.lean { fill: var(--iron); } .sc-slim .fb.soon { fill: var(--scale); fill-opacity: .36; }
+.sc-slim .sl { fill: color-mix(in srgb, var(--ink) 20%, var(--paper)); }   /* dim, not see-through: nothing in this figure is transparent */
+.sc-slim .fb.fat { fill: var(--scale); } .sc-slim .fb.lean { fill: var(--iron); } .sc-slim .fb.soon { fill: color-mix(in srgb, var(--scale) 50%, var(--paper)); }
 .sc-slim.is-up .m-grin, .sc-slim.is-fin .a-flex { opacity: 1; }
 .sc-slim.is-fin .a-rest { opacity: 0; }
 @container (min-width: 216px) {                              /* room beside the tower: a name is one line, and so is the weight */
@@ -370,8 +376,6 @@ h1 .bod { color: var(--crab); }
 .katex .vlist-s { display: table-cell; vertical-align: bottom; font-size: 1px; width: 2px; min-width: 2px; }
 .katex .msupsub { text-align: left; }
 .katex .katex-sizing.reset-size6.size3 { font-size: .7em; }
-.katex .mtable .col-align-l > .vlist-t { text-align: left; }
-.katex .mtable .col-align-r > .vlist-t { text-align: right; }
 .katex-display { display: block; margin: 0; text-align: center; }
 .katex-display > .katex { display: block; text-align: center; white-space: nowrap; }
 .katex-display > .katex > .katex-html { display: block; position: relative; }

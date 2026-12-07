@@ -1038,7 +1038,7 @@
     var now = S[L], gNow = now.gone, lost = lb0 - now.lb, fatLost = S[0].fat - now.fat, nFat = clamp(Math.round(fatLost), 0, gNow);
     var POS = goal ? [0, L, L + 1] : [0, L], STEP = Math.min(700, 3500 / Math.max(1, L)), LAST = 1800;   // ms from one tape to the next and from the last tape to the finish, when the story is told; a press goes at twice that
     var svg = window.Crab.mount(pic, "slim", { value: N, max: 12 }); if (!svg) { box.hidden = true; return null; }
-    var who = svg.querySelector(".who"), tc = [].slice.call(svg.querySelectorAll(".tc")), tce = svg.querySelector(".tce"), VH = svg.__cb.h;
+    var tc = [].slice.call(svg.querySelectorAll(".tc")), tce = svg.querySelector(".tce"), VH = svg.__cb.h;
     var sx = [], sl = [], fb = [], bx = [], by = [], tx = [], ty = [], hrow = [], was = [], i;
     [].forEach.call(svg.querySelectorAll(".sx"), function (r) { sx[+r.getAttribute("data-i")] = r; });
     [].forEach.call(svg.querySelectorAll(".sl"), function (r) { sl[+r.getAttribute("data-i")] = r; });
@@ -1056,6 +1056,18 @@
     var fc = slate && T[L].date === tapeN.date && slate.querySelector("figcaption"), eLab = fc && fc.querySelector(".lab"), eW = fc && fc.querySelector('[data-b="waist"]'), eN = fc && fc.querySelector('[data-b="neck"]'), eB = fc && fc.querySelector('[data-b="bfTape"]');
     var eLb = nowEl && nowEl.querySelector("b > span"), eWhen = nowEl && nowEl.querySelector("b + span");
     function put(el, txt) { if (el && el.textContent !== txt) el.textContent = txt; }
+    // On the board, a number that changes while a flight is drawing is chalked in again, left to right (chalking is true
+    // only inside a flight's own frames). The wipe is an animation that fills nothing: when it is over, or if it never
+    // runs, the number simply stands there as written, so no state of the board waits on it.
+    // At the finish the board runs the formula backwards: the waist that reads 10% with the neck of the latest tape.
+    // That is arithmetic, not a tape, and the board says so ("forecast", "if", the plan's chalk: .is-fc)
+    var chalking = false;
+    var waist10 = now.neck + Math.pow(10, (10 - 36.76 + 70.041 * Math.log(M.heightIn) / Math.LN10) / 86.010);
+    function write(el, txt) {
+      if (!el || el.textContent === txt) return;
+      el.textContent = txt;
+      if (chalking && el.animate) el.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 200, easing: "steps(5, end)" });
+    }
     function when(st) { return st === now ? B.tapeWhen : st === S[0] ? "on Day 1, " + fmt(st.iso, "md") : "on " + fmt(st.iso, "md"); }
     function draw(p) {
       var j = clamp(Math.floor(p), 0, S.length - 2), a = S[j], b = S[Math.min(j + 1, S.length - 1)], s = a === b ? 0 : clamp(p - j, 0, 1);
@@ -1080,12 +1092,15 @@
         if (tce) tce.setAttribute("transform", "translate(" + (hw - 4) + " 0)");
       }
       svg.classList.toggle("is-up", p >= .5); svg.classList.toggle("is-fin", !!goal && p > L + .5);
-      if (who) who.style.opacity = goal && p > L ? (1 - .3 * clamp(p - L, 0, 1)).toFixed(3) : "";   // at the finish he is drawn fainter: he is not there yet
+      // He is solid at every stop. At the finish he was drawn at 70% to say "not there yet", and it read as a fault: "the body fat animated
+      // alex looks weirdly transparent" (Alex, Dec 7 2026). The finish says forecast with its chip, its dashed floor and the dim squares.
       // the numbers tick from one tape's own figures to the next, half-way through the flight between them: nothing is
-      // shown that was not measured (or, at the finish, forecast). Nobody has taped the finish: its waist and neck are question marks
+      // shown that was not measured (or, at the finish, forecast). Nobody has taped the finish: the board works out the
+      // waist that would read 10% if the neck stayed where the latest tape found it
       var near = s < .5 ? a : b;
+      if (fc) fc.classList.toggle("is-fc", !!near.fc);
       put(eLab, near.fc ? "Forecast for " + fmt(near.iso, "mdy") : "His tape " + when(near));
-      put(eW, near.fc ? "?" : f1(near.waist)); put(eN, near.fc ? "?" : f1(near.neck)); put(eB, near.fc ? "10" : f1(near.bf));
+      write(eW, f1(near.fc ? waist10 : near.waist)); write(eN, f1(near.fc ? now.neck : near.neck)); write(eB, near.fc ? "10" : f1(near.bf));
       put(eLb, f1(near.lb)); put(eWhen, near.fc ? "forecast" : near === S[0] ? "on Day 1" : "on " + fmt(near.iso, "md"));
       if (nowEl) nowEl.classList.toggle("is-fc", !!near.fc);
     }
@@ -1122,7 +1137,7 @@
     function press(v) { slide.bs.forEach(function (b, n) { b.setAttribute("aria-pressed", n === v ? "true" : "false"); }); }
     function tau(p) { return p <= L ? p * STEP : L * STEP + (p - L) * LAST; }
     function untau(t) { return t <= L * STEP ? (STEP ? t / STEP : 0) : L + (t - L * STEP) / LAST; }
-    function halt() { dropFrame(raf); clearTimeout(timer); raf = timer = 0; }
+    function halt() { dropFrame(raf); clearTimeout(timer); raf = timer = 0; chalking = false; }
     function land(v) { halt(); cur = POS[v]; draw(cur); rest(v); th = slide.edges(slide.bs[v]); slide.clip(th[0], th[1]); }
     function go(v, story) {
       halt(); view = v; press(v);
@@ -1131,7 +1146,7 @@
       box.classList.add("is-moving");
       (function tick() {
         var k = Math.min(1, (Date.now() - start) / dur), m = Math.min(1, (Date.now() - start) / 280); m = m * m * (3 - 2 * m);
-        cur = untau(t0 + (t1 - t0) * k); draw(cur);
+        chalking = true; cur = untau(t0 + (t1 - t0) * k); draw(cur);
         th = [from[0] + (to[0] - from[0]) * m, from[1] + (to[1] - from[1]) * m]; slide.clip(th[0], th[1]);
         if (k < 1) raf = nextFrame(tick); else land(v);
       })();
