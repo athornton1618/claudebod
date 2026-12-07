@@ -1878,4 +1878,104 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 @keyframes kk-8 { 0% { opacity: 0; } 66.667% { opacity: 1; } 75%, 100% { opacity: 0; } }
 @keyframes kk-9 { 0% { opacity: 0; } 75%, 100% { opacity: 1; } }
 .sc-kitkat .kk-1 { animation: kk-1 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-2 { animation: kk-2 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-3 { animation: kk-3 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-4 { animation: kk-4 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-5 { animation: kk-5 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-6 { animation: kk-6 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-7 { animation: kk-7 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-8 { animation: kk-8 var(--cb-loop) steps(1, end) infinite; } .sc-kitkat .kk-9 { animation: kk-9 var(--cb-loop) steps(1, end) infinite; }
+/* food on a plate, eaten: scenes that take turns in Food's slot, and nobody in them. One loop is one food: whole for two ticks, then a bite every two
+   ticks, five of them, the last leaving what nobody eats. e? the picture (whole; after each bite) · h? the crumbs of each bite, for the tick it is
+   taken in. When nothing moves each stands whole */
+.sc-eatChicken, .sc-eatKitkat, .sc-eatPizza, .sc-eatBanana, .sc-eatApple, .sc-eatCarrot { --cb-loop: 4.8s; --cb-t: .4s; }
+/* .ea-n, in 12 ticks: 1x2 2x2 3x2 4x2 5x2 6x2 */
+.sc-eatChicken .ea-1 { opacity: 1; }
+@keyframes ea-1 { 0% { opacity: 1; } 16.667%, 100% { opacity: 0; } }
+@keyframes ea-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes ea-3 { 0% { opacity: 0; } 33.333% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes ea-4 { 0% { opacity: 0; } 50% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes ea-5 { 0% { opacity: 0; } 66.667% { opacity: 1; } 83.333%, 100% { opacity: 0; } }
+@keyframes ea-6 { 0% { opacity: 0; } 83.333%, 100% { opacity: 1; } }
+.sc-eatChicken .ea-1 { animation: ea-1 var(--cb-loop) steps(1, end) infinite; } .sc-eatChicken .ea-2 { animation: ea-2 var(--cb-loop) steps(1, end) infinite; } .sc-eatChicken .ea-3 { animation: ea-3 var(--cb-loop) steps(1, end) infinite; } .sc-eatChicken .ea-4 { animation: ea-4 var(--cb-loop) steps(1, end) infinite; } .sc-eatChicken .ea-5 { animation: ea-5 var(--cb-loop) steps(1, end) infinite; } .sc-eatChicken .ea-6 { animation: ea-6 var(--cb-loop) steps(1, end) infinite; }
+/* .ha-n, in 12 ticks: 0x2 1x1 0x1 2x1 0x1 3x1 0x1 4x1 0x1 5x1 0x1 */
+@keyframes ha-1 { 0% { opacity: 0; } 16.667% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes ha-2 { 0% { opacity: 0; } 33.333% { opacity: 1; } 41.667%, 100% { opacity: 0; } }
+@keyframes ha-3 { 0% { opacity: 0; } 50% { opacity: 1; } 58.333%, 100% { opacity: 0; } }
+@keyframes ha-4 { 0% { opacity: 0; } 66.667% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes ha-5 { 0% { opacity: 0; } 83.333% { opacity: 1; } 91.667%, 100% { opacity: 0; } }
+.sc-eatChicken .ha-1 { animation: ha-1 var(--cb-loop) steps(1, end) infinite; } .sc-eatChicken .ha-2 { animation: ha-2 var(--cb-loop) steps(1, end) infinite; } .sc-eatChicken .ha-3 { animation: ha-3 var(--cb-loop) steps(1, end) infinite; } .sc-eatChicken .ha-4 { animation: ha-4 var(--cb-loop) steps(1, end) infinite; } .sc-eatChicken .ha-5 { animation: ha-5 var(--cb-loop) steps(1, end) infinite; }
+/* .eb-n, in 12 ticks: 1x2 2x2 3x2 4x2 5x2 6x2 */
+.sc-eatKitkat .eb-1 { opacity: 1; }
+@keyframes eb-1 { 0% { opacity: 1; } 16.667%, 100% { opacity: 0; } }
+@keyframes eb-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes eb-3 { 0% { opacity: 0; } 33.333% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes eb-4 { 0% { opacity: 0; } 50% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes eb-5 { 0% { opacity: 0; } 66.667% { opacity: 1; } 83.333%, 100% { opacity: 0; } }
+@keyframes eb-6 { 0% { opacity: 0; } 83.333%, 100% { opacity: 1; } }
+.sc-eatKitkat .eb-1 { animation: eb-1 var(--cb-loop) steps(1, end) infinite; } .sc-eatKitkat .eb-2 { animation: eb-2 var(--cb-loop) steps(1, end) infinite; } .sc-eatKitkat .eb-3 { animation: eb-3 var(--cb-loop) steps(1, end) infinite; } .sc-eatKitkat .eb-4 { animation: eb-4 var(--cb-loop) steps(1, end) infinite; } .sc-eatKitkat .eb-5 { animation: eb-5 var(--cb-loop) steps(1, end) infinite; } .sc-eatKitkat .eb-6 { animation: eb-6 var(--cb-loop) steps(1, end) infinite; }
+/* .hb-n, in 12 ticks: 0x2 1x1 0x1 2x1 0x1 3x1 0x1 4x1 0x1 5x1 0x1 */
+@keyframes hb-1 { 0% { opacity: 0; } 16.667% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes hb-2 { 0% { opacity: 0; } 33.333% { opacity: 1; } 41.667%, 100% { opacity: 0; } }
+@keyframes hb-3 { 0% { opacity: 0; } 50% { opacity: 1; } 58.333%, 100% { opacity: 0; } }
+@keyframes hb-4 { 0% { opacity: 0; } 66.667% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes hb-5 { 0% { opacity: 0; } 83.333% { opacity: 1; } 91.667%, 100% { opacity: 0; } }
+.sc-eatKitkat .hb-1 { animation: hb-1 var(--cb-loop) steps(1, end) infinite; } .sc-eatKitkat .hb-2 { animation: hb-2 var(--cb-loop) steps(1, end) infinite; } .sc-eatKitkat .hb-3 { animation: hb-3 var(--cb-loop) steps(1, end) infinite; } .sc-eatKitkat .hb-4 { animation: hb-4 var(--cb-loop) steps(1, end) infinite; } .sc-eatKitkat .hb-5 { animation: hb-5 var(--cb-loop) steps(1, end) infinite; }
+/* .ec-n, in 12 ticks: 1x2 2x2 3x2 4x2 5x2 6x2 */
+.sc-eatPizza .ec-1 { opacity: 1; }
+@keyframes ec-1 { 0% { opacity: 1; } 16.667%, 100% { opacity: 0; } }
+@keyframes ec-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes ec-3 { 0% { opacity: 0; } 33.333% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes ec-4 { 0% { opacity: 0; } 50% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes ec-5 { 0% { opacity: 0; } 66.667% { opacity: 1; } 83.333%, 100% { opacity: 0; } }
+@keyframes ec-6 { 0% { opacity: 0; } 83.333%, 100% { opacity: 1; } }
+.sc-eatPizza .ec-1 { animation: ec-1 var(--cb-loop) steps(1, end) infinite; } .sc-eatPizza .ec-2 { animation: ec-2 var(--cb-loop) steps(1, end) infinite; } .sc-eatPizza .ec-3 { animation: ec-3 var(--cb-loop) steps(1, end) infinite; } .sc-eatPizza .ec-4 { animation: ec-4 var(--cb-loop) steps(1, end) infinite; } .sc-eatPizza .ec-5 { animation: ec-5 var(--cb-loop) steps(1, end) infinite; } .sc-eatPizza .ec-6 { animation: ec-6 var(--cb-loop) steps(1, end) infinite; }
+/* .hc-n, in 12 ticks: 0x2 1x1 0x1 2x1 0x1 3x1 0x1 4x1 0x1 5x1 0x1 */
+@keyframes hc-1 { 0% { opacity: 0; } 16.667% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes hc-2 { 0% { opacity: 0; } 33.333% { opacity: 1; } 41.667%, 100% { opacity: 0; } }
+@keyframes hc-3 { 0% { opacity: 0; } 50% { opacity: 1; } 58.333%, 100% { opacity: 0; } }
+@keyframes hc-4 { 0% { opacity: 0; } 66.667% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes hc-5 { 0% { opacity: 0; } 83.333% { opacity: 1; } 91.667%, 100% { opacity: 0; } }
+.sc-eatPizza .hc-1 { animation: hc-1 var(--cb-loop) steps(1, end) infinite; } .sc-eatPizza .hc-2 { animation: hc-2 var(--cb-loop) steps(1, end) infinite; } .sc-eatPizza .hc-3 { animation: hc-3 var(--cb-loop) steps(1, end) infinite; } .sc-eatPizza .hc-4 { animation: hc-4 var(--cb-loop) steps(1, end) infinite; } .sc-eatPizza .hc-5 { animation: hc-5 var(--cb-loop) steps(1, end) infinite; }
+/* .ed-n, in 12 ticks: 1x2 2x2 3x2 4x2 5x2 6x2 */
+.sc-eatBanana .ed-1 { opacity: 1; }
+@keyframes ed-1 { 0% { opacity: 1; } 16.667%, 100% { opacity: 0; } }
+@keyframes ed-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes ed-3 { 0% { opacity: 0; } 33.333% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes ed-4 { 0% { opacity: 0; } 50% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes ed-5 { 0% { opacity: 0; } 66.667% { opacity: 1; } 83.333%, 100% { opacity: 0; } }
+@keyframes ed-6 { 0% { opacity: 0; } 83.333%, 100% { opacity: 1; } }
+.sc-eatBanana .ed-1 { animation: ed-1 var(--cb-loop) steps(1, end) infinite; } .sc-eatBanana .ed-2 { animation: ed-2 var(--cb-loop) steps(1, end) infinite; } .sc-eatBanana .ed-3 { animation: ed-3 var(--cb-loop) steps(1, end) infinite; } .sc-eatBanana .ed-4 { animation: ed-4 var(--cb-loop) steps(1, end) infinite; } .sc-eatBanana .ed-5 { animation: ed-5 var(--cb-loop) steps(1, end) infinite; } .sc-eatBanana .ed-6 { animation: ed-6 var(--cb-loop) steps(1, end) infinite; }
+/* .hd-n, in 12 ticks: 0x2 1x1 0x1 2x1 0x1 3x1 0x1 4x1 0x1 5x1 0x1 */
+@keyframes hd-1 { 0% { opacity: 0; } 16.667% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes hd-2 { 0% { opacity: 0; } 33.333% { opacity: 1; } 41.667%, 100% { opacity: 0; } }
+@keyframes hd-3 { 0% { opacity: 0; } 50% { opacity: 1; } 58.333%, 100% { opacity: 0; } }
+@keyframes hd-4 { 0% { opacity: 0; } 66.667% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes hd-5 { 0% { opacity: 0; } 83.333% { opacity: 1; } 91.667%, 100% { opacity: 0; } }
+.sc-eatBanana .hd-1 { animation: hd-1 var(--cb-loop) steps(1, end) infinite; } .sc-eatBanana .hd-2 { animation: hd-2 var(--cb-loop) steps(1, end) infinite; } .sc-eatBanana .hd-3 { animation: hd-3 var(--cb-loop) steps(1, end) infinite; } .sc-eatBanana .hd-4 { animation: hd-4 var(--cb-loop) steps(1, end) infinite; } .sc-eatBanana .hd-5 { animation: hd-5 var(--cb-loop) steps(1, end) infinite; }
+/* .ee-n, in 12 ticks: 1x2 2x2 3x2 4x2 5x2 6x2 */
+.sc-eatApple .ee-1 { opacity: 1; }
+@keyframes ee-1 { 0% { opacity: 1; } 16.667%, 100% { opacity: 0; } }
+@keyframes ee-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes ee-3 { 0% { opacity: 0; } 33.333% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes ee-4 { 0% { opacity: 0; } 50% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes ee-5 { 0% { opacity: 0; } 66.667% { opacity: 1; } 83.333%, 100% { opacity: 0; } }
+@keyframes ee-6 { 0% { opacity: 0; } 83.333%, 100% { opacity: 1; } }
+.sc-eatApple .ee-1 { animation: ee-1 var(--cb-loop) steps(1, end) infinite; } .sc-eatApple .ee-2 { animation: ee-2 var(--cb-loop) steps(1, end) infinite; } .sc-eatApple .ee-3 { animation: ee-3 var(--cb-loop) steps(1, end) infinite; } .sc-eatApple .ee-4 { animation: ee-4 var(--cb-loop) steps(1, end) infinite; } .sc-eatApple .ee-5 { animation: ee-5 var(--cb-loop) steps(1, end) infinite; } .sc-eatApple .ee-6 { animation: ee-6 var(--cb-loop) steps(1, end) infinite; }
+/* .he-n, in 12 ticks: 0x2 1x1 0x1 2x1 0x1 3x1 0x1 4x1 0x1 5x1 0x1 */
+@keyframes he-1 { 0% { opacity: 0; } 16.667% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes he-2 { 0% { opacity: 0; } 33.333% { opacity: 1; } 41.667%, 100% { opacity: 0; } }
+@keyframes he-3 { 0% { opacity: 0; } 50% { opacity: 1; } 58.333%, 100% { opacity: 0; } }
+@keyframes he-4 { 0% { opacity: 0; } 66.667% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes he-5 { 0% { opacity: 0; } 83.333% { opacity: 1; } 91.667%, 100% { opacity: 0; } }
+.sc-eatApple .he-1 { animation: he-1 var(--cb-loop) steps(1, end) infinite; } .sc-eatApple .he-2 { animation: he-2 var(--cb-loop) steps(1, end) infinite; } .sc-eatApple .he-3 { animation: he-3 var(--cb-loop) steps(1, end) infinite; } .sc-eatApple .he-4 { animation: he-4 var(--cb-loop) steps(1, end) infinite; } .sc-eatApple .he-5 { animation: he-5 var(--cb-loop) steps(1, end) infinite; }
+/* .ef-n, in 12 ticks: 1x2 2x2 3x2 4x2 5x2 6x2 */
+.sc-eatCarrot .ef-1 { opacity: 1; }
+@keyframes ef-1 { 0% { opacity: 1; } 16.667%, 100% { opacity: 0; } }
+@keyframes ef-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes ef-3 { 0% { opacity: 0; } 33.333% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes ef-4 { 0% { opacity: 0; } 50% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes ef-5 { 0% { opacity: 0; } 66.667% { opacity: 1; } 83.333%, 100% { opacity: 0; } }
+@keyframes ef-6 { 0% { opacity: 0; } 83.333%, 100% { opacity: 1; } }
+.sc-eatCarrot .ef-1 { animation: ef-1 var(--cb-loop) steps(1, end) infinite; } .sc-eatCarrot .ef-2 { animation: ef-2 var(--cb-loop) steps(1, end) infinite; } .sc-eatCarrot .ef-3 { animation: ef-3 var(--cb-loop) steps(1, end) infinite; } .sc-eatCarrot .ef-4 { animation: ef-4 var(--cb-loop) steps(1, end) infinite; } .sc-eatCarrot .ef-5 { animation: ef-5 var(--cb-loop) steps(1, end) infinite; } .sc-eatCarrot .ef-6 { animation: ef-6 var(--cb-loop) steps(1, end) infinite; }
+/* .hf-n, in 12 ticks: 0x2 1x1 0x1 2x1 0x1 3x1 0x1 4x1 0x1 5x1 0x1 */
+@keyframes hf-1 { 0% { opacity: 0; } 16.667% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes hf-2 { 0% { opacity: 0; } 33.333% { opacity: 1; } 41.667%, 100% { opacity: 0; } }
+@keyframes hf-3 { 0% { opacity: 0; } 50% { opacity: 1; } 58.333%, 100% { opacity: 0; } }
+@keyframes hf-4 { 0% { opacity: 0; } 66.667% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes hf-5 { 0% { opacity: 0; } 83.333% { opacity: 1; } 91.667%, 100% { opacity: 0; } }
+.sc-eatCarrot .hf-1 { animation: hf-1 var(--cb-loop) steps(1, end) infinite; } .sc-eatCarrot .hf-2 { animation: hf-2 var(--cb-loop) steps(1, end) infinite; } .sc-eatCarrot .hf-3 { animation: hf-3 var(--cb-loop) steps(1, end) infinite; } .sc-eatCarrot .hf-4 { animation: hf-4 var(--cb-loop) steps(1, end) infinite; } .sc-eatCarrot .hf-5 { animation: hf-5 var(--cb-loop) steps(1, end) infinite; }
 /* end: scenes */

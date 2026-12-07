@@ -214,6 +214,40 @@
     4: ["#.#", "#.#", "###", "..#", "..#"], 5: ["###", "#..", "###", "..#", "###"], 6: ["###", "#..", "###", "#.#", "###"],
     7: ["###", "..#", "..#", ".#.", ".#."], 8: ["###", "#.#", "###", "#.#", "###"], 9: ["###", "#.#", "###", "..#", "###"] };
   function digits(x, y, text, cls) { return String(text).split("").map(function (c, i) { return pix(x + i * 4, y, DIGITS[c] || [], { "#": cls }); }).join(""); }
+
+  /* ---------- food on a plate, eaten: the "eat" scenes, with nobody in the picture ----------
+     An eat scene is 34 squares wide and 19 tall, half a duo scene each way, with the floor line on row 18 and the
+     plate standing on it, so that they take turns in a duo's slot at twice the pixels a square and nothing jumps.
+     One loop is one food eaten: whole, then five bites, the last leaving what nobody eats. */
+  function eatPlate() { return R(2, 18, 30, 1, "m") + R(4, 16, 26, 1, "k") + R(8, 17, 18, 1, "gt"); }
+  // A picture (rows of characters) with bites out of it. Each bite [x, y, r] empties the squares within r of (x, y) and
+  // paints those left within a square and a half of the hole with the character `flesh` (the inside showing), if one is
+  // given. The characters in `keep` are neither taken nor painted (a stem, a crust).
+  function eatBitten(rows, bites, flesh, keep) {
+    var wide = 0;
+    rows.forEach(function (r) { wide = Math.max(wide, r.length); });
+    var g = rows.map(function (r) { while (r.length < wide) r += "."; return r.split(""); });
+    bites.forEach(function (b) {
+      g.forEach(function (row, y) {
+        row.forEach(function (c, x) {
+          var d = (x - b[0]) * (x - b[0]) + (y - b[1]) * (y - b[1]);
+          if (c === "." || (keep && keep.indexOf(c) >= 0)) return;
+          if (d <= b[2] * b[2]) row[x] = "."; else if (flesh && d <= (b[2] + 1.5) * (b[2] + 1.5)) row[x] = flesh;
+        });
+      });
+    });
+    return g.map(function (r) { return r.join(""); });
+  }
+  // a few crumbs off a bite at (x, y), away to side d (-1 left, 1 right): close by for the first half of the tick, further out and lower for the second
+  function eatCrumbs(x, y, d, a, b) {
+    return frames(R(x, y, 1, 1, a) + R(x + 2 * d, y - 2, 1, 1, b || a) + R(x + d, y + 2, 1, 1, a),
+      R(x + 2 * d, y + 1, 1, 1, a) + R(x + 4 * d, y - 1, 1, 1, b || a) + R(x + 3 * d, y + 3, 1, 1, a));
+  }
+  // an eat scene from its six pictures (whole, and after each bite) and the crumbs of the five bites ("" for a bite that sheds none)
+  function eatScene(pre, cpre, label, pics, bits) {
+    return { w: 34, h: 19, label: label, html: eatPlate() + pics.map(function (p, n) { return st(pre, n + 1, p); }).join("") +
+      bits.map(function (c, n) { return st(cpre, n + 1, c); }).join("") };
+  }
   var SCENES = {
     /* ================= Alex and the crab ================= */
     /* the planning session: a blackboard, a pennant, a poster, and the resort on the wall.
@@ -1651,6 +1685,174 @@
         st("kk", 7, bot(shut, "high", bar(3, 1) + finger(x - 6, y - 1, 5) + R(x - 7, y - 3, 1, 1, "wd") + R(x - 3, y - 2, 1, 1, "wd") + R(x - 5, y - 4, 1, 1, "wd2"))) +
         st("kk", 8, bot(shut, "high", bar(3, 1) + finger(x - 6, y + 2, 2) + R(x - 7, y, 1, 1, "wd") + R(x - 3, y + 1, 1, 1, "wd2"))) +
         st("kk", 9, frames(bot(glad, "vee", bar(3, 1)), bot(glad, "high", bar(3, 1)) + star(1, y - 5))) };
+    },
+    /* ================= food on a plate, eaten (Food's slot): nobody in the picture =================
+       They take turns: a drumstick, a four-finger wafer bar, a slice of pizza, a banana, an apple, a carrot. Each is
+       whole, then bitten five times (helpers: eatScene, eatBitten, eatCrumbs), down to what nobody eats. */
+    eatChicken: function () {
+      var X = 4, Y = 4;                                   // lying down, the meat to the left and the bone out to the right, eaten from the meaty end: not the Today tile's little drumstick
+      var MEAT = [
+        "....MMMMMMM",
+        "..MMMMMMMMMMM",
+        ".MMHHHMMMMMMMM",
+        "MMHHMMMMMMMMMMM",
+        "MMHMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMD",
+        "MMMMMMMMMMMMMDD",
+        ".MMMMMMMMMMDDD",
+        "..MMMMMMDDDD",
+        "....DDDDDD"];
+      var BONE = ["", "", "", "......................BBB", ".BB...................BBBB", "BBBBBBBBBBBBBBBBBBBBBBBBB", "BBBBBBBBBBBBBBBBBBBBBBBBB", ".BB...................BBBB", "......................BBB"];
+      var K = { M: "ck", H: "ck3", D: "ck2", F: "sd", B: "gt2" };
+      var b = [[0, 2, 4.5], [0.5, 9.5, 4.8], [7, 1.5, 5], [7.5, 10.5, 5]];
+      function pic(n) { return pix(X, Y, BONE, K) + pix(X, Y, eatBitten(MEAT, b.slice(0, n), "F"), K); }
+      return eatScene("ea", "ha", "A drumstick on a plate, eaten down to the bone",
+        [pic(0), pic(1), pic(2), pic(3), pic(4), pix(X, Y + 3, BONE, K) + R(8, 15, 1, 1, "ck") + R(13, 15, 2, 1, "sd") + R(19, 15, 1, 1, "ck")],
+        [eatCrumbs(X + 1, Y + 2, -1, "ck", "sd"), eatCrumbs(X + 1, Y + 9, -1, "ck", "sd"), eatCrumbs(X + 6, Y - 1, -1, "ck", "sd"), eatCrumbs(X + 7, Y + 10, -1, "ck", "sd"),
+          eatCrumbs(X + 14, Y + 1, 1, "ck", "sd")]);
+    },
+    eatKitkat: function () {
+      var X = 5, Y = 5;                                   // lying along the plate: the wrapper on the left, the four fingers out of it to the right, one above another; no word on it
+      function finger(k) { return R(X + 8, Y + 3 * k, 15, 1, "wd") + R(X + 8, Y + 3 * k + 1, 16, 1, "wd2"); }     // lit along its top, its end rounded off
+      // red, a shine along it, and the torn foil at its mouth
+      var wrap = R(X, Y, 10, 11, "r") + R(X, Y, 1, 11, "cp2") + R(X + 2, Y + 1, 6, 1, "lz2") + R(X + 1, Y + 10, 9, 1, "cp2") +
+        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (j) { return R(X + 10, Y + j, 1 + j % 2, 1, "k"); }).join("");
+      function pic(from) { var s = "", k; for (k = from; k < 4; k++) s += finger(k); return s + wrap; }
+      // the wrapper pressed flat, its foil, and a crumb
+      var flat = R(X, 13, 14, 3, "r") + R(X, 13, 1, 3, "cp2") + R(X + 2, 13, 8, 1, "lz2") + R(X + 14, 13, 2, 1, "k") + R(X + 14, 14, 1, 1, "k") + R(X + 14, 15, 3, 1, "k") +
+        R(X + 19, 15, 2, 1, "k") + R(X + 22, 15, 1, 1, "wd2");
+      return eatScene("eb", "hb", "A four-finger chocolate wafer bar in a red wrapper, eaten one finger at a time",
+        [pic(0), pic(1), pic(2), pic(3), pic(4), flat],
+        [eatCrumbs(X + 13, Y, 1, "wd", "wd2"), eatCrumbs(X + 13, Y + 3, 1, "wd", "wd2"), eatCrumbs(X + 13, Y + 6, 1, "wd", "wd2"), eatCrumbs(X + 13, Y + 9, 1, "wd", "wd2"),
+          eatCrumbs(X + 12, Y + 6, 1, "k", "r")]);
+    },
+    eatPizza: function () {
+      var X = 6, Y = 3;                                   // a slice standing on its crust, the point up, eaten from the point down
+      var SLICE = [
+        "..........Y..........",
+        ".........YYY.........",
+        "........YYYYY........",
+        ".......YYYYYYY.......",
+        "......YYYPPPYYY......",
+        ".....YYYYPPPYYYY.....",
+        "....YYYYYPPPYYYYY....",
+        "...YYYYYYYYYYYYYYY...",
+        "..YYYPPPYYYYYYPPPYY..",
+        ".YYYYPPPYYYYYYPPPYYY.",
+        "YYYYYPPPYYYYYYPPPYYYY",
+        "CCCCCCCCCCCCCCCCCCCCC",
+        ".DCCCCCCCCCCCCCCCCCD."];
+      var K = { Y: "y", P: "r", C: "ck3", D: "ck" };
+      var b = [[10, 0.5, 3.8], [6.5, 5.5, 3.6], [14, 5, 3.6], [5, 9.5, 4.2]];
+      function pic(n) { return pix(X, Y, eatBitten(SLICE, b.slice(0, n), null, "CD"), K); }
+      // the crust where it stood, and what dropped off
+      var crust = pix(X, Y, SLICE.map(function (r, n) { return n < 11 ? "" : r; }), K) + R(X + 6, Y + 10, 1, 1, "y") + R(X + 13, Y + 10, 2, 1, "y") + R(4, 15, 1, 1, "r") + R(28, 15, 1, 1, "y");
+      return eatScene("ec", "hc", "A slice of pizza, eaten down to the crust",
+        [pic(0), pic(1), pic(2), pic(3), pic(4), crust],
+        [eatCrumbs(X + 12, Y + 1, 1, "y", "r"), eatCrumbs(X + 4, Y + 4, -1, "y", "r"), eatCrumbs(X + 16, Y + 4, 1, "y", "r"), eatCrumbs(X + 2, Y + 7, -1, "y", "r"),
+          eatCrumbs(X + 13, Y + 7, 1, "y", "r")]);
+    },
+    eatBanana: function () {
+      var X = 5, Y = 7;                                   // lying on its back like a smile, the stalk to the left; peeled from the right, and the fruit eaten down to the peel
+      var WHOLE = [
+        ".S....................K.",
+        ".YY..................YY.",
+        ".YYY................YYY.",
+        "..YYYY............YYYY..",
+        "..YYYYYYY......YYYYYYY..",
+        "...YYYYYYYYYYYYYYYYYY...",
+        "....YYYYYYYYYYYYYYYY....",
+        "......YYYYYYYYYYYY......",
+        ".........YYYYYY........."];
+      var K = { Y: "y", S: "ck2", K: "ck2", C: "fl" };
+      // peeled: right of the middle the fruit is out, the lowest square of each column still peel under it, and a strip of peel is folded back over the top
+      var OPEN = WHOLE.map(function (r, y) {
+        return r.split("").map(function (c, x) {
+          if (c === "K") return ".";
+          if (c !== "Y" || x < 12) return c;
+          return y + 1 < WHOLE.length && WHOLE[y + 1].charAt(x) === "Y" ? "C" : "Y";
+        }).join("");
+      });
+      var flap = R(X + 10, Y + 4, 2, 1, "y") + R(X + 9, Y + 3, 2, 1, "y") + R(X + 8, Y + 2, 2, 1, "y") + R(X + 8, Y + 1, 1, 1, "y");
+      var b = [[22, 1, 2.7], [20, 3, 3.3], [16.5, 5, 3.7]];
+      function pic(n) { return pix(X, Y, eatBitten(OPEN, b.slice(0, n), null, "YS"), K) + flap; }
+      // the peel: the half that was never opened, the strip folded back, and the other strip lying out along the plate
+      var peel = pix(X, Y, WHOLE.map(function (r) { return r.slice(0, 12); }), K) + flap + R(X + 12, Y + 7, 4, 1, "y") + R(X + 12, Y + 8, 9, 1, "y");
+      return eatScene("ed", "hd", "A banana, peeled and eaten down to the peel",
+        [pix(X, Y, WHOLE, K), pic(0), pic(1), pic(2), pic(3), peel],
+        ["", eatCrumbs(X + 23, Y - 1, 1, "fl"), eatCrumbs(X + 21, Y + 1, 1, "fl"), eatCrumbs(X + 19, Y + 2, 1, "fl"), eatCrumbs(X + 15, Y + 3, 1, "fl")]);
+    },
+    eatApple: function () {
+      var X = 9, Y = 2;                                   // bitten from one side and then the other, down to the core
+      var APPLE = [
+        ".......S.LLL...",
+        ".......SLLL....",
+        "..RRRR.S.RRRR..",
+        ".RRRRRRRRRRRRR.",
+        "RRRHHRRRRRRRRRR",
+        "RRHHRRRRRRRRRRR",
+        "RRHRRRRRRRRRRRR",
+        "RRRRRRRRRRRRRRR",
+        "RRRRRRRRRRRRRRR",
+        "RRRRRRRRRRRRRRR",
+        ".RRRRRRRRRRRRR.",
+        ".RRRRRRRRRRRRR.",
+        "..RRRRRRRRRRR..",
+        "...RRRR.RRRR..."];
+      var CORE = [
+        ".......S.LLL...",
+        ".......SLLL....",
+        "....RRRSRRR....",
+        "....RRRRRRR....",
+        ".....FFFFF.....",
+        "......FFF......",
+        "......FeF......",
+        "......FFF......",
+        "......FFF......",
+        "......FeF......",
+        "......FFF......",
+        ".....FFFFF.....",
+        "....RRRRRRR....",
+        ".....RRRRR....."];
+      var K = { R: "r", H: "lz2", S: "ck2", L: "hk", F: "fl", e: "ck2" };
+      var b = [[-0.5, 7.5, 3.8], [14.5, 7.5, 3.8], [0.5, 7.5, 4.9], [13.5, 7.5, 4.9]];
+      function pic(n) { return pix(X, Y, eatBitten(APPLE, b.slice(0, n), "F", "SL"), K); }
+      return eatScene("ee", "he", "An apple, eaten down to the core",
+        [pic(0), pic(1), pic(2), pic(3), pic(4), pix(X, Y, CORE, K) + R(6, 15, 1, 1, "r") + R(26, 15, 2, 1, "fl")],
+        [eatCrumbs(X - 1, Y + 6, -1, "r", "fl"), eatCrumbs(X + 15, Y + 6, 1, "r", "fl"), eatCrumbs(X + 1, Y + 4, -1, "r", "fl"), eatCrumbs(X + 13, Y + 9, 1, "r", "fl"),
+          eatCrumbs(X + 3, Y + 3, -1, "r", "fl")]);
+    },
+    eatCarrot: function () {
+      var X = 4, Y = 7;                                   // lying with its point to the left and its leaves to the right, eaten from the point
+      var CARROT = [
+        "......................GGG.",
+        "...............OOO..GGG...",
+        "...........OOODOOOGGG.....",
+        ".......OOODOOODOOOGG......",
+        "...OOODOOODOOOOOOOGGGGGG..",
+        "OOOOOODOOOOOOOOOOOGGGGGGGG",
+        "..OOOOOOOOOODOOOOOGGGGGG..",
+        ".......OOOOODOOOOOggg.....",
+        "............OOOOOO..gggg.."];
+      var TOP = [
+        "......................GGG.",
+        "....................GGG...",
+        "..................GGG.....",
+        "................FOGG......",
+        "................FOGGGGGG..",
+        "................FOGGGGGGGG",
+        "................FOGGGGGG..",
+        "..................ggg.....",
+        "....................gggg.."];
+      var K = { O: "o", D: "ck", G: "hk", g: "hk2", F: "y" };
+      var b = [[0, 5, 4.2], [4.5, 5, 4.4], [9, 4.5, 4.6], [12.5, 4.5, 4.4]];
+      function pic(n) { return pix(X, Y, eatBitten(CARROT, b.slice(0, n), "F", "Gg"), K); }
+      return eatScene("ef", "hf", "A carrot, eaten down to its green top",
+        [pic(0), pic(1), pic(2), pic(3), pic(4), pix(X, Y, TOP, K) + R(7, 15, 1, 1, "o") + R(12, 15, 2, 1, "o")],
+        [eatCrumbs(X + 1, Y + 3, -1, "o", "y"), eatCrumbs(X + 5, Y + 2, -1, "o", "y"), eatCrumbs(X + 9, Y + 1, -1, "o", "y"), eatCrumbs(X + 13, Y, -1, "o", "y"),
+          eatCrumbs(X + 15, Y + 1, -1, "o", "y")]);
     },
     /* the mark in the bar: two dumbbells held up. While the page scrolls he does a set instead (.is-busy), a
        different one for each section (data-act picks .rp-1 to .rp-6): dumbbell press, squat, jumping jacks,
