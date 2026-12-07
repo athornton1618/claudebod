@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "deploy", "claudebod")
 
 N = 31                                   # the grid
-PAPER, CRAB, IRON, EYE = "#0e100e", "#ef8532", "#e9ece6", "#0e100e"
+PAPER, CRAB, IRON, EYE = "#0b132b", "#ef8532", "#e9ece6", "#070e23"   # the page's --paper and --on-bright
 BX, BY = 4, 10                           # the body's top left corner; it is 23 x 13
 
 # (colour, x, y, w, h), back to front

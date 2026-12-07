@@ -21,10 +21,10 @@
 @font-face { font-family: "CB pixel fallback"; src: local("Arial"), local("Helvetica Neue"), local("Helvetica"), local("Roboto"), local("Liberation Sans"); size-adjust: 59%; }
 
 :root {
-  /* paper + ink */
+  /* paper + ink: a midnight navy, and every neutral of the page in the same hue (Dec 7 2026; it was a near-black) */
   color-scheme: dark;
-  --paper: #0e100e; --surface: #171a17; --ink: #eef1ec; --ink-2: #b6bdb6; --muted: #8a928a;
-  --rule: #2a2f2a; --axis: #434a43; --grid: rgba(238, 241, 236, .04);
+  --paper: #0b132b; --surface: #151e37; --ink: #eff1f4; --ink-2: #b9bec8; --muted: #8a91a1;
+  --rule: #29324c; --axis: #444d63; --grid: rgba(239, 241, 244, .04); --on-bright: #070e23;   /* --on-bright: words on an orange, green or yellow fill */
   --iron: #e9ece6;       /* the barbell */
   /* the crab and the lines everything hangs on */
   --crab: #ef8532; --crab-ink: #f3a15e;
@@ -41,6 +41,23 @@
   --u: 15px;             /* one logo square */
   --wide: 1120px;
   --pad: 20px;           /* page gutter */
+}
+/* Try-ons for the page's dark (Dec 7 2026): index.html sets data-bg from ?bg=. Take them out once Alex has chosen. */
+:root[data-bg="indigo"] {
+  --paper: #13112a; --surface: #1d1c36; --ink: #f0f0f4; --ink-2: #bcbcc8; --muted: #8f8fa0;
+  --rule: #31304b; --axis: #4a4a62; --grid: rgba(240, 240, 244, .04); --on-bright: #0e0c22;
+}
+:root[data-bg="plum"] {
+  --paper: #1b0e26; --surface: #261932; --ink: #f2f0f3; --ink-2: #c0bbc6; --muted: #958d9d;
+  --rule: #3a2d46; --axis: #53475e; --grid: rgba(242, 240, 243, .04); --on-bright: #15091e;
+}
+:root[data-bg="ink"] {
+  --paper: #0d121c; --surface: #171d27; --ink: #f0f1f2; --ink-2: #bbbec2; --muted: #8d9198;
+  --rule: #2e343e; --axis: #484d57; --grid: rgba(240, 241, 242, .04); --on-bright: #0b0f18;
+}
+:root[data-bg="black"] {
+  --paper: #0e100e; --surface: #171a17; --ink: #eef1ec; --ink-2: #b6bdb6; --muted: #8a928a;
+  --rule: #2a2f2a; --axis: #434a43; --grid: rgba(238, 241, 236, .04); --on-bright: var(--on-bright);
 }
 
 * { box-sizing: border-box; }
@@ -482,7 +499,7 @@ h1 .bod { color: var(--crab); }
 .bar-none { fill: var(--axis); }
 .plan-tick { fill: var(--plan); }
 .seg-lean { fill: var(--iron); } .seg-fat { fill: var(--scale); }
-.on-lean { fill: var(--paper); } .on-fat { fill: #131513; }
+.on-lean { fill: var(--paper); } .on-fat { fill: var(--on-bright); }
 .lbl { font-family: var(--body); font-size: 12.5px; font-weight: 600; fill: var(--ink); }
 .lbl2 { font-family: var(--mono); font-size: 11px; fill: var(--ink-2); }
 .lbl-cap { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; fill: var(--ink-2); opacity: .86; }
@@ -503,10 +520,10 @@ h1 .bod { color: var(--crab); }
 .g-x { fill: var(--rule); } .g-pend { fill: none; stroke: var(--axis); stroke-width: 1; stroke-dasharray: 2 2; } .g-fut { fill: none; stroke: var(--rule); stroke-width: 1; }
 .g-miss { fill: none; stroke: var(--crit); stroke-width: 1.5; stroke-dasharray: 3 2; }
 .g-t { font-family: var(--mono); font-size: 10.5px; font-weight: 600; text-anchor: middle; pointer-events: none; }
-.g-t.on-A, .g-t.on-D { fill: #fff; } .g-t.on-B, .g-t.on-C { fill: #131513; }
+.g-t.on-A, .g-t.on-D { fill: #fff; } .g-t.on-B, .g-t.on-C { fill: var(--on-bright); }
 .pill { display: inline-block; min-width: 2.1em; text-align: center; padding: 0 6px; font-family: var(--mono); font-size: 12px; font-weight: 600; line-height: 1.6; border-radius: 2px; }
-.pill.A { background: var(--good); color: #fff; } .pill.B { background: var(--good-2); color: #131513; }
-.pill.C { background: var(--warn); color: #131513; } .pill.D { background: var(--crit); color: #fff; }
+.pill.A { background: var(--good); color: #fff; } .pill.B { background: var(--good-2); color: var(--on-bright); }
+.pill.C { background: var(--warn); color: var(--on-bright); } .pill.D { background: var(--crit); color: #fff; }
 .pill.x { background: var(--rule); color: var(--ink-2); }
 .gridwrap { display: grid; grid-template-columns: minmax(0, 690px) minmax(246px, 1fr); gap: 14px 40px; align-items: center; }   /* the counts keep the width of their longest label: around 1000 px the calendar gives way, not the words */
 .grade-row { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -588,8 +605,8 @@ h1 .bod { color: var(--crab); }
 /* the grade, said out loud: a stamp in the grade's own colour */
 .gtag { flex: none; margin: 0; padding: 5px 10px 4px; font-family: var(--display); font-size: 28px; line-height: .86; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
 .gtag b { font-weight: 400; }
-.gtag.A { background: var(--good); color: #fff; } .gtag.B { background: var(--good-2); color: #131513; }
-.gtag.C { background: var(--warn); color: #131513; } .gtag.D { background: var(--crit); color: #fff; }
+.gtag.A { background: var(--good); color: #fff; } .gtag.B { background: var(--good-2); color: var(--on-bright); }
+.gtag.C { background: var(--warn); color: var(--on-bright); } .gtag.D { background: var(--crit); color: #fff; }
 .gtag.x { background: var(--rule); color: var(--ink-2); }
 /* it lands like a stamp when the card comes into view. Only its size moves, so a browser that never runs this still shows the grade */
 @keyframes stamp { 0% { transform: scale(1.7); } 40% { transform: scale(.88); } 70%, 100% { transform: scale(1); } }
@@ -738,7 +755,7 @@ h1 .bod { color: var(--crab); }
 .dl-list a:hover b { text-decoration-color: var(--ink); }
 .dl-list a span { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; color: var(--muted); }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; text-decoration: none;
-  color: #131513; background: var(--crab); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  color: var(--on-bright); background: var(--crab); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .btn:hover { background: var(--ink); }
 .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
 /* the source, under the brief: GitHub's mark where the crab stands in the row above, so the two rows line up */
@@ -746,7 +763,7 @@ h1 .bod { color: var(--crab); }
 .take-card .src .gh { width: 84px; height: 84px; justify-self: center; fill: var(--ink); }
 .take-card .src p { margin-bottom: 14px; }
 .btn-gh { color: var(--ink); background: var(--surface); box-shadow: 4px 4px 0 var(--crab); }
-.btn-gh:hover { color: #131513; }
+.btn-gh:hover { color: var(--on-bright); }
 @media (max-width: 900px) { .take { grid-template-columns: minmax(0, 1fr); } }
 /* side by side, the files card is as tall as the brief's: its rows share the height, so there is no hole under the list */
 @media (min-width: 901px) { .take-card:not(.yours) { display: flex; flex-direction: column; } .take-card:not(.yours) .dl-list { flex: 1; display: grid; grid-auto-rows: 1fr; } .take-card:not(.yours) .dl-list a { height: 100%; } }
@@ -892,7 +909,7 @@ footer.end p b { font-weight: 600; opacity: 1; }
 .crab-host { display: flex !important; justify-content: center; align-items: flex-end; }
 .crab { display: block; flex: none; width: 100%; height: auto; overflow: visible; }
 .crab.cb-clip { overflow: hidden; }
-.crab .o { fill: var(--crab); } .crab .k { fill: var(--iron); } .crab .e { fill: #131513; }
+.crab .o { fill: var(--crab); } .crab .k { fill: var(--iron); } .crab .e { fill: var(--on-bright); }
 .crab .w { fill: var(--surface); } .crab .m { fill: var(--axis); } .crab .b { fill: var(--plan); }
 .crab .t { fill: var(--step); } .crab .r { fill: #d8362f; } .crab .y { fill: var(--warn); }
 .crab .bl { fill: var(--blush); opacity: .55; }
