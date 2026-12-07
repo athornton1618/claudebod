@@ -817,6 +817,15 @@
         '<div class="ld">' + (idle ? "last done " + fmt(end.date, "md") : "from " + (pu ? v0 : esc(String(first.load).replace(/s$/, ""))) + " · " + (delta ? signed(delta, delta % 1 !== 0) : "no change")) + "</div>" +
         '<svg viewBox="0 0 ' + Wd + " " + H + '" role="img" aria-label="' + esc(k + ", " + a.length + " sessions, from " + v0 + " to " + v1) + '"><polyline class="sm-line" points="' + pts + '"/>' + dots + "</svg></div>";
     }).join("");
+    // on a desk, as many columns as leave the last row fullest: fourteen movements stand seven and seven, not six, six and two
+    function cols() {
+      var w = box.clientWidth, n = names.length, c, e, best = 0, be = 1e9;
+      if (w < 560) { box.style.gridTemplateColumns = ""; return; }          // a phone keeps the stylesheet's two
+      for (c = Math.floor(w / 140); c >= Math.max(2, Math.ceil(w / 220)); c--) { e = (c - n % c) % c; if (e < be) { be = e; best = c; } }
+      if (best) box.style.gridTemplateColumns = "repeat(" + best + ", minmax(0, 1fr))";
+    }
+    if ("ResizeObserver" in window) new ResizeObserver(cols).observe(box); else window.addEventListener("resize", cols);
+    cols();
   })();
 
   // =====================================================================
@@ -1048,6 +1057,9 @@
   // ---------- the crab, everywhere else ----------
   if (window.Crab) {
     var gc = $("gradeCrab"); if (gc) window.Crab.mount(gc, "grade", { value: lastDay.grade || "A", h: 30, label: "The crab holding up the latest grade, " + (lastDay.grade || "none") });
+    // the easel scene writes an A, so it takes turns with the lunch notes only on a day that was graded one
+    var noteEl = document.querySelector("#recFood [data-crab]");
+    if (noteEl && lastDay.grade === "A") noteEl.setAttribute("data-cycle", (noteEl.getAttribute("data-cycle") || noteEl.getAttribute("data-crab")) + ",duoGrade");   // added to whatever the slot already takes turns through
     // two of the pictures carry his latest numbers: the tape reads his waist out, and the step counter reaches the day's count
     var tapeEl = document.querySelector(".bf-crab [data-crab]"), walkEl = document.querySelector("#recStep [data-crab]");
     if (tapeEl) {
@@ -1104,7 +1116,7 @@
         '</span><b class="rv">' + o.num(f[2]) + (o.unit ? "<small>" + o.unit + "</small>" : "") + '</b><span class="rd">' + f[3] + "</span></button>";
     }).join("");
     chart(id, function (Wd, api) {
-      var PH = 150, m = { l: 26, r: 8, t: 34, b: 24 }, H = m.t + PH + m.b, pw = Wd - m.l - m.r, bw = pw / n, gap = bw > 12 ? 2 : 1, pitch = Math.max(3, Math.floor(PH / yhi)), Y0 = H - m.b;
+      var PH = o.ph ? o.ph() : 150, m = { l: 26, r: 8, t: 34, b: 24 }, H = m.t + PH + m.b, pw = Wd - m.l - m.r, bw = pw / n, gap = bw > 12 ? 2 : 1, pitch = Math.max(3, Math.floor(PH / yhi)), Y0 = H - m.b;
       var X = function (v) { return m.l + (v - lo) / (hi - lo) * pw; }, Y = function (c) { return Y0 - c * pitch; };
       var svg = mk("svg", { viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img",
         "aria-label": o.name + " on " + N + " graded days, one brick a day: from " + o.fmt(rows[0].v) + " to " + o.fmt(rows[N - 1].v) + ". Typical day " + o.fmt(med) +
@@ -1160,6 +1172,10 @@
   }
   function span(a, b, unit) { return int(a) + " to " + int(b - 1) + " " + unit; }
   function signed(v) { return (v < 0 ? "−" : "") + int(Math.abs(v)); }
+  // each wall's picture goes up before the wall is drawn: the Steps wall measures its own head to decide how tall its plot is
+  if (window.Crab) [["hProteinIcon", "shake"], ["hIntakeIcon", "chicken"], ["hDeficitIcon", "arrow", "down"], ["hStepsIcon", "shoe"]].forEach(function (f) {
+    if ($(f[0])) window.Crab.mount($(f[0]), f[1], { value: f[2], max: 4 });
+  });
   bricks("hProtein", { name: "Protein", bin: 20, steps: [20, 40, 80], up: true, unit: "g", value: function (r) { return r.protein; }, num: function (v) { return Math.round(v); },
     fmt: function (v) { return Math.round(v) + " g"; }, tick: function (v) { return v; }, ref: 165, refName: "floor 165", range: function (a, b) { return span(a, b, "g"); } });
   bricks("hIntake", { name: "Calories eaten", bin: 250, steps: [250, 500, 1000], up: false, unit: "kcal", value: function (r) { return r.intake; }, num: int, fmt: function (v) { return int(v); },
@@ -1168,7 +1184,16 @@
     neg: function (a) { return a < 0; }, ref: 0, refName: "surplus",
     range: function (a, b) { return b <= 0 ? "Surplus of " + int(-b + 1) + " to " + int(-a) + " kcal" : "Deficit of " + int(Math.max(0, a)) + " to " + int(b - 1) + " kcal"; } });
   bricks("hSteps", { name: "Steps", bin: 2500, steps: [2500, 5000, 10000], up: true, unit: "", value: function (r) { return r.steps; }, num: int, fmt: function (v) { return int(v); },
-    tick: function (v) { return v ? v / 1000 + "k" : "0"; }, ref: 5000, refName: "5,000", range: function (a, b) { return span(a, b, "steps"); } });
+    tick: function (v) { return v ? v / 1000 + "k" : "0"; }, ref: 5000, refName: "5,000", range: function (a, b) { return span(a, b, "steps"); },
+    // beside the walk and its two totals, and as tall as both: the plot takes what the card's head and records leave, whatever size the walk is drawn at
+    ph: function () {
+      var row = $("walking"), walk = row && row.querySelector(".ch-crab"), tot = row && row.querySelector(".tiles"), rec = $("hStepsRec");
+      if (!walk || !tot || !rec || !(window.matchMedia && window.matchMedia("(min-width: 761px)").matches)) return 150;
+      var card = rec.parentNode, cs = getComputedStyle(card);
+      var above = rec.getBoundingClientRect().bottom - card.getBoundingClientRect().top + (parseFloat(getComputedStyle(rec).marginBottom) || 0);
+      var want = walk.offsetHeight + (parseFloat(getComputedStyle(row).rowGap) || 0) + tot.offsetHeight - above - (parseFloat(cs.paddingBottom) || 0) - (parseFloat(cs.borderBottomWidth) || 0);
+      return Math.max(150, Math.min(320, Math.round(want - 58)));        // 58: the plot's own margins, top and bottom
+    } });
   // the four cards flip together: typical, best, worst, every few seconds, from the moment the first of them is reached (three
   // stand in Food and one in Steps). A press on a button picks that flag on every card and holds it for a while. With motion
   // off nothing flips, and the buttons still work.
@@ -1181,9 +1206,6 @@
       each(".hc-rec button", function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-flag") === k ? "true" : "false"); });
     }
     each(".hc-rec button", function (b) { b.addEventListener("click", function () { hold = Date.now() + 15000; show(b.getAttribute("data-flag")); }); });
-    if (window.Crab) [["hProteinIcon", "shake"], ["hIntakeIcon", "chicken"], ["hDeficitIcon", "arrow", "down"], ["hStepsIcon", "shoe"]].forEach(function (f) {
-      if ($(f[0])) window.Crab.mount($(f[0]), f[1], { value: f[2], max: 4 });
-    });
     var turning = false;
     if (!CALM) each(".hcard", function (c) {
       arrive(c, function () {

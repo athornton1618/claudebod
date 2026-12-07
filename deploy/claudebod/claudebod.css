@@ -159,7 +159,6 @@ h1 .bod { color: var(--crab); }
 
 /* ---------- tiles: one number each ---------- */
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0 0 18px; background: var(--surface); border: 2px solid var(--ink); }
-.tiles.t3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tile { padding: 12px 14px 11px; border-right: 1px solid var(--rule); min-width: 0; }
 .tile:last-child { border-right: 0; }
 /* a caption that does not fit wraps to a second line; it is never cut off with dots */
@@ -210,14 +209,15 @@ h1 .bod { color: var(--crab); }
 .formula .tex-narrow { display: none; }
 @media (max-width: 600px) { .formula .tex-wide { display: none; } .formula .tex-narrow { display: block; } }
 
-/* The formula is chalked on a blackboard, the one from The deal (same slate, same wood, same chalks), and the crab
-   stands in front of its corner with his tape. On a desk the board is the right-hand column and the text runs down
-   the left; in one column the board comes between the paragraph that introduces it and the one that reads the answer.
+/* The formula is chalked on a blackboard, the one from The deal (same slate, same wood, same chalks), and the two of
+   them stand under it with the tape. On a desk the board is the right-hand column and the text runs down the left;
+   in one column the board comes between the paragraph that introduces it and the one that reads the answer.
    The chalk goes on when the board is first on screen: the formula is wiped in from the left, then his numbers, then
-   the answer. The bottom right of the slate is kept clear for the crab. */
+   the answer. A board 470 px wide or more sets the answer beside his numbers, where the slate was empty, which keeps
+   the board about as tall as the text beside it; a narrower one keeps the answer on its own line. */
 .bf-head { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "a room" "b room"; grid-template-rows: auto 1fr; gap: 0 40px; align-items: start; }
-.bf-a { grid-area: a; } .bf-b { grid-area: b; align-self: end; margin: .75em 0 28px; }   /* the waist, then and now, beside the two of them measuring it */
-.bf-room { grid-area: room; align-self: end; container-type: inline-size; }
+.bf-a { grid-area: a; } .bf-b { grid-area: b; margin-top: .75em; }
+.bf-room { grid-area: room; align-self: start; container-type: inline-size; }
 /* The board stands on two long legs, and Alex and the crab stand on the floor in front of it, between them (crab.js:
    duoTape, 68 squares by 38). The floor is 132 px under the board at four pixels a square and 94 px at three, which
    leaves Alex's head just over the chalk ledge and nothing written behind either of them. */
@@ -245,6 +245,13 @@ h1 .bod { color: var(--crab); }
 .slate .ans i { font-style: normal; }
 .slate .ans b { padding-bottom: 5px; border-bottom: 6px double #ffd95e; }
 .slate .ans small { font-size: 26px; line-height: .9; padding-bottom: 9px; color: #8cc4ff; }
+/* a wide board: the answer stands beside the tape it came from, where the slate was empty, and the board is as tall as the text beside it */
+@container (min-width: 470px) {
+  .slate figcaption { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "lab ans" "vals ans"; column-gap: 12px; align-items: end; }
+  .slate .lab { grid-area: lab; }
+  .slate .vals { grid-area: vals; flex-wrap: nowrap; gap: 0 2cqi; font-size: clamp(19px, 4.2cqi, 27px); }   /* the three readings stay on one line beside it */
+  .slate .ans { grid-area: ans; margin: 0; font-size: clamp(46px, 10cqi, 62px); }
+}
 @media (prefers-reduced-motion: no-preference) {
   .slate:not(.in) .tex, .slate:not(.in) figcaption > *, .slate:not(.in) .vals > span { visibility: hidden; }
   .slate.in .tex { animation: chalk-on 1.3s steps(18, end) .25s both; }
@@ -360,7 +367,6 @@ h1 .bod { color: var(--crab); }
 .lbl-in { font-family: var(--mono); font-size: 11.5px; font-weight: 500; }
 .cross { stroke: var(--ink); stroke-width: 1; opacity: .45; }
 .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
-.lead { stroke: var(--ink-2); stroke-width: 1; }
 .tip { position: absolute; z-index: 5; pointer-events: none; display: none; min-width: 168px; max-width: min(290px, 86%); background: var(--surface); color: var(--ink); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px 10px 9px; font-size: 13px; line-height: 1.4; }
 .tip .td { font-family: var(--mono); font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
 .tip .r { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; }
@@ -380,7 +386,7 @@ h1 .bod { color: var(--crab); }
 .pill.A { background: var(--good); color: #fff; } .pill.B { background: var(--good-2); color: #131513; }
 .pill.C { background: var(--warn); color: #131513; } .pill.D { background: var(--crit); color: #fff; }
 .pill.x { background: var(--rule); color: var(--ink-2); }
-.gridwrap { display: grid; grid-template-columns: minmax(0, 690px) minmax(0, 1fr); gap: 14px 40px; align-items: center; }
+.gridwrap { display: grid; grid-template-columns: minmax(0, 690px) minmax(246px, 1fr); gap: 14px 40px; align-items: center; }   /* the counts keep the width of their longest label: around 1000 px the calendar gives way, not the words */
 .grade-row { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .grade-row li { display: flex; align-items: center; gap: 10px; padding: 7px 12px 7px 8px; border: 1.5px solid var(--ink); background: var(--paper); font-family: var(--mono); font-size: 12px; color: var(--ink-2); white-space: nowrap; min-width: 0; }
 .grade-row b { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: .7; color: var(--ink); min-width: 1.1em; }
@@ -691,9 +697,8 @@ footer.end p b { font-weight: 600; opacity: 1; }
   .chapter-head { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 20px; }
   .ch-crab, .ch-crab.big { width: auto; order: -1; }
   .latest { grid-template-columns: minmax(0, 1fr); }
-  .latest .entry { border-right: 0; border-bottom: 2px solid var(--ink); }
   .cards3 { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .tiles, .tiles.t3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* .t3 too, or it keeps three columns with one left empty */
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tile:nth-child(2n) { border-right: 0; }
   .tile:nth-child(n+3) { border-top: 1px solid var(--rule); }
   .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -706,8 +711,13 @@ footer.end p b { font-weight: 600; opacity: 1; }
   :root { --pad: 16px; }
   .sec-t { font-size: 54px; }
   .part { margin-top: 84px; }
-  .soon-card { grid-template-columns: minmax(0, 1fr); padding: 16px 14px 18px; }
-  .soon-card .stage { max-width: 235px; }
+  /* a phase that has not started is half a screen, not a whole one: its picture stands beside its name, the sentence under both */
+  .soon-card { grid-template-columns: 141px minmax(0, 1fr); grid-template-areas: "eye eye" "pic ttl" "txt txt"; gap: 0 14px; padding: 14px 14px 16px; }
+  .soon-card > div:not(.stage) { display: contents; }
+  .soon-card > .stage { grid-area: pic; margin-top: 10px; }
+  .soon-card .eyebrow { grid-area: eye; }
+  .soon-card .sec-t { grid-area: ttl; align-self: end; }
+  .soon-card .standfirst { grid-area: txt; }
   .kicker { margin-bottom: 6px; }
   .dek { font-size: 16px; line-height: 1.33; margin-top: 8px; }
   .today { padding-top: 12px; }
@@ -755,7 +765,6 @@ footer.end p b { font-weight: 600; opacity: 1; }
   .tscroll td.hd::before, .tscroll td.note::before { display: none; }
   .tscroll td.note { grid-column: 1 / -1; font-size: 13.5px; font-weight: 400; }
   .tscroll td.note:empty, .tscroll td.gone { display: none; }
-  .tscroll td.w2 { grid-column: span 2; }
   .tscroll tr.sess { display: block; padding: 9px 12px; background: color-mix(in srgb, var(--ink) 6%, var(--surface)); border-top: 2px solid var(--ink); }
   .tscroll tr.sess td { background: none; border: 0; }
   tbody tr:hover { background: none; }
@@ -1229,7 +1238,7 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
   .part.has-duo .part-crab { grid-row: 1 / 3; margin-top: 30px; }
   .part.has-duo .part-d { align-self: start; }
 }
-@media (min-width: 1100px) { .part.has-duo .part-crab { width: 272px; } }
+@media (min-width: 900px) { .part.has-duo .part-crab { width: 272px; } }   /* four pixels a square as soon as the name leaves it the room */
 
 /* -- the full plan: the ruler, start to finish, straight under the part's name -- */
 .part + .chapter.opener { padding-top: 30px; }
@@ -1372,23 +1381,17 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 .reel.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tiles.t2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* Steps, under its head: the walk outside (what he hears on it), the two totals, and the wall of bricks. One under the
-   other on a phone; on a desk the scene and the wall stand side by side, which are the same height, with the totals
-   down the right-hand end from 1100 px. The days themselves run the full width under that. */
+   other on a phone. From 761 px the walk stands over its two totals and the wall beside them is as tall as both (its
+   plot is drawn taller there: bricks(), ph). The days themselves run the full width under that. */
 .walk-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 22px; margin-bottom: 22px; }
 .walk-row > .fig, .walk-row > .tiles { margin-bottom: 0; }
 .walk-row > .ch-crab { order: 0; width: auto; }
 @media (min-width: 761px) {
-  .walk-row { grid-template-columns: 330px minmax(0, 1fr); grid-template-areas: "crab bricks" "tiles tiles"; }
-  .walk-row > .ch-crab { grid-area: crab; align-self: end; }
+  .walk-row { grid-template-columns: 330px minmax(0, 1fr); grid-template-areas: "crab bricks" "tiles bricks"; grid-template-rows: auto 1fr; }
+  .walk-row > .ch-crab { grid-area: crab; }
   .walk-row > .hcard { grid-area: bricks; }
-  .walk-row > .tiles { grid-area: tiles; }
-}
-@media (min-width: 1100px) {
-  .walk-row { grid-template-columns: 330px minmax(0, 1fr) 232px; grid-template-areas: "crab bricks tiles"; }
-  .walk-row > .tiles { grid-template-columns: minmax(0, 1fr); }
-  .walk-row .tile { display: flex; flex-direction: column; justify-content: center; border-right: 0; }
-  .walk-row .tile + .tile { border-top: 1px solid var(--rule); }
-  .walk-row .tv { font-size: 46px; }
+  .walk-row > .tiles { grid-area: tiles; align-self: end; }
+  .walk-row .tv { font-size: 34px; }                             /* a million steps in half of 330 px */
 }
 .sub-d { margin: -4px 0 14px; max-width: 40rem; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
 .duet { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 22px; }
@@ -1412,6 +1415,8 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
   .rc-head { min-height: 34px; }
 }
 @media (max-width: 374px) { .rc-when { font-size: 9.5px; letter-spacing: .04em; } }   /* the date still clears a nine-letter tab once the day count has three figures */
+@media (max-width: 374px) { .soon-card .sec-t { font-size: 46px; } }
+@media (max-width: 339px) { .soon-card { grid-template-columns: 94px minmax(0, 1fr); } }   /* the picture at two pixels a square, so the name still fits beside it */
 /* end: data */
 /* ==== round 6: Alex and the crab together (scenes) ==== */
 /* Scenes with both of them in ("duo…" in crab.js), the crab dozing and the crab among cobwebs. Each is a handful of
