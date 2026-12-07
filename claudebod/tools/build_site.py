@@ -26,13 +26,17 @@ private folder, so this file is the privacy boundary:
 Add to both lists there rather than editing a note in days.json — days.json stays the full private record.
   - TRAVEL. Nothing published says or implies that he is away from home while he still might be: a public log
     should not double as a notice that nobody is in. A day counts as away when days.json says so ("away": true,
-    set by tools/log_day.py --away yes) or, without the flag, when its note matches TRAVEL below. The days held
-    back are the run of away days at the end of the log (the trip still going on) and every away day among the
-    last TRIP_MARGIN_DAYS days of it (in case a quiet day in the middle of a trip does not say so). A held-back
-    day keeps its numbers (weight, calories, protein, deficit, steps, grade) under a neutral day type with no
-    note; a lift or a tape measurement on it keeps its numbers but loses its free text. Near the end of the log,
-    any note, lift note, tape note or milestone that mentions travel waits too, and so does a milestone dated in
-    the future that mentions it. Once the days are history they are published as they are.
+    set by tools/log_day.py --away yes) or, without the flag, when anything logged for that date (the day's note,
+    a lift's label and notes, a tape note) matches TRAVEL below. Walking back from the end of the log, every away
+    day is held back until HOME_DAYS days in a row at home have been passed: a trip is history once three days at
+    home have been logged after it, so a quiet day in the middle of a trip does not release the days before it.
+    A held-back day keeps its numbers (weight, calories, protein, deficit, steps, grade) under a neutral day type
+    with no note; a lift or a tape measurement on it keeps its numbers but loses its free text, and so does one
+    dated after the last tallied day while anything is held. Among the last HOME_DAYS days of the log, any note,
+    lift note, tape note or milestone that mentions travel waits too, and so does a milestone dated in the future
+    that mentions it. Once the days are history they are published as they are.
+    What this cannot do: tell a trip that is over from one that is planned (a note must never announce travel
+    ahead), or read a place name (which is what the flag is for).
 """
 import csv, datetime as dt, io, json, pathlib, re, sys
 
@@ -73,14 +77,41 @@ REDACT, PRIVATE_WORDS = load_redact()   # (pattern, public replacement) applied 
 # ---- travel (see WHAT IS PUBLIC above). Generic words only: place names cannot be listed, which is why the flag exists.
 TRAVEL = re.compile(r"\broad[- ]?(?:day|trip)s?\b|\bon the road\b|\btravel(?:l?ing|l?ed|s)?\b|\btrips?\b|\bflights?\b|\bflew\b|\bflying\b"
                     r"|\bairports?\b|\bhotels?\b|\bmotels?\b|\bairbnb\b|\bvacation\b|\bout of town\b|\baway from home\b|\blayover\b", re.I)
-TRIP_MARGIN_DAYS = 3     # an away day stays off the page while it is among the last three days of the log
+HOME_DAYS = 3            # a trip is history once three days in a row at home have been logged after it
+SUB_GRADES = re.compile(r"deficit [A-F][+−-]?(?: vs break-even)?, protein (?:[A-F][+−-]?|n/a)")   # the grade detail a held-back day may keep
 
 
-def away(r):
-    """Was this day spent away from home? The coaching chat's flag decides when it is there; otherwise the note does."""
-    if r.get("away") is not None:
-        return bool(r["away"])
-    return bool(TRAVEL.search((r.get("note") or "") + " " + (r.get("say") or "")))
+def trip_hold(days, lifts, tape):
+    """Which dates wait until a trip is history. Returns (held, edge, quiet): the held-back dates, the first of the
+    last HOME_DAYS days of the log, and quiet(date, *texts): must free text with this date stay unpublished for now?"""
+    said = {}                                 # date → every free text logged for it
+    for r in days:
+        said.setdefault(r["date"], []).extend([r.get("note") or "", r.get("say") or ""])
+    for s in lifts:
+        said.setdefault(s["date"], []).extend([s.get("session") or "", s.get("note") or ""] + [str(x) for mv in s["moves"] for x in mv])
+    for t in tape:
+        said.setdefault(t["date"], []).append(t.get("note") or "")
+    flag = {r["date"]: bool(r["away"]) for r in days if r.get("away") is not None}
+
+    def away(date):                           # the coaching chat's flag decides when it is there; otherwise the words do
+        return flag[date] if date in flag else bool(TRAVEL.search(" ".join(said.get(date, []))))
+
+    held, home = set(), 0
+    for r in reversed(days):                  # back from the end of the log, until HOME_DAYS days in a row at home
+        if away(r["date"]):
+            held.add(r["date"])
+            home = 0
+        else:
+            home += 1
+            if home >= HOME_DAYS:
+                break
+    last = days[-1]["date"]
+    edge = iso(dt.date.fromisoformat(last) - dt.timedelta(days=HOME_DAYS - 1))
+
+    def quiet(date, *texts):
+        return (date in held or (bool(held) and date > last)
+                or (date >= edge and any(TRAVEL.search(t or "") for t in texts)))
+    return held, edge, quiet
 
 
 def neutral_session(label):
@@ -176,16 +207,7 @@ def build():
         sys.exit("days.json has a duplicate date")
 
     # ---- which days, and which notes, wait until a trip is history (see WHAT IS PUBLIC above)
-    held = set()
-    for r in reversed(days):                  # the trip still going on: the run of away days at the end of the log
-        if not away(r):
-            break
-        held.add(r["date"])
-    edge = iso(dt.date.fromisoformat(days[-1]["date"]) - dt.timedelta(days=TRIP_MARGIN_DAYS - 1))
-    held |= {r["date"] for r in days if r["date"] >= edge and away(r)}
-
-    def quiet(date, *texts):                  # True when this text, on this date, must not be published yet
-        return date in held or (date >= edge and any(TRAVEL.search(t or "") for t in texts))
+    held, edge, quiet = trip_hold(days, lifts, tape)
     withheld = {"days": [], "lifts": 0, "tape": 0, "milestones": 0}
     n_miles = len(miles)
     # milestones are the page's own words, not that day's log: only one that mentions travel waits (a future date is past the edge too)
@@ -228,6 +250,8 @@ def build():
         hold = quiet(r["date"], note, r.get("say"))
         if hold:
             withheld["days"].append(r["date"])
+            if sub and sub != "not graded" and not SUB_GRADES.fullmatch(sub):
+                sub = ""                      # the grade's detail is free text: a held-back day keeps only the usual two sub-grades
         full_note[r["date"]] = public_note(text)
         if r.get("grade"):
             grade = r["grade"]
@@ -272,11 +296,14 @@ def build():
             name, ld, reps, mnote = (list(mv) + ["", "", ""])[:4]
             if mnote and quiet(s["date"], mnote):
                 mnote, cut = "", cut + 1
+            if quiet(s["date"], name, ld):    # a held session's movements lose any travel word ("Hotel DB press")
+                name, ld = [re.sub(r"\s{2,}", " ", TRAVEL.sub("", x)).strip() for x in (name, ld)]
+                name = name or "Exercise"
             moves.append({"m": name, "load": ld, "lb": load_lb(ld), "reps": reps, "note": mnote})
         snote, label = s.get("note", ""), s["session"]
         if snote and quiet(s["date"], snote):
             snote, cut = "", cut + 1
-        if s["date"] in held or TRAVEL.search(label):
+        if quiet(s["date"]) or TRAVEL.search(label):
             label = neutral_session(label)
         withheld["lifts"] += 1 if cut else 0
         ex.append({"date": s["date"], "n": (date - START).days + 1, "session": label, "moves": moves, "note": snote})

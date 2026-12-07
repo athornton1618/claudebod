@@ -23,10 +23,12 @@ One object per day, one line each, sorted by date:
            (steps, skipped sessions, rides at kJ-real). Added Oct 5 at Alex's request so the card can draw these days
            (distinctly) instead of a tick at zero. --assumed sets it; --reported clears it when a real tally replaces it.
   away     optional: true if he spent the day away from home, false if he was home. Without it the build reads the
-           note ("Road day", "travel", "hotel", ...). While a trip may still be going on, the public page shows such
-           days with their numbers but no note and a neutral day type (tools/build_site.py, "TRAVEL"). Set it on
-           every day of a trip, the day he leaves and the day he gets back included: --away yes. --away no marks a day
-           at home; --away auto removes the field.
+           words logged for the day ("Road day", "travel", "hotel", ...). While a trip may still be going on, the
+           public page shows such days with their numbers but no note and a neutral day type; they appear as written
+           once three days at home have been logged after the trip (tools/build_site.py, "TRAVEL"). Set it on every
+           day of a trip, the day he leaves and the day he gets back included, in the same call that first logs the
+           day: --away yes. --away no marks a day at home; --away auto removes the field. And never write about a
+           trip that has not happened yet in a note: notes are published.
 
 The deficit is the coaching session's number, not the page's: the page only draws what is here, next to the plan.
 """
