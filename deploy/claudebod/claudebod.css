@@ -661,7 +661,10 @@ h1 .bod { color: var(--crab); }
 }
 @keyframes ph-grow { from { transform: scaleX(0); } }
 @keyframes ph-fly { from { transform: translateX(var(--fly)); } }
-@keyframes ph-pop { from { visibility: hidden; } }
+/* hidden, then there. The second keyframe is not decoration: with only a `from`, a one-step animation shows its end value only at
+   a progress of exactly 1, and a finished animation with a delay can rest a hair short of it (2.15 s + .01 s came out at
+   0.99999999999998 in Chrome, and Safari did the same), which left the blackboard's neck, height and answer hidden for good */
+@keyframes ph-pop { 0% { visibility: hidden; } 50%, 100% { visibility: visible; } }
 @keyframes fin-in { 0% { transform: translateY(-6px); } 34% { transform: translateY(0); } 56% { transform: translateY(-3px); } 78%, 100% { transform: translateY(0); } }
 @keyframes tape-hop { 0%, 80% { transform: translateY(0); } 20%, 60% { transform: translateY(-4px); } 40% { transform: translateY(-6px); } }
 @media print { .tape .ph, .tape .fin { visibility: visible !important; } }
