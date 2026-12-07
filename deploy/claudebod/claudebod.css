@@ -2044,4 +2044,540 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 .sc-slim .a-flex, .sc-slim .m-grin, .sc-slim .sl-bl { opacity: 0; }
 .sc-slim .sl-bl { animation: sl-blink 4.8s steps(1, end) infinite; }
 @keyframes sl-blink { 0%, 91% { opacity: 0; } 92%, 96% { opacity: 1; } 97%, 100% { opacity: 0; } }
+/* high rows, low rows, 6.4 s: every row at Alex's end (1); the crab hooks the bottom row across (2) and the second (3); on
+   tiptoe he is a square short of the third (4) and looks at Alex (5); Alex slides it across with a finger while the crab is
+   still stretching (6), then the top one, and the crab jumps (7); all four rows are across (8) */
+.sc-duoAbacusRows { --cb-loop: 6.4s; --cb-t: .4s; }
+/* .zaba-n, in 16 ticks: 1x1 2x2 3x2 4x2 5x1 6x3 7x2 8x3 */
+.sc-duoAbacusRows .zaba-6 { opacity: 1; }
+@keyframes zaba-1 { 0% { opacity: 1; } 6.25%, 100% { opacity: 0; } }
+@keyframes zaba-2 { 0% { opacity: 0; } 6.25% { opacity: 1; } 18.75%, 100% { opacity: 0; } }
+@keyframes zaba-3 { 0% { opacity: 0; } 18.75% { opacity: 1; } 31.25%, 100% { opacity: 0; } }
+@keyframes zaba-4 { 0% { opacity: 0; } 31.25% { opacity: 1; } 43.75%, 100% { opacity: 0; } }
+@keyframes zaba-5 { 0% { opacity: 0; } 43.75% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes zaba-6 { 0% { opacity: 0; } 50% { opacity: 1; } 68.75%, 100% { opacity: 0; } }
+@keyframes zaba-7 { 0% { opacity: 0; } 68.75% { opacity: 1; } 81.25%, 100% { opacity: 0; } }
+@keyframes zaba-8 { 0% { opacity: 0; } 81.25%, 100% { opacity: 1; } }
+.sc-duoAbacusRows .zaba-1 { animation: zaba-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoAbacusRows .zaba-2 { animation: zaba-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoAbacusRows .zaba-3 { animation: zaba-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoAbacusRows .zaba-4 { animation: zaba-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoAbacusRows .zaba-5 { animation: zaba-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoAbacusRows .zaba-6 { animation: zaba-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoAbacusRows .zaba-7 { animation: zaba-7 var(--cb-loop) steps(1, end) infinite; } .sc-duoAbacusRows .zaba-8 { animation: zaba-8 var(--cb-loop) steps(1, end) infinite; }
+/* a boost to tick today off, 6.4 s: the crab under the calendar with his marker (1), a stretch that is short (2), a hop that
+   is short (3), both arms up to Alex (4), Alex takes him by the sides (5), up he goes and the marker reaches (6), today is
+   ticked (7), and down again they cheer (8) */
+.sc-duoCalendarBoost { --cb-loop: 6.4s; --cb-t: .4s; }
+/* .zcba-n, in 16 ticks: 1x2 2x2 3x1 4x2 5x1 6x1 7x4 8x3 */
+.sc-duoCalendarBoost .zcba-7 { opacity: 1; }
+@keyframes zcba-1 { 0% { opacity: 1; } 12.5%, 100% { opacity: 0; } }
+@keyframes zcba-2 { 0% { opacity: 0; } 12.5% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes zcba-3 { 0% { opacity: 0; } 25% { opacity: 1; } 31.25%, 100% { opacity: 0; } }
+@keyframes zcba-4 { 0% { opacity: 0; } 31.25% { opacity: 1; } 43.75%, 100% { opacity: 0; } }
+@keyframes zcba-5 { 0% { opacity: 0; } 43.75% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes zcba-6 { 0% { opacity: 0; } 50% { opacity: 1; } 56.25%, 100% { opacity: 0; } }
+@keyframes zcba-7 { 0% { opacity: 0; } 56.25% { opacity: 1; } 81.25%, 100% { opacity: 0; } }
+@keyframes zcba-8 { 0% { opacity: 0; } 81.25%, 100% { opacity: 1; } }
+.sc-duoCalendarBoost .zcba-1 { animation: zcba-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoCalendarBoost .zcba-2 { animation: zcba-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoCalendarBoost .zcba-3 { animation: zcba-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoCalendarBoost .zcba-4 { animation: zcba-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoCalendarBoost .zcba-5 { animation: zcba-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoCalendarBoost .zcba-6 { animation: zcba-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoCalendarBoost .zcba-7 { animation: zcba-7 var(--cb-loop) steps(1, end) infinite; } .sc-duoCalendarBoost .zcba-8 { animation: zcba-8 var(--cb-loop) steps(1, end) infinite; }
+/* push-ups in the cave: the butler arrives with a drink on a tray · reaches over and sets it on Alex's back · up it
+   goes, dead level · down · up again, arms shaking · and the butler holds the glass for him to drink. */
+.sc-duoCaveTray { --cb-loop: 5.6s; --cb-t: .4s; }
+.crab .zct1 { fill: #3a4a70; }
+.crab .zct2 { fill: #8792ab; }
+.crab .zct3 { fill: #1c2748; }
+.crab .zct4 { fill: #4c5d88; }
+.crab .zct5 { fill: #6a7180; }
+.crab .zct6 { fill: #1f232d; }
+.crab .zct7 { fill: #d7f3df; }
+/* .zcta-n, in 14 ticks: 1x2 2x2 3x2 4x2 5x2 6x4 */
+.sc-duoCaveTray .zcta-3 { opacity: 1; }
+@keyframes zcta-1 { 0% { opacity: 1; } 14.286%, 100% { opacity: 0; } }
+@keyframes zcta-2 { 0% { opacity: 0; } 14.286% { opacity: 1; } 28.571%, 100% { opacity: 0; } }
+@keyframes zcta-3 { 0% { opacity: 0; } 28.571% { opacity: 1; } 42.857%, 100% { opacity: 0; } }
+@keyframes zcta-4 { 0% { opacity: 0; } 42.857% { opacity: 1; } 57.143%, 100% { opacity: 0; } }
+@keyframes zcta-5 { 0% { opacity: 0; } 57.143% { opacity: 1; } 71.429%, 100% { opacity: 0; } }
+@keyframes zcta-6 { 0% { opacity: 0; } 71.429%, 100% { opacity: 1; } }
+.sc-duoCaveTray .zcta-1 { animation: zcta-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoCaveTray .zcta-2 { animation: zcta-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoCaveTray .zcta-3 { animation: zcta-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoCaveTray .zcta-4 { animation: zcta-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoCaveTray .zcta-5 { animation: zcta-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoCaveTray .zcta-6 { animation: zcta-6 var(--cb-loop) steps(1, end) infinite; }
+/* chef Claude flips an egg: 1 the egg in the pan · 2 flipped · 3 over the plate · 4 on his head · 5 on the plate · 6 to 9 eaten in two forkfuls */
+.sc-duoChefFlip { --cb-loop: 6s; --cb-t: .4s; }
+/* .zcfa-n, in 15 ticks: 1x2 2x1 3x1 4x4 5x2 6x1 7x1 8x1 9x2 */
+.sc-duoChefFlip .zcfa-4 { opacity: 1; }
+@keyframes zcfa-1 { 0% { opacity: 1; } 13.333%, 100% { opacity: 0; } }
+@keyframes zcfa-2 { 0% { opacity: 0; } 13.333% { opacity: 1; } 20%, 100% { opacity: 0; } }
+@keyframes zcfa-3 { 0% { opacity: 0; } 20% { opacity: 1; } 26.667%, 100% { opacity: 0; } }
+@keyframes zcfa-4 { 0% { opacity: 0; } 26.667% { opacity: 1; } 53.333%, 100% { opacity: 0; } }
+@keyframes zcfa-5 { 0% { opacity: 0; } 53.333% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes zcfa-6 { 0% { opacity: 0; } 66.667% { opacity: 1; } 73.333%, 100% { opacity: 0; } }
+@keyframes zcfa-7 { 0% { opacity: 0; } 73.333% { opacity: 1; } 80%, 100% { opacity: 0; } }
+@keyframes zcfa-8 { 0% { opacity: 0; } 80% { opacity: 1; } 86.667%, 100% { opacity: 0; } }
+@keyframes zcfa-9 { 0% { opacity: 0; } 86.667%, 100% { opacity: 1; } }
+.sc-duoChefFlip .zcfa-1 { animation: zcfa-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoChefFlip .zcfa-2 { animation: zcfa-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoChefFlip .zcfa-3 { animation: zcfa-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoChefFlip .zcfa-4 { animation: zcfa-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoChefFlip .zcfa-5 { animation: zcfa-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoChefFlip .zcfa-6 { animation: zcfa-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoChefFlip .zcfa-7 { animation: zcfa-7 var(--cb-loop) steps(1, end) infinite; } .sc-duoChefFlip .zcfa-8 { animation: zcfa-8 var(--cb-loop) steps(1, end) infinite; } .sc-duoChefFlip .zcfa-9 { animation: zcfa-9 var(--cb-loop) steps(1, end) infinite; }
+/* the computer freezes, 6.4 s: Alex types and the crab's eyes go from side to side (1); a last key from on high (2); the
+   crab's eyes go flat, dots start up in a box over his head, and Alex folds his arms (3); he taps the key again and leans
+   in (4); he thumps the crab's top with a flat hand (5); the crab is back, wide-eyed, and the box shows a green tick (6);
+   Alex types on (7) */
+.sc-duoCrabComputer { --cb-loop: 6.4s; --cb-t: .4s; }
+/* .zcca-n, in 16 ticks: 1x3 2x1 3x3 4x2 5x1 6x2 7x4 */
+.sc-duoCrabComputer .zcca-7 { opacity: 1; }
+@keyframes zcca-1 { 0% { opacity: 1; } 18.75%, 100% { opacity: 0; } }
+@keyframes zcca-2 { 0% { opacity: 0; } 18.75% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes zcca-3 { 0% { opacity: 0; } 25% { opacity: 1; } 43.75%, 100% { opacity: 0; } }
+@keyframes zcca-4 { 0% { opacity: 0; } 43.75% { opacity: 1; } 56.25%, 100% { opacity: 0; } }
+@keyframes zcca-5 { 0% { opacity: 0; } 56.25% { opacity: 1; } 62.5%, 100% { opacity: 0; } }
+@keyframes zcca-6 { 0% { opacity: 0; } 62.5% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes zcca-7 { 0% { opacity: 0; } 75%, 100% { opacity: 1; } }
+.sc-duoCrabComputer .zcca-1 { animation: zcca-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoCrabComputer .zcca-2 { animation: zcca-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoCrabComputer .zcca-3 { animation: zcca-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoCrabComputer .zcca-4 { animation: zcca-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoCrabComputer .zcca-5 { animation: zcca-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoCrabComputer .zcca-6 { animation: zcca-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoCrabComputer .zcca-7 { animation: zcca-7 var(--cb-loop) steps(1, end) infinite; }
+/* the coach gets the cup, 6 s: Alex holds the cup up (1), stands it on the crab's head (2), lets go (3), the crab marches
+   and it rocks (4), it tips and one finger stops it (5), they pose with it (6) */
+.sc-duoCupHat { --cb-loop: 6s; --cb-t: .4s; }
+/* .zcha-n, in 15 ticks: 1x2 2x1 3x2 4x3 5x2 6x5 */
+.sc-duoCupHat .zcha-6 { opacity: 1; }
+@keyframes zcha-1 { 0% { opacity: 1; } 13.333%, 100% { opacity: 0; } }
+@keyframes zcha-2 { 0% { opacity: 0; } 13.333% { opacity: 1; } 20%, 100% { opacity: 0; } }
+@keyframes zcha-3 { 0% { opacity: 0; } 20% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes zcha-4 { 0% { opacity: 0; } 33.333% { opacity: 1; } 53.333%, 100% { opacity: 0; } }
+@keyframes zcha-5 { 0% { opacity: 0; } 53.333% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes zcha-6 { 0% { opacity: 0; } 66.667%, 100% { opacity: 1; } }
+.sc-duoCupHat .zcha-1 { animation: zcha-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoCupHat .zcha-2 { animation: zcha-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoCupHat .zcha-3 { animation: zcha-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoCupHat .zcha-4 { animation: zcha-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoCupHat .zcha-5 { animation: zcha-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoCupHat .zcha-6 { animation: zcha-6 var(--cb-loop) steps(1, end) infinite; }
+/* up before the coach, 6.4 s: before sunrise Alex prods the crab, asleep on his feet in a nightcap (1), takes him by the arm and walks off as the
+   first of the sun shows (2), tows him along under a rose sky (3), the sun most of the way up and the bubble at its biggest (4), the sun
+   is clear, the bubble bursts and his eyes snap open (5), and the nightcap is in the air and he is marching (6).
+   zdt1, zdt2, zdt3: the sky before sunrise, at sunrise and by day · zdt4: the sleep bubble */
+.sc-duoDawnTow { --cb-loop: 6.4s; --cb-t: .4s; }
+.crab .zdt1 { fill: #3a2b66; } .crab .zdt2 { fill: #a25580; } .crab .zdt3 { fill: #a8d4f2; } .crab .zdt4 { fill: #c4e8ff; }
+/* .zdta-n, in 16 ticks: 1x2 2x2 3x4 4x2 5x2 6x4 */
+.sc-duoDawnTow .zdta-3 { opacity: 1; }
+@keyframes zdta-1 { 0% { opacity: 1; } 12.5%, 100% { opacity: 0; } }
+@keyframes zdta-2 { 0% { opacity: 0; } 12.5% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes zdta-3 { 0% { opacity: 0; } 25% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes zdta-4 { 0% { opacity: 0; } 50% { opacity: 1; } 62.5%, 100% { opacity: 0; } }
+@keyframes zdta-5 { 0% { opacity: 0; } 62.5% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes zdta-6 { 0% { opacity: 0; } 75%, 100% { opacity: 1; } }
+.sc-duoDawnTow .zdta-1 { animation: zdta-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoDawnTow .zdta-2 { animation: zdta-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoDawnTow .zdta-3 { animation: zdta-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoDawnTow .zdta-4 { animation: zdta-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoDawnTow .zdta-5 { animation: zdta-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoDawnTow .zdta-6 { animation: zdta-6 var(--cb-loop) steps(1, end) infinite; }
+/* he is the filing system, 6.4 s: Alex reaches for the top drawer (1); it is open and the crab is in it, holding a sheet
+   out (2); Alex has the sheet and reaches for the middle drawer (3); the crab is in that one too (4); two sheets in hand,
+   Alex scratches his head at the shut cabinet (5); the bottom drawer opens by itself with a third (6); Alex shows all
+   three and the crab waves from the bottom drawer (7) */
+.sc-duoFileDrawer { --cb-loop: 6.4s; --cb-t: .4s; }
+.crab .zfd1 { fill: #c3cbd6; }
+/* .zfda-n, in 16 ticks: 1x2 2x3 3x1 4x2 5x2 6x2 7x4 */
+.sc-duoFileDrawer .zfda-4 { opacity: 1; }
+@keyframes zfda-1 { 0% { opacity: 1; } 12.5%, 100% { opacity: 0; } }
+@keyframes zfda-2 { 0% { opacity: 0; } 12.5% { opacity: 1; } 31.25%, 100% { opacity: 0; } }
+@keyframes zfda-3 { 0% { opacity: 0; } 31.25% { opacity: 1; } 37.5%, 100% { opacity: 0; } }
+@keyframes zfda-4 { 0% { opacity: 0; } 37.5% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes zfda-5 { 0% { opacity: 0; } 50% { opacity: 1; } 62.5%, 100% { opacity: 0; } }
+@keyframes zfda-6 { 0% { opacity: 0; } 62.5% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes zfda-7 { 0% { opacity: 0; } 75%, 100% { opacity: 1; } }
+.sc-duoFileDrawer .zfda-1 { animation: zfda-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoFileDrawer .zfda-2 { animation: zfda-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoFileDrawer .zfda-3 { animation: zfda-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoFileDrawer .zfda-4 { animation: zfda-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoFileDrawer .zfda-5 { animation: zfda-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoFileDrawer .zfda-6 { animation: zfda-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoFileDrawer .zfda-7 { animation: zfda-7 var(--cb-loop) steps(1, end) infinite; }
+/* the midnight fridge guard: 1, 2 he tiptoes up in his robe · 3 a hand on the door, a look over his shoulder · 4 it is open, and the crab is sitting in it · 5 the crab's eyes go left and right: no · 6 an apple, held out · 7 he takes it · 8 the door is shut, a claw waves from it, and he goes off chewing */
+.sc-duoFridgeGuard { --cb-loop: 6s; --cb-t: .4s; }
+.crab .zfg1 { fill: #fff2b3; }
+.crab .zfg2 { fill: #a3303f; }
+.crab .zfg3 { fill: #6f1f2c; }
+.crab .zfg4 { fill: #27356f; }
+/* .zfga-n, in 15 ticks: 1x1 2x1 3x2 4x4 5x2 6x2 7x1 8x2 */
+.sc-duoFridgeGuard .zfga-4 { opacity: 1; }
+@keyframes zfga-1 { 0% { opacity: 1; } 6.667%, 100% { opacity: 0; } }
+@keyframes zfga-2 { 0% { opacity: 0; } 6.667% { opacity: 1; } 13.333%, 100% { opacity: 0; } }
+@keyframes zfga-3 { 0% { opacity: 0; } 13.333% { opacity: 1; } 26.667%, 100% { opacity: 0; } }
+@keyframes zfga-4 { 0% { opacity: 0; } 26.667% { opacity: 1; } 53.333%, 100% { opacity: 0; } }
+@keyframes zfga-5 { 0% { opacity: 0; } 53.333% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes zfga-6 { 0% { opacity: 0; } 66.667% { opacity: 1; } 80%, 100% { opacity: 0; } }
+@keyframes zfga-7 { 0% { opacity: 0; } 80% { opacity: 1; } 86.667%, 100% { opacity: 0; } }
+@keyframes zfga-8 { 0% { opacity: 0; } 86.667%, 100% { opacity: 1; } }
+.sc-duoFridgeGuard .zfga-1 { animation: zfga-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoFridgeGuard .zfga-2 { animation: zfga-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoFridgeGuard .zfga-3 { animation: zfga-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoFridgeGuard .zfga-4 { animation: zfga-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoFridgeGuard .zfga-5 { animation: zfga-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoFridgeGuard .zfga-6 { animation: zfga-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoFridgeGuard .zfga-7 { animation: zfga-7 var(--cb-loop) steps(1, end) infinite; } .sc-duoFridgeGuard .zfga-8 { animation: zfga-8 var(--cb-loop) steps(1, end) infinite; }
+/* keeping up, 6 s: side by side, the crab trotting (1), Alex pulls ahead and the crab runs flat out (2), he jumps and gets his claws on
+   Alex's belt (3), and is flown along behind him like a kite (4); Alex stops and he drops in a heap (5), then he is up and pointing the way (6) */
+.sc-duoHangOn { --cb-loop: 6s; --cb-t: .4s; }
+/* .zhoa-n, in 15 ticks: 1x2 2x2 3x1 4x5 5x2 6x3 */
+.sc-duoHangOn .zhoa-4 { opacity: 1; }
+@keyframes zhoa-1 { 0% { opacity: 1; } 13.333%, 100% { opacity: 0; } }
+@keyframes zhoa-2 { 0% { opacity: 0; } 13.333% { opacity: 1; } 26.667%, 100% { opacity: 0; } }
+@keyframes zhoa-3 { 0% { opacity: 0; } 26.667% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes zhoa-4 { 0% { opacity: 0; } 33.333% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes zhoa-5 { 0% { opacity: 0; } 66.667% { opacity: 1; } 80%, 100% { opacity: 0; } }
+@keyframes zhoa-6 { 0% { opacity: 0; } 80%, 100% { opacity: 1; } }
+.sc-duoHangOn .zhoa-1 { animation: zhoa-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoHangOn .zhoa-2 { animation: zhoa-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoHangOn .zhoa-3 { animation: zhoa-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoHangOn .zhoa-4 { animation: zhoa-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoHangOn .zhoa-5 { animation: zhoa-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoHangOn .zhoa-6 { animation: zhoa-6 var(--cb-loop) steps(1, end) infinite; }
+/* the heavy bag: guard up · a jab shoves the crab a step · he whistles for another · the wind-up · the big one swings
+   the bag away with the crab hanging on · it comes back past Alex's nose · the crab is sat on the floor, seeing stars */
+.sc-duoHeavyBag { --cb-loop: 6.4s; --cb-t: .4s; }
+.crab .zrb1 { fill: #96303a; }
+.crab .zrb2 { fill: #c25a55; }
+.crab .zrb3 { fill: #a4abb5; }
+.crab .zrb4 { fill: #6d7480; }
+/* .zrba-n, in 16 ticks: 1x2 2x1 3x2 4x2 5x3 6x2 7x4 */
+.sc-duoHeavyBag .zrba-5 { opacity: 1; }
+@keyframes zrba-1 { 0% { opacity: 1; } 12.5%, 100% { opacity: 0; } }
+@keyframes zrba-2 { 0% { opacity: 0; } 12.5% { opacity: 1; } 18.75%, 100% { opacity: 0; } }
+@keyframes zrba-3 { 0% { opacity: 0; } 18.75% { opacity: 1; } 31.25%, 100% { opacity: 0; } }
+@keyframes zrba-4 { 0% { opacity: 0; } 31.25% { opacity: 1; } 43.75%, 100% { opacity: 0; } }
+@keyframes zrba-5 { 0% { opacity: 0; } 43.75% { opacity: 1; } 62.5%, 100% { opacity: 0; } }
+@keyframes zrba-6 { 0% { opacity: 0; } 62.5% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes zrba-7 { 0% { opacity: 0; } 75%, 100% { opacity: 1; } }
+.sc-duoHeavyBag .zrba-1 { animation: zrba-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoHeavyBag .zrba-2 { animation: zrba-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoHeavyBag .zrba-3 { animation: zrba-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoHeavyBag .zrba-4 { animation: zrba-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoHeavyBag .zrba-5 { animation: zrba-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoHeavyBag .zrba-6 { animation: zrba-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoHeavyBag .zrba-7 { animation: zrba-7 var(--cb-loop) steps(1, end) infinite; }
+/* the foot bath, 6 s: Alex trudges in with his trainers smoking, the crab waiting with a tub on his head (1), he sits and holds out his bare feet, red
+   and throbbing (2), the tub goes down under them (3), the feet go in and a cloud of steam hides him to the eyes (4),
+   and then he sits smiling with his feet in the tub while the crab fans him with the towel (5). zhf1: the red of a hot foot; zhf2: the tub's shine */
+.sc-duoHotFeet { --cb-loop: 6s; --cb-t: .4s; }
+.crab .zhf1 { fill: #ff3b30; }
+.crab .zhf2 { fill: #d3e9fb; }
+/* .zhfa-n, in 15 ticks: 1x2 2x3 3x2 4x3 5x5 */
+.sc-duoHotFeet .zhfa-5 { opacity: 1; }
+@keyframes zhfa-1 { 0% { opacity: 1; } 13.333%, 100% { opacity: 0; } }
+@keyframes zhfa-2 { 0% { opacity: 0; } 13.333% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes zhfa-3 { 0% { opacity: 0; } 33.333% { opacity: 1; } 46.667%, 100% { opacity: 0; } }
+@keyframes zhfa-4 { 0% { opacity: 0; } 46.667% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes zhfa-5 { 0% { opacity: 0; } 66.667%, 100% { opacity: 1; } }
+.sc-duoHotFeet .zhfa-1 { animation: zhfa-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoHotFeet .zhfa-2 { animation: zhfa-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoHotFeet .zhfa-3 { animation: zhfa-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoHotFeet .zhfa-4 { animation: zhfa-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoHotFeet .zhfa-5 { animation: zhfa-5 var(--cb-loop) steps(1, end) infinite; }
+/* the last bar, 6.4 s: Alex scratches his head at the gap (1), points the crab at it (2), puts a hand on him (3) and slides
+   him in (4); the crab stands as the third bar (5), shuts his eyes (6), and one eye peeks at Alex, twice (7, 6, 7) */
+.sc-duoLastBar { --cb-loop: 6.4s; --cb-t: .4s; }
+.crab .zlb1 { fill: #e6e3d8; }
+.crab .zlb2 { fill: #cdcabe; }
+/* .zlba-n, in 16 ticks: 1x3 2x2 3x1 4x1 5x3 6x2 7x2 6x1 7x1 */
+.sc-duoLastBar .zlba-5 { opacity: 1; }
+@keyframes zlba-1 { 0% { opacity: 1; } 18.75%, 100% { opacity: 0; } }
+@keyframes zlba-2 { 0% { opacity: 0; } 18.75% { opacity: 1; } 31.25%, 100% { opacity: 0; } }
+@keyframes zlba-3 { 0% { opacity: 0; } 31.25% { opacity: 1; } 37.5%, 100% { opacity: 0; } }
+@keyframes zlba-4 { 0% { opacity: 0; } 37.5% { opacity: 1; } 43.75%, 100% { opacity: 0; } }
+@keyframes zlba-5 { 0% { opacity: 0; } 43.75% { opacity: 1; } 62.5%, 100% { opacity: 0; } }
+@keyframes zlba-6 { 0% { opacity: 0; } 62.5% { opacity: 1; } 75% { opacity: 0; } 87.5% { opacity: 1; } 93.75%, 100% { opacity: 0; } }
+@keyframes zlba-7 { 0% { opacity: 0; } 75% { opacity: 1; } 87.5% { opacity: 0; } 93.75%, 100% { opacity: 1; } }
+.sc-duoLastBar .zlba-1 { animation: zlba-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoLastBar .zlba-2 { animation: zlba-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoLastBar .zlba-3 { animation: zlba-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoLastBar .zlba-4 { animation: zlba-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoLastBar .zlba-5 { animation: zlba-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoLastBar .zlba-6 { animation: zlba-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoLastBar .zlba-7 { animation: zlba-7 var(--cb-loop) steps(1, end) infinite; }
+/* leapfrog: 1 he stands ready, the crab braced with a 1 on his front · 2 the run-up, the crab ducks · 3 over the top, legs wide, hands on his back · 4 the landing · 5 the 1 comes off: there is a 2 under it · 6 a thumbs up */
+.sc-duoLeapfrog { --cb-loop: 4.8s; --cb-t: .4s; }
+/* .zlfa-n, in 12 ticks: 1x2 2x1 3x2 4x1 5x1 6x5 */
+.sc-duoLeapfrog .zlfa-3 { opacity: 1; }
+@keyframes zlfa-1 { 0% { opacity: 1; } 16.667%, 100% { opacity: 0; } }
+@keyframes zlfa-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes zlfa-3 { 0% { opacity: 0; } 25% { opacity: 1; } 41.667%, 100% { opacity: 0; } }
+@keyframes zlfa-4 { 0% { opacity: 0; } 41.667% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes zlfa-5 { 0% { opacity: 0; } 50% { opacity: 1; } 58.333%, 100% { opacity: 0; } }
+@keyframes zlfa-6 { 0% { opacity: 0; } 58.333%, 100% { opacity: 1; } }
+.sc-duoLeapfrog .zlfa-1 { animation: zlfa-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoLeapfrog .zlfa-2 { animation: zlfa-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoLeapfrog .zlfa-3 { animation: zlfa-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoLeapfrog .zlfa-4 { animation: zlfa-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoLeapfrog .zlfa-5 { animation: zlfa-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoLeapfrog .zlfa-6 { animation: zlfa-6 var(--cb-loop) steps(1, end) infinite; }
+/* duoLowRope: 1 Alex balances on the low rope, arms out; the crab stands by, hugging a crash mat stood on its end · 2 he tips to the right and flails, and the crab
+   has the mat down under him, shoving it along · 3 he tips back to the left, the crab shoves it further · 4 he steps down and is fine; the crab is flat out.
+   zlr1 the lit edge of the mat */
+.sc-duoLowRope { --cb-loop: 5.6s; --cb-t: .4s; }
+.crab .zlr1 { fill: #f4766a; }
+/* .zlra-n, in 14 ticks: 1x3 2x3 3x3 4x5 */
+.sc-duoLowRope .zlra-2 { opacity: 1; }
+@keyframes zlra-1 { 0% { opacity: 1; } 21.429%, 100% { opacity: 0; } }
+@keyframes zlra-2 { 0% { opacity: 0; } 21.429% { opacity: 1; } 42.857%, 100% { opacity: 0; } }
+@keyframes zlra-3 { 0% { opacity: 0; } 42.857% { opacity: 1; } 64.286%, 100% { opacity: 0; } }
+@keyframes zlra-4 { 0% { opacity: 0; } 64.286%, 100% { opacity: 1; } }
+.sc-duoLowRope .zlra-1 { animation: zlra-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoLowRope .zlra-2 { animation: zlra-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoLowRope .zlra-3 { animation: zlra-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoLowRope .zlra-4 { animation: zlra-4 var(--cb-loop) steps(1, end) infinite; }
+/* room for two, 5.6 s. The two of them (zlua): the first drops, the umbrella still furled (1), it pours and Alex puts a hand over his head (2),
+   the crab puts the umbrella up (3), it only comes to Alex's chest (4), Alex squats under it (5), and they waddle on (6).
+   The rain (zlub): a few drops (1), all of it (2), and none under the canopy (3). */
+.sc-duoLowUmbrella { --cb-loop: 5.6s; --cb-t: .4s; }
+.crab .zlu1 { fill: #6f86a8; }
+/* .zlua-n, in 14 ticks: 1x1 2x2 3x2 4x2 5x2 6x5 */
+.sc-duoLowUmbrella .zlua-6 { opacity: 1; }
+@keyframes zlua-1 { 0% { opacity: 1; } 7.143%, 100% { opacity: 0; } }
+@keyframes zlua-2 { 0% { opacity: 0; } 7.143% { opacity: 1; } 21.429%, 100% { opacity: 0; } }
+@keyframes zlua-3 { 0% { opacity: 0; } 21.429% { opacity: 1; } 35.714%, 100% { opacity: 0; } }
+@keyframes zlua-4 { 0% { opacity: 0; } 35.714% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes zlua-5 { 0% { opacity: 0; } 50% { opacity: 1; } 64.286%, 100% { opacity: 0; } }
+@keyframes zlua-6 { 0% { opacity: 0; } 64.286%, 100% { opacity: 1; } }
+.sc-duoLowUmbrella .zlua-1 { animation: zlua-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoLowUmbrella .zlua-2 { animation: zlua-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoLowUmbrella .zlua-3 { animation: zlua-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoLowUmbrella .zlua-4 { animation: zlua-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoLowUmbrella .zlua-5 { animation: zlua-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoLowUmbrella .zlua-6 { animation: zlua-6 var(--cb-loop) steps(1, end) infinite; }
+/* .zlub-n, in 14 ticks: 1x1 2x2 3x11 */
+.sc-duoLowUmbrella .zlub-3 { opacity: 1; }
+@keyframes zlub-1 { 0% { opacity: 1; } 7.143%, 100% { opacity: 0; } }
+@keyframes zlub-2 { 0% { opacity: 0; } 7.143% { opacity: 1; } 21.429%, 100% { opacity: 0; } }
+@keyframes zlub-3 { 0% { opacity: 0; } 21.429%, 100% { opacity: 1; } }
+.sc-duoLowUmbrella .zlub-1 { animation: zlub-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoLowUmbrella .zlub-2 { animation: zlub-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoLowUmbrella .zlub-3 { animation: zlub-3 var(--cb-loop) steps(1, end) infinite; }
+/* duoMasterLift: 1 a barbell sunk in the pond, Alex looks at it · 2 he puts a hand out: it comes up level and shakes · 3 it drops back in ·
+   4 the crab shuts his eyes and raises an arm · 5 the barbell rises out of the water · 6 it hangs in the air, and he opens one eye at Alex.
+   zml1, zml2 the robe and its folds · zml3 Alex's top · zml4 his trousers · zml5, zml6 the pond and its rim · zml7, zml8 his ears */
+.sc-duoMasterLift { --cb-loop: 6s; --cb-t: .4s; }
+.crab .zml1 { fill: #cdb285; } .crab .zml2 { fill: #8f744a; } .crab .zml3 { fill: #e8e2cc; } .crab .zml4 { fill: #a89f6c; }
+.crab .zml5 { fill: #1e6a6e; } .crab .zml6 { fill: #7fc8bf; } .crab .zml7 { fill: #9dbb5c; } .crab .zml8 { fill: #6f8a3e; }
+/* .zmla-n, in 15 ticks: 1x2 2x3 3x2 4x2 5x1 6x5 */
+.sc-duoMasterLift .zmla-6 { opacity: 1; }
+@keyframes zmla-1 { 0% { opacity: 1; } 13.333%, 100% { opacity: 0; } }
+@keyframes zmla-2 { 0% { opacity: 0; } 13.333% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes zmla-3 { 0% { opacity: 0; } 33.333% { opacity: 1; } 46.667%, 100% { opacity: 0; } }
+@keyframes zmla-4 { 0% { opacity: 0; } 46.667% { opacity: 1; } 60%, 100% { opacity: 0; } }
+@keyframes zmla-5 { 0% { opacity: 0; } 60% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes zmla-6 { 0% { opacity: 0; } 66.667%, 100% { opacity: 1; } }
+.sc-duoMasterLift .zmla-1 { animation: zmla-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoMasterLift .zmla-2 { animation: zmla-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoMasterLift .zmla-3 { animation: zmla-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoMasterLift .zmla-4 { animation: zmla-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoMasterLift .zmla-5 { animation: zmla-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoMasterLift .zmla-6 { animation: zmla-6 var(--cb-loop) steps(1, end) infinite; }
+/* new shoes day, 6 s: Alex on one leg, his worn brown shoe held out over the box, its sole flapping (1), the crab pulls it by the toe (2), it is
+   off and the smell of it has him cross-eyed (3), he throws it over his shoulder and lifts the lid: a yellow trainer in the box (4), and it
+   is on Alex's foot, held out where the old one was, and they cheer (5) */
+.sc-duoNewShoes { --cb-loop: 6s; --cb-t: .4s; }
+/* .znsa-n, in 15 ticks: 1x2 2x2 3x3 4x3 5x5 */
+.sc-duoNewShoes .znsa-5 { opacity: 1; }
+@keyframes znsa-1 { 0% { opacity: 1; } 13.333%, 100% { opacity: 0; } }
+@keyframes znsa-2 { 0% { opacity: 0; } 13.333% { opacity: 1; } 26.667%, 100% { opacity: 0; } }
+@keyframes znsa-3 { 0% { opacity: 0; } 26.667% { opacity: 1; } 46.667%, 100% { opacity: 0; } }
+@keyframes znsa-4 { 0% { opacity: 0; } 46.667% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes znsa-5 { 0% { opacity: 0; } 66.667%, 100% { opacity: 1; } }
+.sc-duoNewShoes .znsa-1 { animation: znsa-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoNewShoes .znsa-2 { animation: znsa-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoNewShoes .znsa-3 { animation: znsa-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoNewShoes .znsa-4 { animation: znsa-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoNewShoes .znsa-5 { animation: znsa-5 var(--cb-loop) steps(1, end) infinite; }
+/* one more plate: he lifts, the crab stands by with a blue plate · the bar is down and the blue ones are on · he lifts,
+   the crab has a yellow one · down, and they are on · the third lift barely leaves the floor, and a green plate as
+   tall as the crab is on its way · the bar is down and Alex holds up a flat hand */
+.sc-duoOneMorePlate { --cb-loop: 6.4s; --cb-t: .4s; }
+/* .zopa-n, in 16 ticks: 1x2 2x2 3x2 4x2 5x3 6x5 */
+.sc-duoOneMorePlate .zopa-6 { opacity: 1; }
+@keyframes zopa-1 { 0% { opacity: 1; } 12.5%, 100% { opacity: 0; } }
+@keyframes zopa-2 { 0% { opacity: 0; } 12.5% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes zopa-3 { 0% { opacity: 0; } 25% { opacity: 1; } 37.5%, 100% { opacity: 0; } }
+@keyframes zopa-4 { 0% { opacity: 0; } 37.5% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes zopa-5 { 0% { opacity: 0; } 50% { opacity: 1; } 68.75%, 100% { opacity: 0; } }
+@keyframes zopa-6 { 0% { opacity: 0; } 68.75%, 100% { opacity: 1; } }
+.sc-duoOneMorePlate .zopa-1 { animation: zopa-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoOneMorePlate .zopa-2 { animation: zopa-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoOneMorePlate .zopa-3 { animation: zopa-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoOneMorePlate .zopa-4 { animation: zopa-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoOneMorePlate .zopa-5 { animation: zopa-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoOneMorePlate .zopa-6 { animation: zopa-6 var(--cb-loop) steps(1, end) infinite; }
+/* the days pile up, 6 s: the crab under the calendar and Alex's hand on day 1 (1), the first page lands over an eye (2), the
+   second, and a claw lifts its corner (3), by day 8 he is a heap on four legs (4), the heap walks off, a step and another,
+   and Alex stares (5, 6), and out he bursts, pages flying (7) */
+.sc-duoPagePile { --cb-loop: 6s; --cb-t: .4s; }
+/* .zppa-n, in 15 ticks: 1x2 2x2 3x2 4x3 5x1 6x1 7x4 */
+.sc-duoPagePile .zppa-4 { opacity: 1; }
+@keyframes zppa-1 { 0% { opacity: 1; } 13.333%, 100% { opacity: 0; } }
+@keyframes zppa-2 { 0% { opacity: 0; } 13.333% { opacity: 1; } 26.667%, 100% { opacity: 0; } }
+@keyframes zppa-3 { 0% { opacity: 0; } 26.667% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes zppa-4 { 0% { opacity: 0; } 40% { opacity: 1; } 60%, 100% { opacity: 0; } }
+@keyframes zppa-5 { 0% { opacity: 0; } 60% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes zppa-6 { 0% { opacity: 0; } 66.667% { opacity: 1; } 73.333%, 100% { opacity: 0; } }
+@keyframes zppa-7 { 0% { opacity: 0; } 73.333%, 100% { opacity: 1; } }
+.sc-duoPagePile .zppa-1 { animation: zppa-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoPagePile .zppa-2 { animation: zppa-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoPagePile .zppa-3 { animation: zppa-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoPagePile .zppa-4 { animation: zppa-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoPagePile .zppa-5 { animation: zppa-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoPagePile .zppa-6 { animation: zppa-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoPagePile .zppa-7 { animation: zppa-7 var(--cb-loop) steps(1, end) infinite; }
+/* up the pole by dawn, 6.4 s: the discs drag him off it (1), he sits in the dust and the pompoms droop (2), the ribbons go
+   round the pole (3), he walks up on the loop as the moon crosses (4), the sun comes up as he reaches for the pennant (5),
+   he holds it out and the crab jumps (6), and it flutters while the pompoms shake (7).
+   zpd1, zpd2: his tunic and the edge of its wrap · zpd3: the night sky · zpd4, zpd5: the morning sky and the glow along its foot */
+.sc-duoPoleDawn { --cb-loop: 6.4s; --cb-t: .4s; }
+.crab .zpd1 { fill: #f1e6c8; } .crab .zpd2 { fill: #bfa877; } .crab .zpd3 { fill: #141d45; } .crab .zpd4 { fill: #5f5fa8; } .crab .zpd5 { fill: #c8739a; }
+/* .zpda-n, in 16 ticks: 1x2 2x2 3x2 4x1 5x2 6x2 7x5 */
+.sc-duoPoleDawn .zpda-7 { opacity: 1; }
+@keyframes zpda-1 { 0% { opacity: 1; } 12.5%, 100% { opacity: 0; } }
+@keyframes zpda-2 { 0% { opacity: 0; } 12.5% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes zpda-3 { 0% { opacity: 0; } 25% { opacity: 1; } 37.5%, 100% { opacity: 0; } }
+@keyframes zpda-4 { 0% { opacity: 0; } 37.5% { opacity: 1; } 43.75%, 100% { opacity: 0; } }
+@keyframes zpda-5 { 0% { opacity: 0; } 43.75% { opacity: 1; } 56.25%, 100% { opacity: 0; } }
+@keyframes zpda-6 { 0% { opacity: 0; } 56.25% { opacity: 1; } 68.75%, 100% { opacity: 0; } }
+@keyframes zpda-7 { 0% { opacity: 0; } 68.75%, 100% { opacity: 1; } }
+.sc-duoPoleDawn .zpda-1 { animation: zpda-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoPoleDawn .zpda-2 { animation: zpda-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoPoleDawn .zpda-3 { animation: zpda-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoPoleDawn .zpda-4 { animation: zpda-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoPoleDawn .zpda-5 { animation: zpda-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoPoleDawn .zpda-6 { animation: zpda-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoPoleDawn .zpda-7 { animation: zpda-7 var(--cb-loop) steps(1, end) infinite; }
+/* press once, print forever, 6.4 s: Alex presses the crab's top (1); the crab shuts his eyes and shudders, and a strip
+   of chart paper runs out of his slot to the floor (2); a pile at Alex's feet (3), up to his knees (4), up to his waist,
+   and he throws his hands up (5); he presses again and it stops (6); he holds a length of it up to read (7) */
+.sc-duoPrintout { --cb-loop: 6.4s; --cb-t: .4s; }
+.crab .zpo1 { fill: #c3cbd6; }
+/* .zpoa-n, in 16 ticks: 1x2 2x2 3x2 4x2 5x3 6x1 7x4 */
+.sc-duoPrintout .zpoa-7 { opacity: 1; }
+@keyframes zpoa-1 { 0% { opacity: 1; } 12.5%, 100% { opacity: 0; } }
+@keyframes zpoa-2 { 0% { opacity: 0; } 12.5% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes zpoa-3 { 0% { opacity: 0; } 25% { opacity: 1; } 37.5%, 100% { opacity: 0; } }
+@keyframes zpoa-4 { 0% { opacity: 0; } 37.5% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes zpoa-5 { 0% { opacity: 0; } 50% { opacity: 1; } 68.75%, 100% { opacity: 0; } }
+@keyframes zpoa-6 { 0% { opacity: 0; } 68.75% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes zpoa-7 { 0% { opacity: 0; } 75%, 100% { opacity: 1; } }
+.sc-duoPrintout .zpoa-1 { animation: zpoa-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoPrintout .zpoa-2 { animation: zpoa-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoPrintout .zpoa-3 { animation: zpoa-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoPrintout .zpoa-4 { animation: zpoa-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoPrintout .zpoa-5 { animation: zpoa-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoPrintout .zpoa-6 { animation: zpoa-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoPrintout .zpoa-7 { animation: zpoa-7 var(--cb-loop) steps(1, end) infinite; }
+/* the puddle, 5.6 s: Alex in the air over it (1), across and waving the crab on (2), the crab crouches (3), jumps (4), lands in the middle
+   with the water going up on both sides (5), the far sheet comes down on Alex's head (6), and he drips while the crab shrugs (7) */
+.sc-duoPuddle { --cb-loop: 5.6s; --cb-t: .4s; }
+.crab .zpu1 { fill: #86e6fa; } .crab .zpu2 { fill: #e9fcff; }
+/* .zpua-n, in 14 ticks: 1x2 2x2 3x1 4x1 5x1 6x3 7x4 */
+.sc-duoPuddle .zpua-6 { opacity: 1; }
+@keyframes zpua-1 { 0% { opacity: 1; } 14.286%, 100% { opacity: 0; } }
+@keyframes zpua-2 { 0% { opacity: 0; } 14.286% { opacity: 1; } 28.571%, 100% { opacity: 0; } }
+@keyframes zpua-3 { 0% { opacity: 0; } 28.571% { opacity: 1; } 35.714%, 100% { opacity: 0; } }
+@keyframes zpua-4 { 0% { opacity: 0; } 35.714% { opacity: 1; } 42.857%, 100% { opacity: 0; } }
+@keyframes zpua-5 { 0% { opacity: 0; } 42.857% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes zpua-6 { 0% { opacity: 0; } 50% { opacity: 1; } 71.429%, 100% { opacity: 0; } }
+@keyframes zpua-7 { 0% { opacity: 0; } 71.429%, 100% { opacity: 1; } }
+.sc-duoPuddle .zpua-1 { animation: zpua-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoPuddle .zpua-2 { animation: zpua-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoPuddle .zpua-3 { animation: zpua-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoPuddle .zpua-4 { animation: zpua-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoPuddle .zpua-5 { animation: zpua-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoPuddle .zpua-6 { animation: zpua-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoPuddle .zpua-7 { animation: zpua-7 var(--cb-loop) steps(1, end) infinite; }
+/* duoPulleyRide: 1 Alex sits with the bar up, the stack on the floor, the crab looks on · 2 he pulls the bar down and the stack goes up as far: easy ·
+   3 bar up, stack down, and the crab is sitting on it · 4 a pull gets it part of the way · 5 all the way: the crab is up at the beam, arms out ·
+   6 down again with a puff of dust. zpr1 the stack's slabs · zpr2 the lines between them */
+.sc-duoPulleyRide { --cb-loop: 6s; --cb-t: .4s; }
+.crab .zpr1 { fill: #7f9cc0; } .crab .zpr2 { fill: #3a4d6d; }
+/* .zpra-n, in 15 ticks: 1x2 2x2 3x2 4x2 5x4 6x3 */
+.sc-duoPulleyRide .zpra-5 { opacity: 1; }
+@keyframes zpra-1 { 0% { opacity: 1; } 13.333%, 100% { opacity: 0; } }
+@keyframes zpra-2 { 0% { opacity: 0; } 13.333% { opacity: 1; } 26.667%, 100% { opacity: 0; } }
+@keyframes zpra-3 { 0% { opacity: 0; } 26.667% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes zpra-4 { 0% { opacity: 0; } 40% { opacity: 1; } 53.333%, 100% { opacity: 0; } }
+@keyframes zpra-5 { 0% { opacity: 0; } 53.333% { opacity: 1; } 80%, 100% { opacity: 0; } }
+@keyframes zpra-6 { 0% { opacity: 0; } 80%, 100% { opacity: 1; } }
+.sc-duoPulleyRide .zpra-1 { animation: zpra-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoPulleyRide .zpra-2 { animation: zpra-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoPulleyRide .zpra-3 { animation: zpra-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoPulleyRide .zpra-4 { animation: zpra-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoPulleyRide .zpra-5 { animation: zpra-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoPulleyRide .zpra-6 { animation: zpra-6 var(--cb-loop) steps(1, end) infinite; }
+/* the crab is the audiobook, 6 s: Alex holds the plug of his headphones out to the crab (1), it is in and the crab is pleased (2), the crab
+   walks backwards reading the book out, the words going up the cord, and Alex strolls after him with his eyes shut (3, 4), the crab backs
+   into the lamp post and the book goes up in the air (5), and he sits against it seeing stars, the headphones pulled down round Alex's neck (6) */
+.sc-duoReadAloud { --cb-loop: 6s; --cb-t: .4s; }
+/* .zraa-n, in 15 ticks: 1x2 2x2 3x2 4x2 5x2 6x5 */
+.sc-duoReadAloud .zraa-4 { opacity: 1; }
+@keyframes zraa-1 { 0% { opacity: 1; } 13.333%, 100% { opacity: 0; } }
+@keyframes zraa-2 { 0% { opacity: 0; } 13.333% { opacity: 1; } 26.667%, 100% { opacity: 0; } }
+@keyframes zraa-3 { 0% { opacity: 0; } 26.667% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes zraa-4 { 0% { opacity: 0; } 40% { opacity: 1; } 53.333%, 100% { opacity: 0; } }
+@keyframes zraa-5 { 0% { opacity: 0; } 53.333% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes zraa-6 { 0% { opacity: 0; } 66.667%, 100% { opacity: 1; } }
+.sc-duoReadAloud .zraa-1 { animation: zraa-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoReadAloud .zraa-2 { animation: zraa-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoReadAloud .zraa-3 { animation: zraa-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoReadAloud .zraa-4 { animation: zraa-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoReadAloud .zraa-5 { animation: zraa-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoReadAloud .zraa-6 { animation: zraa-6 var(--cb-loop) steps(1, end) infinite; }
+/* room for two, 5.6 s: Alex in his old trousers, holding them up (1), pulls the waistband out (2), the crab crouches (3), jumps (4),
+   hangs in the gap beside him (5), and the pair ends up round their feet (6) */
+.sc-duoRoomForTwo { --cb-loop: 5.6s; --cb-t: .4s; }
+.crab .zrt1 { fill: #8a5a2e; } .crab .zrt2 { fill: #c0925a; } .crab .zrt3 { fill: #4d321a; }
+/* .zrta-n, in 14 ticks: 1x2 2x2 3x1 4x1 5x5 6x3 */
+.sc-duoRoomForTwo .zrta-5 { opacity: 1; }
+@keyframes zrta-1 { 0% { opacity: 1; } 14.286%, 100% { opacity: 0; } }
+@keyframes zrta-2 { 0% { opacity: 0; } 14.286% { opacity: 1; } 28.571%, 100% { opacity: 0; } }
+@keyframes zrta-3 { 0% { opacity: 0; } 28.571% { opacity: 1; } 35.714%, 100% { opacity: 0; } }
+@keyframes zrta-4 { 0% { opacity: 0; } 35.714% { opacity: 1; } 42.857%, 100% { opacity: 0; } }
+@keyframes zrta-5 { 0% { opacity: 0; } 42.857% { opacity: 1; } 78.571%, 100% { opacity: 0; } }
+@keyframes zrta-6 { 0% { opacity: 0; } 78.571%, 100% { opacity: 1; } }
+.sc-duoRoomForTwo .zrta-1 { animation: zrta-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoRoomForTwo .zrta-2 { animation: zrta-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoRoomForTwo .zrta-3 { animation: zrta-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoRoomForTwo .zrta-4 { animation: zrta-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoRoomForTwo .zrta-5 { animation: zrta-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoRoomForTwo .zrta-6 { animation: zrta-6 var(--cb-loop) steps(1, end) infinite; }
+/* duoSofaAnchor: 1 Alex makes for the sofa, arms out, a rope round his waist, and drags the crab along on the other end · 2 the crab digs in with one big arm on the
+   rope: Alex is held tipped right over the sofa, straining · 3 the crab hauls him back upright · 4 Alex turns round and gives a thumbs up, the rope slack; the crab wipes his brow.
+   zsa1 the sofa · zsa2 its cushion · zsa3 the seam under the cushion */
+.sc-duoSofaAnchor { --cb-loop: 5.6s; --cb-t: .4s; }
+.crab .zsa1 { fill: #8f4d86; } .crab .zsa2 { fill: #c084b8; } .crab .zsa3 { fill: #643060; }
+/* .zsaa-n, in 14 ticks: 1x3 2x5 3x2 4x4 */
+.sc-duoSofaAnchor .zsaa-2 { opacity: 1; }
+@keyframes zsaa-1 { 0% { opacity: 1; } 21.429%, 100% { opacity: 0; } }
+@keyframes zsaa-2 { 0% { opacity: 0; } 21.429% { opacity: 1; } 57.143%, 100% { opacity: 0; } }
+@keyframes zsaa-3 { 0% { opacity: 0; } 57.143% { opacity: 1; } 71.429%, 100% { opacity: 0; } }
+@keyframes zsaa-4 { 0% { opacity: 0; } 71.429%, 100% { opacity: 1; } }
+.sc-duoSofaAnchor .zsaa-1 { animation: zsaa-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoSofaAnchor .zsaa-2 { animation: zsaa-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoSofaAnchor .zsaa-3 { animation: zsaa-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoSofaAnchor .zsaa-4 { animation: zsaa-4 var(--cb-loop) steps(1, end) infinite; }
+/* duoStampedTee: 1 the crab, in his inspector's cap, dabs the stamp on the ink pad (down, up) while Alex stands to attention · 2 he reaches up and presses it flat on
+   Alex's chest · 3 the stamp is back on the pad and there is a big tick on the tee; Alex looks down at it · 4 Alex shows it off, the crab nods.
+   zst1 the navy of the cap */
+.sc-duoStampedTee { --cb-loop: 5.2s; --cb-t: .4s; }
+.crab .zst1 { fill: #34509a; }
+/* .zsta-n, in 13 ticks: 1x3 2x2 3x3 4x5 */
+.sc-duoStampedTee .zsta-4 { opacity: 1; }
+@keyframes zsta-1 { 0% { opacity: 1; } 23.077%, 100% { opacity: 0; } }
+@keyframes zsta-2 { 0% { opacity: 0; } 23.077% { opacity: 1; } 38.462%, 100% { opacity: 0; } }
+@keyframes zsta-3 { 0% { opacity: 0; } 38.462% { opacity: 1; } 61.538%, 100% { opacity: 0; } }
+@keyframes zsta-4 { 0% { opacity: 0; } 61.538%, 100% { opacity: 1; } }
+.sc-duoStampedTee .zsta-1 { animation: zsta-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoStampedTee .zsta-2 { animation: zsta-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoStampedTee .zsta-3 { animation: zsta-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoStampedTee .zsta-4 { animation: zsta-4 var(--cb-loop) steps(1, end) infinite; }
+/* the top of the steps, 6 s. The two of them (zrsa): he jogs at the foot of the flight while the crab whistles (1), a foot on the first
+   step (2), gone up it while the crab hops at the riser (3); at the top he jogs in (4), looks back at the crab puffing in (5), tows him
+   on by a claw (6), and both throw their arms up (7). The place (zrsb): the stone steps (1), then the rooftops and the sun (2). */
+.sc-duoStoneSteps { --cb-loop: 6s; --cb-t: .4s; }
+.crab .zrs1 { fill: #b5a98f; } .crab .zrs2 { fill: #e6ddc8; } .crab .zrs3 { fill: #3c4d73; } .crab .zrs4 { fill: #ffdf8e; }
+/* .zrsa-n, in 15 ticks: 1x2 2x1 3x2 4x1 5x2 6x2 7x5 */
+.sc-duoStoneSteps .zrsa-7 { opacity: 1; }
+@keyframes zrsa-1 { 0% { opacity: 1; } 13.333%, 100% { opacity: 0; } }
+@keyframes zrsa-2 { 0% { opacity: 0; } 13.333% { opacity: 1; } 20%, 100% { opacity: 0; } }
+@keyframes zrsa-3 { 0% { opacity: 0; } 20% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes zrsa-4 { 0% { opacity: 0; } 33.333% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes zrsa-5 { 0% { opacity: 0; } 40% { opacity: 1; } 53.333%, 100% { opacity: 0; } }
+@keyframes zrsa-6 { 0% { opacity: 0; } 53.333% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes zrsa-7 { 0% { opacity: 0; } 66.667%, 100% { opacity: 1; } }
+.sc-duoStoneSteps .zrsa-1 { animation: zrsa-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoStoneSteps .zrsa-2 { animation: zrsa-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoStoneSteps .zrsa-3 { animation: zrsa-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoStoneSteps .zrsa-4 { animation: zrsa-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoStoneSteps .zrsa-5 { animation: zrsa-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoStoneSteps .zrsa-6 { animation: zrsa-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoStoneSteps .zrsa-7 { animation: zrsa-7 var(--cb-loop) steps(1, end) infinite; }
+/* .zrsb-n, in 15 ticks: 1x5 2x10 */
+.sc-duoStoneSteps .zrsb-2 { opacity: 1; }
+@keyframes zrsb-1 { 0% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes zrsb-2 { 0% { opacity: 0; } 33.333%, 100% { opacity: 1; } }
+.sc-duoStoneSteps .zrsb-1 { animation: zrsb-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoStoneSteps .zrsb-2 { animation: zrsb-2 var(--cb-loop) steps(1, end) infinite; }
+/* the tired scoreboard, 6.4 s: the first stroke, the slate on straight arms (1); the second, and the arms shake (2); the
+   third, on bent arms (3); the fourth, on his head (4); the five struck through, the slate down over his eyes (5); Alex
+   lifts it off with one hand and the crab is flat on the floor (6) */
+.sc-duoTallySlate { --cb-loop: 6.4s; --cb-t: .4s; }
+/* .ztsa-n, in 16 ticks: 1x2 2x2 3x2 4x2 5x3 6x5 */
+.sc-duoTallySlate .ztsa-3 { opacity: 1; }
+@keyframes ztsa-1 { 0% { opacity: 1; } 12.5%, 100% { opacity: 0; } }
+@keyframes ztsa-2 { 0% { opacity: 0; } 12.5% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes ztsa-3 { 0% { opacity: 0; } 25% { opacity: 1; } 37.5%, 100% { opacity: 0; } }
+@keyframes ztsa-4 { 0% { opacity: 0; } 37.5% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes ztsa-5 { 0% { opacity: 0; } 50% { opacity: 1; } 68.75%, 100% { opacity: 0; } }
+@keyframes ztsa-6 { 0% { opacity: 0; } 68.75%, 100% { opacity: 1; } }
+.sc-duoTallySlate .ztsa-1 { animation: ztsa-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoTallySlate .ztsa-2 { animation: ztsa-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoTallySlate .ztsa-3 { animation: ztsa-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoTallySlate .ztsa-4 { animation: ztsa-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoTallySlate .ztsa-5 { animation: ztsa-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoTallySlate .ztsa-6 { animation: ztsa-6 var(--cb-loop) steps(1, end) infinite; }
+/* the team photo on a timer: 1 the crab presses the button · 2 he races back · 3 Alex squats, an arm round him · 4 the pose, the light blinking · 5 the flash · 6 a ruffle */
+.sc-duoTimerPhoto { --cb-loop: 5.6s; --cb-t: .4s; }
+/* .ztpa-n, in 14 ticks: 1x3 2x1 3x2 4x3 5x1 6x4 */
+.sc-duoTimerPhoto .ztpa-4 { opacity: 1; }
+@keyframes ztpa-1 { 0% { opacity: 1; } 21.429%, 100% { opacity: 0; } }
+@keyframes ztpa-2 { 0% { opacity: 0; } 21.429% { opacity: 1; } 28.571%, 100% { opacity: 0; } }
+@keyframes ztpa-3 { 0% { opacity: 0; } 28.571% { opacity: 1; } 42.857%, 100% { opacity: 0; } }
+@keyframes ztpa-4 { 0% { opacity: 0; } 42.857% { opacity: 1; } 64.286%, 100% { opacity: 0; } }
+@keyframes ztpa-5 { 0% { opacity: 0; } 64.286% { opacity: 1; } 71.429%, 100% { opacity: 0; } }
+@keyframes ztpa-6 { 0% { opacity: 0; } 71.429%, 100% { opacity: 1; } }
+.sc-duoTimerPhoto .ztpa-1 { animation: ztpa-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoTimerPhoto .ztpa-2 { animation: ztpa-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoTimerPhoto .ztpa-3 { animation: ztpa-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoTimerPhoto .ztpa-4 { animation: ztpa-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoTimerPhoto .ztpa-5 { animation: ztpa-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoTimerPhoto .ztpa-6 { animation: ztpa-6 var(--cb-loop) steps(1, end) infinite; }
+/* off the back, 6 s. The two of them (ztda): in step on the belt (1, 2), Alex presses the green arrow (3), he strides out and the crab's legs
+   scramble as he slips back to the end of it (4), the crab goes off it heels over head (5), he is on his back on the floor behind the machine
+   while Alex walks on (6), and Alex looks over his shoulder with a hand on the button while the crab's legs kick (7).
+   The belt (ztdb): its marks at walking pace (1, 2), and more of them going twice as fast (3). */
+.sc-duoTreadmill { --cb-loop: 6s; --cb-t: .4s; }
+/* .ztda-n, in 15 ticks: 1x1 2x1 1x1 2x1 3x2 4x2 5x1 6x3 7x3 */
+.sc-duoTreadmill .ztda-4 { opacity: 1; }
+@keyframes ztda-1 { 0% { opacity: 1; } 6.667% { opacity: 0; } 13.333% { opacity: 1; } 20%, 100% { opacity: 0; } }
+@keyframes ztda-2 { 0% { opacity: 0; } 6.667% { opacity: 1; } 13.333% { opacity: 0; } 20% { opacity: 1; } 26.667%, 100% { opacity: 0; } }
+@keyframes ztda-3 { 0% { opacity: 0; } 26.667% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes ztda-4 { 0% { opacity: 0; } 40% { opacity: 1; } 53.333%, 100% { opacity: 0; } }
+@keyframes ztda-5 { 0% { opacity: 0; } 53.333% { opacity: 1; } 60%, 100% { opacity: 0; } }
+@keyframes ztda-6 { 0% { opacity: 0; } 60% { opacity: 1; } 80%, 100% { opacity: 0; } }
+@keyframes ztda-7 { 0% { opacity: 0; } 80%, 100% { opacity: 1; } }
+.sc-duoTreadmill .ztda-1 { animation: ztda-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoTreadmill .ztda-2 { animation: ztda-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoTreadmill .ztda-3 { animation: ztda-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoTreadmill .ztda-4 { animation: ztda-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoTreadmill .ztda-5 { animation: ztda-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoTreadmill .ztda-6 { animation: ztda-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoTreadmill .ztda-7 { animation: ztda-7 var(--cb-loop) steps(1, end) infinite; }
+/* .ztdb-n, in 15 ticks: 1x1 2x1 1x1 2x1 1x1 2x1 3x6 1x1 2x1 1x1 */
+.sc-duoTreadmill .ztdb-3 { opacity: 1; }
+@keyframes ztdb-1 { 0% { opacity: 1; } 6.667% { opacity: 0; } 13.333% { opacity: 1; } 20% { opacity: 0; } 26.667% { opacity: 1; } 33.333% { opacity: 0; } 80% { opacity: 1; } 86.667% { opacity: 0; } 93.333%, 100% { opacity: 1; } }
+@keyframes ztdb-2 { 0% { opacity: 0; } 6.667% { opacity: 1; } 13.333% { opacity: 0; } 20% { opacity: 1; } 26.667% { opacity: 0; } 33.333% { opacity: 1; } 40% { opacity: 0; } 86.667% { opacity: 1; } 93.333%, 100% { opacity: 0; } }
+@keyframes ztdb-3 { 0% { opacity: 0; } 40% { opacity: 1; } 80%, 100% { opacity: 0; } }
+.sc-duoTreadmill .ztdb-1 { animation: ztdb-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoTreadmill .ztdb-2 { animation: ztdb-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoTreadmill .ztdb-3 { animation: ztdb-3 var(--cb-loop) steps(1, end) infinite; }
+/* riding the trend down, 5.2 s: the crab sits on the flat part of the chart's line and Alex waves him on (1); he is on
+   the slope, tilted with it, arms up (2); further down, eyes wide (3); on the floor, stopped by Alex's hand, in a puff
+   of dust (4); he hops with his arms up for another go (5) */
+.sc-duoTrendSlide { --cb-loop: 5.2s; --cb-t: .4s; }
+/* .ztra-n, in 13 ticks: 1x2 2x2 3x2 4x3 5x4 */
+.sc-duoTrendSlide .ztra-2 { opacity: 1; }
+@keyframes ztra-1 { 0% { opacity: 1; } 15.385%, 100% { opacity: 0; } }
+@keyframes ztra-2 { 0% { opacity: 0; } 15.385% { opacity: 1; } 30.769%, 100% { opacity: 0; } }
+@keyframes ztra-3 { 0% { opacity: 0; } 30.769% { opacity: 1; } 46.154%, 100% { opacity: 0; } }
+@keyframes ztra-4 { 0% { opacity: 0; } 46.154% { opacity: 1; } 69.231%, 100% { opacity: 0; } }
+@keyframes ztra-5 { 0% { opacity: 0; } 69.231%, 100% { opacity: 1; } }
+.sc-duoTrendSlide .ztra-1 { animation: ztra-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoTrendSlide .ztra-2 { animation: ztra-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoTrendSlide .ztra-3 { animation: ztra-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoTrendSlide .ztra-4 { animation: ztra-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoTrendSlide .ztra-5 { animation: ztra-5 var(--cb-loop) steps(1, end) infinite; }
+/* the trust fall: 1 he stands with his arms crossed · 2, 3 he tips over · 4 caught, low · 5 a thumbs up · then heaved back up (2 again) */
+.sc-duoTrustFall { --cb-loop: 5.2s; --cb-t: .4s; }
+/* .ztfb-n, in 13 ticks: 1x3 2x1 3x1 4x7 2x1 */
+.sc-duoTrustFall .ztfb-4 { opacity: 1; }
+@keyframes ztfb-1 { 0% { opacity: 1; } 23.077%, 100% { opacity: 0; } }
+@keyframes ztfb-2 { 0% { opacity: 0; } 23.077% { opacity: 1; } 30.769% { opacity: 0; } 92.308%, 100% { opacity: 1; } }
+@keyframes ztfb-3 { 0% { opacity: 0; } 30.769% { opacity: 1; } 38.462%, 100% { opacity: 0; } }
+@keyframes ztfb-4 { 0% { opacity: 0; } 38.462% { opacity: 1; } 92.308%, 100% { opacity: 0; } }
+.sc-duoTrustFall .ztfb-1 { animation: ztfb-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoTrustFall .ztfb-2 { animation: ztfb-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoTrustFall .ztfb-3 { animation: ztfb-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoTrustFall .ztfb-4 { animation: ztfb-4 var(--cb-loop) steps(1, end) infinite; }
+/* .ztfa-n, in 13 ticks: 1x3 2x1 3x1 4x3 5x4 2x1 */
+.sc-duoTrustFall .ztfa-5 { opacity: 1; }
+@keyframes ztfa-1 { 0% { opacity: 1; } 23.077%, 100% { opacity: 0; } }
+@keyframes ztfa-2 { 0% { opacity: 0; } 23.077% { opacity: 1; } 30.769% { opacity: 0; } 92.308%, 100% { opacity: 1; } }
+@keyframes ztfa-3 { 0% { opacity: 0; } 30.769% { opacity: 1; } 38.462%, 100% { opacity: 0; } }
+@keyframes ztfa-4 { 0% { opacity: 0; } 38.462% { opacity: 1; } 61.538%, 100% { opacity: 0; } }
+@keyframes ztfa-5 { 0% { opacity: 0; } 61.538% { opacity: 1; } 92.308%, 100% { opacity: 0; } }
+.sc-duoTrustFall .ztfa-1 { animation: ztfa-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoTrustFall .ztfa-2 { animation: ztfa-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoTrustFall .ztfa-3 { animation: ztfa-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoTrustFall .ztfa-4 { animation: ztfa-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoTrustFall .ztfa-5 { animation: ztfa-5 var(--cb-loop) steps(1, end) infinite; }
+/* two marks, one on tiptoe, 6.4 s: Alex brings the red marker down the stick (1) and sets it on the crab's head (2); he
+   shuts his eyes, pleased, and the crab looks up at the blue one (3); the crab goes up on tiptoe and his marker goes up with him (4);
+   Alex looks round (5), presses the marker and the crab back down (6), and the crab shrugs (7) */
+.sc-duoTwoMarks { --cb-loop: 6.4s; --cb-t: .4s; }
+/* .ztma-n, in 16 ticks: 1x2 2x2 3x2 4x4 5x2 6x2 7x2 */
+.sc-duoTwoMarks .ztma-4 { opacity: 1; }
+@keyframes ztma-1 { 0% { opacity: 1; } 12.5%, 100% { opacity: 0; } }
+@keyframes ztma-2 { 0% { opacity: 0; } 12.5% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes ztma-3 { 0% { opacity: 0; } 25% { opacity: 1; } 37.5%, 100% { opacity: 0; } }
+@keyframes ztma-4 { 0% { opacity: 0; } 37.5% { opacity: 1; } 62.5%, 100% { opacity: 0; } }
+@keyframes ztma-5 { 0% { opacity: 0; } 62.5% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes ztma-6 { 0% { opacity: 0; } 75% { opacity: 1; } 87.5%, 100% { opacity: 0; } }
+@keyframes ztma-7 { 0% { opacity: 0; } 87.5%, 100% { opacity: 1; } }
+.sc-duoTwoMarks .ztma-1 { animation: ztma-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoTwoMarks .ztma-2 { animation: ztma-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoTwoMarks .ztma-3 { animation: ztma-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoTwoMarks .ztma-4 { animation: ztma-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoTwoMarks .ztma-5 { animation: ztma-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoTwoMarks .ztma-6 { animation: ztma-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoTwoMarks .ztma-7 { animation: ztma-7 var(--cb-loop) steps(1, end) infinite; }
+/* duoTyreFlip: 1 Alex squats with a hand under the tyre's end and heaves, the crab waves him on · 2 it is up on edge and he shoves · 3 it goes over, on to the crab ·
+   4 it is flat where the crab stood: dust, and no crab · 5 he stands up in the middle of it · 6 and waddles off wearing it.
+   zty1 the tyre · zty2 the cuts of its tread · zty3 its lit edge */
+.sc-duoTyreFlip { --cb-loop: 6s; --cb-t: .4s; }
+.crab .zty1 { fill: #5a606e; } .crab .zty2 { fill: #232733; } .crab .zty3 { fill: #8d94a4; }
+/* .ztya-n, in 15 ticks: 1x3 2x2 3x1 4x2 5x2 6x5 */
+.sc-duoTyreFlip .ztya-6 { opacity: 1; }
+@keyframes ztya-1 { 0% { opacity: 1; } 20%, 100% { opacity: 0; } }
+@keyframes ztya-2 { 0% { opacity: 0; } 20% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes ztya-3 { 0% { opacity: 0; } 33.333% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes ztya-4 { 0% { opacity: 0; } 40% { opacity: 1; } 53.333%, 100% { opacity: 0; } }
+@keyframes ztya-5 { 0% { opacity: 0; } 53.333% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes ztya-6 { 0% { opacity: 0; } 66.667%, 100% { opacity: 1; } }
+.sc-duoTyreFlip .ztya-1 { animation: ztya-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoTyreFlip .ztya-2 { animation: ztya-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoTyreFlip .ztya-3 { animation: ztya-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoTyreFlip .ztya-4 { animation: ztya-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoTyreFlip .ztya-5 { animation: ztya-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoTyreFlip .ztya-6 { animation: ztya-6 var(--cb-loop) steps(1, end) infinite; }
+/* the wake-up call: 1 asleep, the crab tiptoes up with the clock · 2 he holds it over the pillow, the duvet goes up · 3 it rings: morning, bolt upright · 4 the trainers held out, and he reaches for them */
+.sc-duoWakeUp { --cb-loop: 5.6s; --cb-t: .4s; }
+.crab .zwu1 { fill: #cfd4dc; }
+.crab .zwu2 { fill: #a9b0bd; }
+.crab .zwu3 { fill: #27356f; }
+/* .zwua-n, in 14 ticks: 1x3 2x2 3x4 4x5 */
+.sc-duoWakeUp .zwua-3 { opacity: 1; }
+@keyframes zwua-1 { 0% { opacity: 1; } 21.429%, 100% { opacity: 0; } }
+@keyframes zwua-2 { 0% { opacity: 0; } 21.429% { opacity: 1; } 35.714%, 100% { opacity: 0; } }
+@keyframes zwua-3 { 0% { opacity: 0; } 35.714% { opacity: 1; } 64.286%, 100% { opacity: 0; } }
+@keyframes zwua-4 { 0% { opacity: 0; } 64.286%, 100% { opacity: 1; } }
+.sc-duoWakeUp .zwua-1 { animation: zwua-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoWakeUp .zwua-2 { animation: zwua-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoWakeUp .zwua-3 { animation: zwua-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoWakeUp .zwua-4 { animation: zwua-4 var(--cb-loop) steps(1, end) infinite; }
 /* end: scenes */
