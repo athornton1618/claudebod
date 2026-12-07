@@ -315,9 +315,9 @@ h1 .bod { color: var(--crab); }
 .key-clinic { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted); }
 .key-hist { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
 .key-rib { width: 16px; height: 10px; background: var(--scale); opacity: .22; }
-.key-bar { width: 10px; height: 12px; background: var(--scale); border-radius: 2px 2px 0 0; }
+.key-bar { width: 10px; height: 12px; background: var(--good); border-radius: 2px 2px 0 0; }
 .key-neg { width: 10px; height: 12px; background: var(--crit); border-radius: 0 0 2px 2px; }
-.key-asm { width: 10px; height: 12px; border: 1.5px dashed var(--scale); }
+.key-asm { width: 10px; height: 12px; border: 1.5px dashed var(--good); }
 .key-plan { width: 12px; height: 3px; background: var(--plan); }
 .key-lean { width: 12px; height: 12px; background: var(--iron); }
 .key-fat { width: 12px; height: 12px; background: var(--scale); }
@@ -353,9 +353,9 @@ h1 .bod { color: var(--crab); }
 .band { fill: var(--ink); opacity: .07; }
 .bmi { opacity: var(--bmi-a); }
 .bmi.ob { fill: var(--crit); } .bmi.ov { fill: var(--warn); } .bmi.ok { fill: var(--good); } .bmi.un { fill: var(--plan); }
-.bar-act { fill: var(--scale); }
+.bar-act { fill: var(--good); }                                    /* the deficit by day is green, like its wall of bricks; a surplus is red */
 .bar-neg { fill: var(--crit); }
-.bar-asm { fill: color-mix(in srgb, var(--scale) 16%, transparent); stroke: var(--scale); stroke-width: 1.2; stroke-dasharray: 2.5 2; }
+.bar-asm { fill: color-mix(in srgb, var(--good) 16%, transparent); stroke: var(--good); stroke-width: 1.2; stroke-dasharray: 2.5 2; }
 .bar-step { fill: var(--step); }
 .bar-none { fill: var(--axis); }
 .plan-tick { fill: var(--plan); }
@@ -373,7 +373,7 @@ h1 .bod { color: var(--crab); }
 .tip .r span { color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
 .tip .r b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tip .r i { display: inline-block; width: 12px; border-top: 2px solid var(--plan); }
-.tip .r i.o { border-color: var(--scale); } .tip .r i.k { border-color: var(--ink); } .tip .r i.t { border-color: var(--step); }
+.tip .r i.o { border-color: var(--scale); } .tip .r i.g { border-color: var(--good); } .tip .r i.c { border-color: var(--crit); } .tip .r i.k { border-color: var(--ink); } .tip .r i.t { border-color: var(--step); }
 .tip .tn { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--ink-2); }
 
 /* grades: colour plus the letter, never colour alone */
@@ -452,8 +452,8 @@ h1 .bod { color: var(--crab); }
 }
 @media (prefers-reduced-motion: reduce) { .cal-old { display: none; } }
 /* the averages: four numbers, each under a small picture of itself (crab.js: shoe, chicken, shake, arrow), its unit
-   and what it counts under it. One picture acts at a time, in turn (.play, set by the script), so the tile moves
-   without four loops running against the scene beside the title. */
+   and what it counts under it. All four keep moving for as long as the tile is on screen (Alex, Dec 6 2026: "the
+   icon animations aren always moving"); they took turns for a day, and three of the four stood still. */
 .dayfacts { flex: 1; align-content: end; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 8px; margin: clamp(10px, 3.4cqi, 18px) 0 0; padding: 0; list-style: none; }
 .dayfacts li { display: grid; justify-items: start; align-content: start; min-width: 0; }
 .df-i { display: block; width: 100%; max-width: 80px; }
@@ -462,7 +462,6 @@ h1 .bod { color: var(--crab); }
 .df-k { margin-top: 5px; font-family: var(--mono); font-size: 10px; font-size: clamp(9.5px, 2.9cqi, 11px); line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .df-k i { display: block; font-style: normal; color: var(--ink-2); }
 .dayfacts .is-off .df-v { color: var(--muted); }
-.dayfacts li:not(.play) .crab * { animation: none !important; }
 .crab.is-off { opacity: .4; } .crab.is-off * { animation: none !important; }
 /* the grade, said out loud: a stamp in the grade's own colour */
 .gtag { flex: none; margin: 0; padding: 5px 10px 4px; font-family: var(--display); font-size: 28px; line-height: .86; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
@@ -615,7 +614,7 @@ h1 .bod { color: var(--crab); }
 .chart.in .bk { animation: bk-in .24s steps(2, end) backwards; animation-delay: calc(var(--i, 0) * 9ms); }
 .hcard[data-show="best"] .chart.in .bk-best, .hcard[data-show="worst"] .chart.in .bk-worst { animation: bk-lit .8s steps(1, end) infinite; }
 @keyframes bk-in { from { opacity: 0; transform: translateY(-12px); } }
-/* take it with you: the files, and the brief */
+/* download: the files, and the brief */
 .take { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 22px; align-items: stretch; }
 .take-card { background: var(--surface); border: 2px solid var(--ink); padding: 18px 20px 20px; min-width: 0; }
 .take-card h4 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 46px; line-height: .82; margin: 0 0 10px; }
@@ -860,8 +859,8 @@ footer.end p b { font-weight: 600; opacity: 1; }
 
 /* fuel, water, the coach's pencil: slow two-frame scenes */
 .sc-fuel { --cb-t: 2.4s; } .sc-water { --cb-t: 2.8s; } .sc-coach { --cb-t: 1s; }
-.sc-jacks { --cb-t: .78s; } .sc-rope { --cb-t: .52s; }
-.sc-run, .sc-soon2 { --cb-t: .36s; } .sc-soon3 { --cb-t: .62s; } .sc-stack { --cb-t: 1.3s; } .sc-file { --cb-t: 1.6s; }
+.sc-jacks { --cb-t: .78s; }
+.sc-run, .sc-soon2 { --cb-t: .36s; } .sc-soon3 { --cb-t: .62s; } .sc-file { --cb-t: 1.6s; }
 
 /* the cook: one pancake, three rows of hang time */
 @keyframes cb-flip { 0%, 30% { transform: translateY(0); animation-timing-function: steps(5, end); } 48%, 56% { transform: translateY(-5px); animation-timing-function: steps(5, end); } 74%, 100% { transform: translateY(0); } }
@@ -882,49 +881,33 @@ footer.end p b { font-weight: 600; opacity: 1; }
 .sc-grade .cb-arm { transform-origin: 50% 100%; animation: cb-sign-arm 3.4s infinite; }
 .crab .cb-grade { font-size: 8.6px; fill: var(--ink); }
 
-/* the tape: pulled snug, let go */
-/* the tape: ten drawings on a 9 s loop. The roll held up (1), rolled out across his front (2-6), pulled round his
-   middle (7-8), a look down (9), and the number (10), which is also the picture when nothing moves */
-.sc-tape { --cb-t: .5s; }
-.sc-tape .tp { opacity: 0; } .sc-tape .tp-10 { opacity: 1; }
-@keyframes tp-1 { 0% { opacity: 1; } 16.67%, 100% { opacity: 0; } }
-@keyframes tp-2 { 0% { opacity: 0; } 16.67% { opacity: 1; } 21.11%, 100% { opacity: 0; } }
-@keyframes tp-3 { 0% { opacity: 0; } 21.11% { opacity: 1; } 24.44%, 100% { opacity: 0; } }
-@keyframes tp-4 { 0% { opacity: 0; } 24.44% { opacity: 1; } 27.78%, 100% { opacity: 0; } }
-@keyframes tp-5 { 0% { opacity: 0; } 27.78% { opacity: 1; } 31.11%, 100% { opacity: 0; } }
-@keyframes tp-6 { 0% { opacity: 0; } 31.11% { opacity: 1; } 42.22%, 100% { opacity: 0; } }
-@keyframes tp-7 { 0% { opacity: 0; } 42.22% { opacity: 1; } 47.78%, 100% { opacity: 0; } }
-@keyframes tp-8 { 0% { opacity: 0; } 47.78% { opacity: 1; } 55.56%, 100% { opacity: 0; } }
-@keyframes tp-9 { 0% { opacity: 0; } 55.56% { opacity: 1; } 65.56%, 100% { opacity: 0; } }
-@keyframes tp-10 { 0% { opacity: 0; } 65.56%, 100% { opacity: 1; } }
-.sc-tape .tp-1 { animation: tp-1 9s steps(1, end) infinite; } .sc-tape .tp-2 { animation: tp-2 9s steps(1, end) infinite; } .sc-tape .tp-3 { animation: tp-3 9s steps(1, end) infinite; } .sc-tape .tp-4 { animation: tp-4 9s steps(1, end) infinite; } .sc-tape .tp-5 { animation: tp-5 9s steps(1, end) infinite; } .sc-tape .tp-6 { animation: tp-6 9s steps(1, end) infinite; } .sc-tape .tp-7 { animation: tp-7 9s steps(1, end) infinite; } .sc-tape .tp-8 { animation: tp-8 9s steps(1, end) infinite; } .sc-tape .tp-9 { animation: tp-9 9s steps(1, end) infinite; } .sc-tape .tp-10 { animation: tp-10 9s steps(1, end) infinite; }
-.sc-tape .cb-twinkle { animation: cb-tog .5s steps(1, end) infinite; }
-.crab .cb-tape-n { fill: #131513; } .crab .tm { fill: #ffe04a; } .crab .tm2 { fill: #c99700; }
+/* the tape measure's yellow, and its darker edge (the two of them with the tape, duoTape) */
+.crab .tm { fill: #ffe04a; } .crab .tm2 { fill: #c99700; }
 
 /* the day's four numbers: a drumstick, a shaker, an arrow and a shoe. Each is a few drawings (.ic-1 … .ic-n) shown in
    turn on its own loop; the first is the one that shows when nothing moves */
 .crab .ck3 { fill: #d98b3e; } .crab .fl { fill: #f3dcae; } .crab .b2 { fill: #2a68b8; } .crab .pt2 { fill: #a87c40; } .crab .fm { fill: #f6ead2; }
 .crab .gd { fill: var(--good); } .crab .gd2 { fill: #07861b; } .crab .cr { fill: var(--crit); } .crab .cr2 { fill: #b83c3d; } .crab .t2 { fill: #0c8a70; }
 .crab .ic { opacity: 0; } .crab .ic-1 { opacity: 1; }
-@keyframes ck-1 { 0% { opacity: 1; } 34% { opacity: 0; } 94%, 100% { opacity: 1; } }
-@keyframes ck-2 { 0% { opacity: 0; } 34% { opacity: 1; } 47%, 100% { opacity: 0; } }
-@keyframes ck-3 { 0% { opacity: 0; } 47% { opacity: 1; } 60%, 100% { opacity: 0; } }
-@keyframes ck-4 { 0% { opacity: 0; } 60% { opacity: 1; } 73%, 100% { opacity: 0; } }
-@keyframes ck-5 { 0% { opacity: 0; } 73% { opacity: 1; } 94%, 100% { opacity: 0; } }
-.sc-chicken .ic-1 { animation: ck-1 6.4s steps(1, end) infinite; } .sc-chicken .ic-2 { animation: ck-2 6.4s steps(1, end) infinite; } .sc-chicken .ic-3 { animation: ck-3 6.4s steps(1, end) infinite; }
-.sc-chicken .ic-4 { animation: ck-4 6.4s steps(1, end) infinite; } .sc-chicken .ic-5 { animation: ck-5 6.4s steps(1, end) infinite; }
+@keyframes ck-1 { 0% { opacity: 1; } 20%, 100% { opacity: 0; } }
+@keyframes ck-2 { 0% { opacity: 0; } 20% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes ck-3 { 0% { opacity: 0; } 40% { opacity: 1; } 60%, 100% { opacity: 0; } }
+@keyframes ck-4 { 0% { opacity: 0; } 60% { opacity: 1; } 80%, 100% { opacity: 0; } }
+@keyframes ck-5 { 0% { opacity: 0; } 80%, 100% { opacity: 1; } }
+.sc-chicken .ic-1 { animation: ck-1 4s steps(1, end) infinite; } .sc-chicken .ic-2 { animation: ck-2 4s steps(1, end) infinite; } .sc-chicken .ic-3 { animation: ck-3 4s steps(1, end) infinite; }
+.sc-chicken .ic-4 { animation: ck-4 4s steps(1, end) infinite; } .sc-chicken .ic-5 { animation: ck-5 4s steps(1, end) infinite; }   /* a bite every .8 s: whole, three bites, the bone */
 .sc-chicken .cb-twinkle { animation: cb-tog .5s steps(1, end) infinite; }
-@keyframes sh-1 { 0% { opacity: 1; } 40% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes sh-2 { 0% { opacity: 0; } 40% { opacity: 1; } 45% { opacity: 0; } 50% { opacity: 1; } 55% { opacity: 0; } 60% { opacity: 1; } 65% { opacity: 0; } 70% { opacity: 1; } 75%, 100% { opacity: 0; } }
-@keyframes sh-3 { 0% { opacity: 0; } 45% { opacity: 1; } 50% { opacity: 0; } 55% { opacity: 1; } 60% { opacity: 0; } 65% { opacity: 1; } 70% { opacity: 0; } 75% { opacity: 1; } 80%, 100% { opacity: 0; } }
-@keyframes sh-4 { 0% { opacity: 0; } 80%, 100% { opacity: 1; } }
-.sc-shake .ic-1 { animation: sh-1 4.4s steps(1, end) infinite; } .sc-shake .ic-2 { animation: sh-2 4.4s steps(1, end) infinite; }
-.sc-shake .ic-3 { animation: sh-3 4.4s steps(1, end) infinite; } .sc-shake .ic-4 { animation: sh-4 4.4s steps(1, end) infinite; }
-@keyframes ar-dn { 0%, 50% { transform: translateY(0); animation-timing-function: steps(3, end); } 62%, 90% { transform: translateY(3px); } 91%, 100% { transform: translateY(0); } }
-@keyframes ar-up { 0%, 50% { transform: translateY(0); animation-timing-function: steps(3, end); } 62%, 90% { transform: translateY(-3px); } 91%, 100% { transform: translateY(0); } }
-@keyframes ar-t { 0%, 57% { opacity: 0; } 58%, 80% { opacity: 1; } 81%, 100% { opacity: 0; } }
-.sc-arrow .ar-dn { animation: ar-dn 2.6s infinite; } .sc-arrow .ar-up { animation: ar-up 2.6s infinite; }
-.sc-arrow .ar-t { opacity: 0; animation: ar-t 2.6s steps(1, end) infinite; }
+@keyframes sh-1 { 0% { opacity: 1; } 15%, 100% { opacity: 0; } }
+@keyframes sh-2 { 0% { opacity: 0; } 15% { opacity: 1; } 20% { opacity: 0; } 25% { opacity: 1; } 30% { opacity: 0; } 35% { opacity: 1; } 40% { opacity: 0; } 45% { opacity: 1; } 50% { opacity: 0; } 55% { opacity: 1; } 60% { opacity: 0; } 65% { opacity: 1; } 70%, 100% { opacity: 0; } }
+@keyframes sh-3 { 0% { opacity: 0; } 20% { opacity: 1; } 25% { opacity: 0; } 30% { opacity: 1; } 35% { opacity: 0; } 40% { opacity: 1; } 45% { opacity: 0; } 50% { opacity: 1; } 55% { opacity: 0; } 60% { opacity: 1; } 65% { opacity: 0; } 70% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes sh-4 { 0% { opacity: 0; } 75%, 100% { opacity: 1; } }
+.sc-shake .ic-1 { animation: sh-1 3.6s steps(1, end) infinite; } .sc-shake .ic-2 { animation: sh-2 3.6s steps(1, end) infinite; }
+.sc-shake .ic-3 { animation: sh-3 3.6s steps(1, end) infinite; } .sc-shake .ic-4 { animation: sh-4 3.6s steps(1, end) infinite; }   /* it is being shaken for most of the loop */
+@keyframes ar-dn { 0%, 18% { transform: translateY(0); animation-timing-function: steps(3, end); } 42%, 84% { transform: translateY(3px); } 85%, 100% { transform: translateY(0); } }
+@keyframes ar-up { 0%, 18% { transform: translateY(0); animation-timing-function: steps(3, end); } 42%, 84% { transform: translateY(-3px); } 85%, 100% { transform: translateY(0); } }
+@keyframes ar-t { 0%, 33% { opacity: 0; } 34%, 74% { opacity: 1; } 75%, 100% { opacity: 0; } }
+.sc-arrow .ar-dn { animation: ar-dn 2s infinite; } .sc-arrow .ar-up { animation: ar-up 2s infinite; }
+.sc-arrow .ar-t { opacity: 0; animation: ar-t 2s steps(1, end) infinite; }
 @keyframes so-1 { 0% { opacity: 1; } 34%, 100% { opacity: 0; } }
 @keyframes so-2 { 0% { opacity: 0; } 34% { opacity: 1; } 67%, 100% { opacity: 0; } }
 @keyframes so-3 { 0% { opacity: 0; } 67%, 100% { opacity: 1; } }
@@ -1106,26 +1089,12 @@ footer.end p b { font-weight: 600; opacity: 1; }
 @keyframes cb-scroll { from { transform: translateX(0); } to { transform: translateX(-64px); } }
 @keyframes cb-road { from { transform: translateX(0); } to { transform: translateX(-8px); } }
 .sc-stroll .cb-scroll { animation: cb-scroll 9.6s steps(64, end) infinite; }
-/* the walk's thought bubble: one 7.2 s loop. The cat's lasers are on from 1.0 to 2.0 and the slime is gone at 2.5; the
-   punch lands at 3.0 and the horned thing is gone at 4.1; a pose until 6.0, when both are back. .dd-on marks what is
-   there when nothing moves */
+/* the walk's thought bubble: its colours. What is in it, and when, is under "the walk's thought bubble" further down */
 .crab .dz { fill: #4b4f5c; } .crab .dz2 { fill: #2b2e37; } .crab .dz3 { fill: #747a8a; } .crab .dz4 { fill: #3d414d; }
 .crab .lj { fill: #17181d; } .crab .lj2 { fill: #565b69; } .crab .cp { fill: #dc3a3f; } .crab .cp2 { fill: #9f2331; }
 .crab .kb { fill: #3fa7ff; } .crab .kb2 { fill: #1f6fd0; } .crab .dm { fill: #a06cf5; } .crab .dm2 { fill: #6f43c4; }
 .crab .gt { fill: #aab6c4; } .crab .gt2 { fill: #f4f8fc; } .crab .lz { fill: #ff3b30; } .crab .lz2 { fill: #ffd0cb; }
-.sc-stroll .dd { opacity: 0; } .sc-stroll .dd-on { opacity: 1; }
-.sc-stroll .dd { animation: dd-cat 7.2s steps(1, end) infinite; }
-@keyframes dd-slime { 0% { opacity: 1; } 27.778% { opacity: 0; } 83.333% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes dd-zap { 0% { opacity: 0; } 13.889% { opacity: 1; } 27.778% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes dd-cat { 0% { opacity: 1; } 13.889% { opacity: 0; } 27.778% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes dd-poofA { 0% { opacity: 0; } 27.778% { opacity: 1; } 34.722% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes dd-imp { 0% { opacity: 1; } 41.667% { opacity: 0; } 83.333% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes dd-idle { 0% { opacity: 1; } 41.667% { opacity: 0; } 83.333% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes dd-hit { 0% { opacity: 0; } 41.667% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes dd-poofB { 0% { opacity: 0; } 50% { opacity: 1; } 56.944% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes dd-win { 0% { opacity: 0; } 50% { opacity: 1; } 83.333% { opacity: 0; } 100% { opacity: 0; } }
-.sc-stroll .dd-slime { animation-name: dd-slime; } .sc-stroll .dd-zap { animation-name: dd-zap; } .sc-stroll .dd-cat { animation-name: dd-cat; } .sc-stroll .dd-poofA { animation-name: dd-poofA; } .sc-stroll .dd-imp { animation-name: dd-imp; } .sc-stroll .dd-idle { animation-name: dd-idle; } .sc-stroll .dd-hit { animation-name: dd-hit; } .sc-stroll .dd-poofB { animation-name: dd-poofB; } .sc-stroll .dd-win { animation-name: dd-win; }
-.sc-stroll .dd-fast { --cb-t: .2s; } .sc-stroll .dd-slow { --cb-t: .9s; } .sc-stroll .cb-twinkle { animation: cb-tog .5s steps(1, end) infinite; }
+.crab .mg { fill: #ff5fa2; } .crab .mg2 { fill: #b93670; } .crab .ub { fill: #57d3f0; } .crab .fg { fill: #ff6a1a; }
 .sc-stroll .cb-road { animation: cb-road 1.2s steps(8, end) infinite; }
 
 /* sleep: breathing and three Zs in turn */
@@ -1428,6 +1397,149 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 .crab .st { opacity: 0; }
 .crab .cb-clock { fill: none; animation: cb-clock var(--cb-loop, 6s) linear infinite; }
 @keyframes cb-clock { to { transform: translateX(1px); } }
+
+/* the walk's thought bubble (stroll in crab.js). One loop, cut into ticks of .4 s; each of its scenes has the bubble for
+   a stretch of it, and every moving thing in a scene is a row of drawings shown in turn (the timelines below count in
+   ticks of that scene). Drawing 1 of the fight stands when nothing moves. */
+/* stroll: 90 ticks of .4s. fight 0 to 27 · trains 27 to 43 · bomb 43 to 58 · bubbles 58 to 74 · plane 74 to 90 */
+.sc-stroll { --cb-loop: 36s; }
+/* there are a hundred-odd drawings in this bubble, so they are switched with visibility and not with opacity as the other
+   scenes' are: an opacity animation is run by the compositor in some browsers, each on a layer of its own, and that many
+   layers is memory a phone may not have. Visibility steps the same way and stays on the main thread */
+.sc-stroll .st { opacity: 1; visibility: hidden; }
+.sc-stroll .bub { --cb-t: .4s; } .sc-stroll .dd-fast { --cb-t: .2s; } .sc-stroll .dd-slow { --cb-t: .9s; }
+.sc-stroll .cb-twinkle { animation: cb-tog .5s steps(1, end) infinite; }
+/* the fight. fa the dungeon · fl what comes at the cat (a slime, a bat, an eye: there, hit, gone) · fr what comes at the
+   man (the horned thing; a spider, halfway down and down; an ogre that takes two) · fm the man (waiting, a punch, the
+   pose at the end) · fc the cat (waiting, its lasers level, its lasers up) · fx two more, for the still picture only */
+/* .fa-n, in 90 ticks: 1x27 0x63 */
+.sc-stroll .fa-1 { visibility: visible; }
+@keyframes fa-1 { 0% { visibility: visible; } 30%, 100% { visibility: hidden; } }
+.sc-stroll .fa-1 { animation: fa-1 var(--cb-loop) steps(1, end) infinite; }
+/* .fl-n, in 90 ticks: 1x2 2x2 3x1 0x2 4x2 5x2 6x1 0x2 7x2 8x2 9x1 0x8 0x63 */
+.sc-stroll .fl-1 { visibility: visible; }
+@keyframes fl-1 { 0% { visibility: visible; } 2.222%, 100% { visibility: hidden; } }
+@keyframes fl-2 { 0% { visibility: hidden; } 2.222% { visibility: visible; } 4.444%, 100% { visibility: hidden; } }
+@keyframes fl-3 { 0% { visibility: hidden; } 4.444% { visibility: visible; } 5.556%, 100% { visibility: hidden; } }
+@keyframes fl-4 { 0% { visibility: hidden; } 7.778% { visibility: visible; } 10%, 100% { visibility: hidden; } }
+@keyframes fl-5 { 0% { visibility: hidden; } 10% { visibility: visible; } 12.222%, 100% { visibility: hidden; } }
+@keyframes fl-6 { 0% { visibility: hidden; } 12.222% { visibility: visible; } 13.333%, 100% { visibility: hidden; } }
+@keyframes fl-7 { 0% { visibility: hidden; } 15.556% { visibility: visible; } 17.778%, 100% { visibility: hidden; } }
+@keyframes fl-8 { 0% { visibility: hidden; } 17.778% { visibility: visible; } 20%, 100% { visibility: hidden; } }
+@keyframes fl-9 { 0% { visibility: hidden; } 20% { visibility: visible; } 21.111%, 100% { visibility: hidden; } }
+.sc-stroll .fl-1 { animation: fl-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-2 { animation: fl-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-3 { animation: fl-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-4 { animation: fl-4 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-5 { animation: fl-5 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-6 { animation: fl-6 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-7 { animation: fl-7 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-8 { animation: fl-8 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-9 { animation: fl-9 var(--cb-loop) steps(1, end) infinite; }
+/* .fr-n, in 90 ticks: 1x5 2x1 3x1 0x1 4x1 5x3 6x1 7x1 8x5 9x1 10x1 11x1 12x1 0x4 0x63 */
+.sc-stroll .fr-1 { visibility: visible; }
+@keyframes fr-1 { 0% { visibility: visible; } 5.556%, 100% { visibility: hidden; } }
+@keyframes fr-2 { 0% { visibility: hidden; } 5.556% { visibility: visible; } 6.667%, 100% { visibility: hidden; } }
+@keyframes fr-3 { 0% { visibility: hidden; } 6.667% { visibility: visible; } 7.778%, 100% { visibility: hidden; } }
+@keyframes fr-4 { 0% { visibility: hidden; } 8.889% { visibility: visible; } 10%, 100% { visibility: hidden; } }
+@keyframes fr-5 { 0% { visibility: hidden; } 10% { visibility: visible; } 13.333%, 100% { visibility: hidden; } }
+@keyframes fr-6 { 0% { visibility: hidden; } 13.333% { visibility: visible; } 14.444%, 100% { visibility: hidden; } }
+@keyframes fr-7 { 0% { visibility: hidden; } 14.444% { visibility: visible; } 15.556%, 100% { visibility: hidden; } }
+@keyframes fr-8 { 0% { visibility: hidden; } 15.556% { visibility: visible; } 21.111%, 100% { visibility: hidden; } }
+@keyframes fr-9 { 0% { visibility: hidden; } 21.111% { visibility: visible; } 22.222%, 100% { visibility: hidden; } }
+@keyframes fr-10 { 0% { visibility: hidden; } 22.222% { visibility: visible; } 23.333%, 100% { visibility: hidden; } }
+@keyframes fr-11 { 0% { visibility: hidden; } 23.333% { visibility: visible; } 24.444%, 100% { visibility: hidden; } }
+@keyframes fr-12 { 0% { visibility: hidden; } 24.444% { visibility: visible; } 25.556%, 100% { visibility: hidden; } }
+.sc-stroll .fr-1 { animation: fr-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-2 { animation: fr-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-3 { animation: fr-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-4 { animation: fr-4 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-5 { animation: fr-5 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-6 { animation: fr-6 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-7 { animation: fr-7 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-8 { animation: fr-8 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-9 { animation: fr-9 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-10 { animation: fr-10 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-11 { animation: fr-11 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-12 { animation: fr-12 var(--cb-loop) steps(1, end) infinite; }
+/* .fm-n, in 90 ticks: 1x5 2x1 1x6 2x1 1x6 2x1 1x1 2x1 1x1 3x4 0x63 */
+.sc-stroll .fm-1 { visibility: visible; }
+@keyframes fm-1 { 0% { visibility: visible; } 5.556% { visibility: hidden; } 6.667% { visibility: visible; } 13.333% { visibility: hidden; } 14.444% { visibility: visible; } 21.111% { visibility: hidden; } 22.222% { visibility: visible; } 23.333% { visibility: hidden; } 24.444% { visibility: visible; } 25.556%, 100% { visibility: hidden; } }
+@keyframes fm-2 { 0% { visibility: hidden; } 5.556% { visibility: visible; } 6.667% { visibility: hidden; } 13.333% { visibility: visible; } 14.444% { visibility: hidden; } 21.111% { visibility: visible; } 22.222% { visibility: hidden; } 23.333% { visibility: visible; } 24.444%, 100% { visibility: hidden; } }
+@keyframes fm-3 { 0% { visibility: hidden; } 25.556% { visibility: visible; } 30%, 100% { visibility: hidden; } }
+.sc-stroll .fm-1 { animation: fm-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fm-2 { animation: fm-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fm-3 { animation: fm-3 var(--cb-loop) steps(1, end) infinite; }
+/* .fc-n, in 90 ticks: 1x2 2x2 1x5 3x2 1x5 2x2 1x9 0x63 */
+.sc-stroll .fc-1 { visibility: visible; }
+@keyframes fc-1 { 0% { visibility: visible; } 2.222% { visibility: hidden; } 4.444% { visibility: visible; } 10% { visibility: hidden; } 12.222% { visibility: visible; } 17.778% { visibility: hidden; } 20% { visibility: visible; } 30%, 100% { visibility: hidden; } }
+@keyframes fc-2 { 0% { visibility: hidden; } 2.222% { visibility: visible; } 4.444% { visibility: hidden; } 17.778% { visibility: visible; } 20%, 100% { visibility: hidden; } }
+@keyframes fc-3 { 0% { visibility: hidden; } 10% { visibility: visible; } 12.222%, 100% { visibility: hidden; } }
+.sc-stroll .fc-1 { animation: fc-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fc-2 { animation: fc-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fc-3 { animation: fc-3 var(--cb-loop) steps(1, end) infinite; }
+/* .fx-n, in 90 ticks: 0x27 0x63 */
+.sc-stroll .fx-1 { visibility: visible; }
+@keyframes fx-1 { 0%, 100% { visibility: hidden; } }
+.sc-stroll .fx-1 { animation: fx-1 var(--cb-loop) steps(1, end) infinite; }
+/* the tangle of trains. ta the tunnel, the knot of lines sliding by behind (tr-far) and the train they ride, its sleepers
+   sliding under it (tr-ties) · tm the man on its roof (standing, pointing, down) · tz the cat's lasers, lighting the way ·
+   tr-gird a low girder that comes through at the speed of the sleepers: the man ducks, the cat need not */
+.sc-stroll .tr-far { opacity: .75; animation: tr-far 6.4s steps(32, end) infinite; } @keyframes tr-far { to { transform: translateX(-32px); } }
+.sc-stroll .tr-ties { animation: tr-ties .4s steps(4, end) infinite; } @keyframes tr-ties { to { transform: translateX(-8px); } }
+/* .ta-n, in 90 ticks: 0x27 1x16 0x47 */
+@keyframes ta-1 { 0% { visibility: hidden; } 30% { visibility: visible; } 47.778%, 100% { visibility: hidden; } }
+.sc-stroll .ta-1 { animation: ta-1 var(--cb-loop) steps(1, end) infinite; }
+/* .tg-n, in 90 ticks: 0x27 1x16 0x47 */
+@keyframes tg-1 { 0% { visibility: hidden; } 30% { visibility: visible; } 47.778%, 100% { visibility: hidden; } }
+.sc-stroll .tg-1 { animation: tg-1 var(--cb-loop) steps(1, end) infinite; }
+/* .tm-n, in 90 ticks: 0x27 1x6 3x1 2x3 1x6 0x47 */
+@keyframes tm-1 { 0% { visibility: hidden; } 30% { visibility: visible; } 36.667% { visibility: hidden; } 41.111% { visibility: visible; } 47.778%, 100% { visibility: hidden; } }
+@keyframes tm-2 { 0% { visibility: hidden; } 37.778% { visibility: visible; } 41.111%, 100% { visibility: hidden; } }
+@keyframes tm-3 { 0% { visibility: hidden; } 36.667% { visibility: visible; } 37.778%, 100% { visibility: hidden; } }
+.sc-stroll .tm-1 { animation: tm-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .tm-2 { animation: tm-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .tm-3 { animation: tm-3 var(--cb-loop) steps(1, end) infinite; }
+/* .tz-n, in 90 ticks: 0x27 1x4 0x8 1x4 0x47 */
+@keyframes tz-1 { 0% { visibility: hidden; } 30% { visibility: visible; } 34.444% { visibility: hidden; } 43.333% { visibility: visible; } 47.778%, 100% { visibility: hidden; } }
+.sc-stroll .tz-1 { animation: tz-1 var(--cb-loop) steps(1, end) infinite; }
+@keyframes tr-gird { 0%, 34.444% { transform: translateX(0); } 43.333%, 100% { transform: translateX(-64px); } }
+.sc-stroll .tr-gird { animation: tr-gird var(--cb-loop) steps(32, end) infinite; }
+/* the bomb out of the cookbook. ba the dungeon and the cat · bs three slimes in a heap · bm the man (reading, the bomb lit
+   on his fist, his arm out after the throw, the pose) · bo the bomb in the air, three places · bx the blast (small, big,
+   big again) and what is left of the heap */
+/* .ba-n, in 90 ticks: 0x43 1x15 0x32 */
+@keyframes ba-1 { 0% { visibility: hidden; } 47.778% { visibility: visible; } 64.444%, 100% { visibility: hidden; } }
+.sc-stroll .ba-1 { animation: ba-1 var(--cb-loop) steps(1, end) infinite; }
+/* .bs-n, in 90 ticks: 0x43 1x8 0x7 0x32 */
+@keyframes bs-1 { 0% { visibility: hidden; } 47.778% { visibility: visible; } 56.667%, 100% { visibility: hidden; } }
+.sc-stroll .bs-1 { animation: bs-1 var(--cb-loop) steps(1, end) infinite; }
+/* .bm-n, in 90 ticks: 0x43 1x3 2x2 3x6 4x4 0x32 */
+@keyframes bm-1 { 0% { visibility: hidden; } 47.778% { visibility: visible; } 51.111%, 100% { visibility: hidden; } }
+@keyframes bm-2 { 0% { visibility: hidden; } 51.111% { visibility: visible; } 53.333%, 100% { visibility: hidden; } }
+@keyframes bm-3 { 0% { visibility: hidden; } 53.333% { visibility: visible; } 60%, 100% { visibility: hidden; } }
+@keyframes bm-4 { 0% { visibility: hidden; } 60% { visibility: visible; } 64.444%, 100% { visibility: hidden; } }
+.sc-stroll .bm-1 { animation: bm-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bm-2 { animation: bm-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bm-3 { animation: bm-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bm-4 { animation: bm-4 var(--cb-loop) steps(1, end) infinite; }
+/* .bo-n, in 90 ticks: 0x43 0x5 1x1 2x1 3x1 0x7 0x32 */
+@keyframes bo-1 { 0% { visibility: hidden; } 53.333% { visibility: visible; } 54.444%, 100% { visibility: hidden; } }
+@keyframes bo-2 { 0% { visibility: hidden; } 54.444% { visibility: visible; } 55.556%, 100% { visibility: hidden; } }
+@keyframes bo-3 { 0% { visibility: hidden; } 55.556% { visibility: visible; } 56.667%, 100% { visibility: hidden; } }
+.sc-stroll .bo-1 { animation: bo-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bo-2 { animation: bo-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bo-3 { animation: bo-3 var(--cb-loop) steps(1, end) infinite; }
+/* .bx-n, in 90 ticks: 0x43 0x8 1x1 2x1 3x1 4x4 0x32 */
+@keyframes bx-1 { 0% { visibility: hidden; } 56.667% { visibility: visible; } 57.778%, 100% { visibility: hidden; } }
+@keyframes bx-2 { 0% { visibility: hidden; } 57.778% { visibility: visible; } 58.889%, 100% { visibility: hidden; } }
+@keyframes bx-3 { 0% { visibility: hidden; } 58.889% { visibility: visible; } 60%, 100% { visibility: hidden; } }
+@keyframes bx-4 { 0% { visibility: hidden; } 60% { visibility: visible; } 64.444%, 100% { visibility: hidden; } }
+.sc-stroll .bx-1 { animation: bx-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bx-2 { animation: bx-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bx-3 { animation: bx-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bx-4 { animation: bx-4 var(--cb-loop) steps(1, end) infinite; }
+/* the bubbles. ua the sky, the big bubble with its patch of sand and the cat, and the other bubbles bobbing · um the man
+   inside it (standing, a step to the wall, a punch, sat down where it threw him) · uw the wall (pushed out by the punch,
+   ringing afterwards) */
+.crab .sy { fill: #46597f; } .crab .ub2 { fill: #c9f1ff; } .crab .uf { fill: #cfeaff; opacity: .14; } .crab .sd { fill: #d9b56b; } .crab .sd2 { fill: #b08a45; }
+/* .ua-n, in 90 ticks: 0x58 1x16 0x16 */
+@keyframes ua-1 { 0% { visibility: hidden; } 64.444% { visibility: visible; } 82.222%, 100% { visibility: hidden; } }
+.sc-stroll .ua-1 { animation: ua-1 var(--cb-loop) steps(1, end) infinite; }
+/* .um-n, in 90 ticks: 0x58 1x4 2x1 3x1 4x6 1x4 0x16 */
+@keyframes um-1 { 0% { visibility: hidden; } 64.444% { visibility: visible; } 68.889% { visibility: hidden; } 77.778% { visibility: visible; } 82.222%, 100% { visibility: hidden; } }
+@keyframes um-2 { 0% { visibility: hidden; } 68.889% { visibility: visible; } 70%, 100% { visibility: hidden; } }
+@keyframes um-3 { 0% { visibility: hidden; } 70% { visibility: visible; } 71.111%, 100% { visibility: hidden; } }
+@keyframes um-4 { 0% { visibility: hidden; } 71.111% { visibility: visible; } 77.778%, 100% { visibility: hidden; } }
+.sc-stroll .um-1 { animation: um-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .um-2 { animation: um-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .um-3 { animation: um-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .um-4 { animation: um-4 var(--cb-loop) steps(1, end) infinite; }
+/* .uw-n, in 90 ticks: 0x58 0x5 1x1 2x1 0x9 0x16 */
+@keyframes uw-1 { 0% { visibility: hidden; } 70% { visibility: visible; } 71.111%, 100% { visibility: hidden; } }
+@keyframes uw-2 { 0% { visibility: hidden; } 71.111% { visibility: visible; } 72.222%, 100% { visibility: hidden; } }
+.sc-stroll .uw-1 { animation: uw-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .uw-2 { animation: uw-2 var(--cb-loop) steps(1, end) infinite; }
+/* the biplane. pa the sky, its clouds sliding by (pl-sky) · pg the burning giant behind them (far, near, reaching, and its
+   hand white under the cat's lasers) · pp the plane with the two in it (riding the air, and pulled up out of reach) */
+.crab .sy2 { fill: #6f86b5; }
+.sc-stroll .pl-sky { animation: pl-sky 1.6s steps(16, end) infinite; } @keyframes pl-sky { to { transform: translateX(-32px); } }
+/* .pa-n, in 90 ticks: 0x74 1x16 */
+@keyframes pa-1 { 0% { visibility: hidden; } 82.222%, 100% { visibility: visible; } }
+.sc-stroll .pa-1 { animation: pa-1 var(--cb-loop) steps(1, end) infinite; }
+/* .pg-n, in 90 ticks: 0x74 1x3 2x2 3x2 4x2 2x3 1x4 */
+@keyframes pg-1 { 0% { visibility: hidden; } 82.222% { visibility: visible; } 85.556% { visibility: hidden; } 95.556%, 100% { visibility: visible; } }
+@keyframes pg-2 { 0% { visibility: hidden; } 85.556% { visibility: visible; } 87.778% { visibility: hidden; } 92.222% { visibility: visible; } 95.556%, 100% { visibility: hidden; } }
+@keyframes pg-3 { 0% { visibility: hidden; } 87.778% { visibility: visible; } 90%, 100% { visibility: hidden; } }
+@keyframes pg-4 { 0% { visibility: hidden; } 90% { visibility: visible; } 92.222%, 100% { visibility: hidden; } }
+.sc-stroll .pg-1 { animation: pg-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .pg-2 { animation: pg-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .pg-3 { animation: pg-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .pg-4 { animation: pg-4 var(--cb-loop) steps(1, end) infinite; }
+/* .pp-n, in 90 ticks: 0x74 1x5 2x5 1x6 */
+@keyframes pp-1 { 0% { visibility: hidden; } 82.222% { visibility: visible; } 87.778% { visibility: hidden; } 93.333%, 100% { visibility: visible; } }
+@keyframes pp-2 { 0% { visibility: hidden; } 87.778% { visibility: visible; } 93.333%, 100% { visibility: hidden; } }
+.sc-stroll .pp-1 { animation: pp-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .pp-2 { animation: pp-2 var(--cb-loop) steps(1, end) infinite; }
 /* the high five, 3.2 s: he waits (1), crouches as the hand goes up (2), jumps (3), their hands meet (4), down (5, 6), and both cheer (7) */
 .sc-duoFive { --cb-loop: 3.2s; --cb-t: .4s; }
 /* .fv-n, in 16 ticks: 1x3 2x1 3x1 4x3 5x1 6x1 7x6 */
@@ -1544,6 +1656,60 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 @keyframes dc-3 { 0% { opacity: 0; } 33.333% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes dc-4 { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
 .sc-duoChart .dc-1 { animation: dc-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoChart .dc-2 { animation: dc-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoChart .dc-3 { animation: dc-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoChart .dc-4 { animation: dc-4 var(--cb-loop) steps(1, end) infinite; }
+/* five more of the two of them (round 7). pu: he hangs, he is over the bar, they celebrate; pc the crab's count ·
+   ws: the needle out, back, nearly there, settled with the reading up, the cheer · dk: the scoop, his hand on the bottle,
+   the shake (two drawings), the drink, the empty · rd: a knee up, the other, done, the towel in the air, the towel on
+   his head · fn: a stride, the other, through the tape, the medal held out, the medal on */
+.sc-duoPull { --cb-loop: 4.8s; --cb-t: .4s; }
+/* .pu-n, in 12 ticks: 1x2 2x1 1x1 2x1 1x1 2x1 3x5 */
+.sc-duoPull .pu-2 { opacity: 1; }
+@keyframes pu-1 { 0% { opacity: 1; } 16.667% { opacity: 0; } 25% { opacity: 1; } 33.333% { opacity: 0; } 41.667% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes pu-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 25% { opacity: 0; } 33.333% { opacity: 1; } 41.667% { opacity: 0; } 50% { opacity: 1; } 58.333%, 100% { opacity: 0; } }
+@keyframes pu-3 { 0% { opacity: 0; } 58.333%, 100% { opacity: 1; } }
+.sc-duoPull .pu-1 { animation: pu-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoPull .pu-2 { animation: pu-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoPull .pu-3 { animation: pu-3 var(--cb-loop) steps(1, end) infinite; }
+/* .pc-n, in 12 ticks: 0x2 1x2 2x2 3x1 0x5 */
+@keyframes pc-1 { 0% { opacity: 0; } 16.667% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes pc-2 { 0% { opacity: 0; } 33.333% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes pc-3 { 0% { opacity: 0; } 50% { opacity: 1; } 58.333%, 100% { opacity: 0; } }
+.sc-duoPull .pc-1 { animation: pc-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoPull .pc-2 { animation: pc-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoPull .pc-3 { animation: pc-3 var(--cb-loop) steps(1, end) infinite; }
+.sc-duoScale { --cb-loop: 4.8s; --cb-t: .4s; }
+/* .ws-n, in 12 ticks: 1x2 2x1 3x1 4x4 5x4 */
+.sc-duoScale .ws-4 { opacity: 1; }
+@keyframes ws-1 { 0% { opacity: 1; } 16.667%, 100% { opacity: 0; } }
+@keyframes ws-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes ws-3 { 0% { opacity: 0; } 25% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes ws-4 { 0% { opacity: 0; } 33.333% { opacity: 1; } 66.667%, 100% { opacity: 0; } }
+@keyframes ws-5 { 0% { opacity: 0; } 66.667%, 100% { opacity: 1; } }
+.sc-duoScale .ws-1 { animation: ws-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoScale .ws-2 { animation: ws-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoScale .ws-3 { animation: ws-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoScale .ws-4 { animation: ws-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoScale .ws-5 { animation: ws-5 var(--cb-loop) steps(1, end) infinite; }
+.sc-duoShake { --cb-loop: 6s; --cb-t: .4s; }
+/* .dk-n, in 15 ticks: 1x2 2x2 3x1 4x1 3x1 4x1 5x3 6x4 */
+.sc-duoShake .dk-5 { opacity: 1; }
+@keyframes dk-1 { 0% { opacity: 1; } 13.333%, 100% { opacity: 0; } }
+@keyframes dk-2 { 0% { opacity: 0; } 13.333% { opacity: 1; } 26.667%, 100% { opacity: 0; } }
+@keyframes dk-3 { 0% { opacity: 0; } 26.667% { opacity: 1; } 33.333% { opacity: 0; } 40% { opacity: 1; } 46.667%, 100% { opacity: 0; } }
+@keyframes dk-4 { 0% { opacity: 0; } 33.333% { opacity: 1; } 40% { opacity: 0; } 46.667% { opacity: 1; } 53.333%, 100% { opacity: 0; } }
+@keyframes dk-5 { 0% { opacity: 0; } 53.333% { opacity: 1; } 73.333%, 100% { opacity: 0; } }
+@keyframes dk-6 { 0% { opacity: 0; } 73.333%, 100% { opacity: 1; } }
+.sc-duoShake .dk-1 { animation: dk-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoShake .dk-2 { animation: dk-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoShake .dk-3 { animation: dk-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoShake .dk-4 { animation: dk-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoShake .dk-5 { animation: dk-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoShake .dk-6 { animation: dk-6 var(--cb-loop) steps(1, end) infinite; }
+.sc-duoRide { --cb-loop: 5.2s; --cb-t: .4s; }
+/* .rd-n, in 13 ticks: 1x1 2x1 1x1 2x1 1x1 2x1 3x2 4x1 5x4 */
+.sc-duoRide .rd-2 { opacity: 1; }
+@keyframes rd-1 { 0% { opacity: 1; } 7.692% { opacity: 0; } 15.385% { opacity: 1; } 23.077% { opacity: 0; } 30.769% { opacity: 1; } 38.462%, 100% { opacity: 0; } }
+@keyframes rd-2 { 0% { opacity: 0; } 7.692% { opacity: 1; } 15.385% { opacity: 0; } 23.077% { opacity: 1; } 30.769% { opacity: 0; } 38.462% { opacity: 1; } 46.154%, 100% { opacity: 0; } }
+@keyframes rd-3 { 0% { opacity: 0; } 46.154% { opacity: 1; } 61.538%, 100% { opacity: 0; } }
+@keyframes rd-4 { 0% { opacity: 0; } 61.538% { opacity: 1; } 69.231%, 100% { opacity: 0; } }
+@keyframes rd-5 { 0% { opacity: 0; } 69.231%, 100% { opacity: 1; } }
+.sc-duoRide .rd-1 { animation: rd-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoRide .rd-2 { animation: rd-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoRide .rd-3 { animation: rd-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoRide .rd-4 { animation: rd-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoRide .rd-5 { animation: rd-5 var(--cb-loop) steps(1, end) infinite; }
+.sc-duoFinish { --cb-loop: 5.6s; --cb-t: .4s; }
+/* .fn-n, in 14 ticks: 1x1 2x1 1x1 2x1 3x3 4x2 5x5 */
+.sc-duoFinish .fn-5 { opacity: 1; }
+@keyframes fn-1 { 0% { opacity: 1; } 7.143% { opacity: 0; } 14.286% { opacity: 1; } 21.429%, 100% { opacity: 0; } }
+@keyframes fn-2 { 0% { opacity: 0; } 7.143% { opacity: 1; } 14.286% { opacity: 0; } 21.429% { opacity: 1; } 28.571%, 100% { opacity: 0; } }
+@keyframes fn-3 { 0% { opacity: 0; } 28.571% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes fn-4 { 0% { opacity: 0; } 50% { opacity: 1; } 64.286%, 100% { opacity: 0; } }
+@keyframes fn-5 { 0% { opacity: 0; } 64.286%, 100% { opacity: 1; } }
+.sc-duoFinish .fn-1 { animation: fn-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoFinish .fn-2 { animation: fn-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoFinish .fn-3 { animation: fn-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoFinish .fn-4 { animation: fn-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoFinish .fn-5 { animation: fn-5 var(--cb-loop) steps(1, end) infinite; }
+
 /* dozing off on the scale, 6.4 s: heavy eyes (1), he sinks (2), asleep with one Z, two, three (3, 4, 5), and the jerk awake (6) */
 .sc-doze { --cb-loop: 6.4s; }
 /* .dz-n, in 16 ticks: 1x2 2x2 3x2 4x2 5x5 6x1 1x2 */

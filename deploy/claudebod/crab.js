@@ -10,9 +10,10 @@
 
    Alex is on the same grid: 15 squares wide and 36 tall, brown hair, fitted tee
    (alexBody(), below). No glasses: at this size they read as sunglasses. He shares two scenes with the crab, "board"
-   and "origin", and all of the "duo" ones: eight little scenes 68 squares by 38 in which the two of them do
+   and "origin", and all of the "duo" ones: thirteen little scenes 68 squares by 38 in which the two of them do
    something together (a high five, a spot on the bench, the tape measure, lunch under the magnifying glass, the step
-   counter, the day's grade, a set of curls, the chart), plus "miniDuo", the pair small, for the ruler.
+   counter, the day's grade, a set of curls, the chart, pull-ups, the weigh-in, the shake, the spin bike, a finish
+   line), plus "miniDuo", the pair small, for the ruler.
 
    Four scenes have no crab in them: chicken, shake, arrow and shoe, the small pictures over the day's four numbers
    on the Today card. They are 20 squares wide and drawn from rows of characters (pix(), below).
@@ -21,7 +22,12 @@
    window.Crab.cycle(el, names, opts)   a slot that takes turns through several scenes (see cycle(), below)
    window.Crab.auto()                   mount every [data-crab] on the page; one with data-cycle="a,b,c" takes turns
    opts: label, value (scale reading / grade letter / "up" for the arrow / duoTape: a waist in inches /
-         cobweb: days missed / duoWalk: the step count the counter reaches),
+         cobweb: days missed / duoWalk: the step count the counter reaches / duoScale: the day's weight, "191.0"),
+         values (cycle: a value for a scene by name, { duoScale: "191.0" }; in markup, data-value-duoscale="191.0".
+         In a slot that takes turns the one value, data-value, is for the slot's own scene, the one named in
+         data-crab, and no other scene sees it: another scene gets a number only if it is given one by name. So a
+         number never turns up in a scene it was not meant for; duoWalk, duoScale and duoTape show none when given
+         none, or one that cannot be theirs),
          build (heavier bar), happy (the weigh-in went well), cls, max (largest pixel size of a square),
          h (pad the drawing to this many rows, so a row of scenes shares a floor), hold (cycle: seconds a scene stays)
 
@@ -176,6 +182,7 @@
      the scenes can take turns in one slot (cycle(), below) without anything jumping.
      Each is told in a handful of drawings. st() wraps one; the scene's keyframes in claudebod.css ("Alex and the
      crab together") show them in turn on a single loop, --cb-loop, and mark the one that stands when nothing moves. */
+  var UID = 0;                                           // for ids that must differ from one mounted scene to the next
   function st(pre, n, inner) { return G("st " + pre + "-" + n, inner); }
   function duoFloor() { return R(4, 37, 60, 1, "m"); }
   // his legs n rows long (a crouch, a landing), and his body with no face, for drawings that bring their own
@@ -507,39 +514,6 @@
         R(6, 12, 1, 8, "o cb-arm") + R(40, 12, 1, 8, "o cb-arm") + R(6, 20, 6, 1, "o") + R(35, 20, 6, 1, "o") +
         legs(X, y) + torso(X, y) };
     },
-    /* the tape measure: the other scale. A yellow tape in a roll, four squares tall: marks along the top edge, a darker
-       bottom edge (a white one with marks all the way down read as a row of teeth). Ten drawings, shown in turn by
-       tp-1 … tp-10 (claudebod.css): he holds the roll up, rolls it out across his front from one claw to the other,
-       pulls it round his middle, looks down, and the reading (o.value) comes up on a piece of the tape */
-    tape: function (o) {
-      var y = 10, v = o.value != null ? String(o.value) : "--";
-      var REACH = [[0, 7, 4, 1]], PINCH = [[0, 7, 5, 1]], HOLD = [[0, 5, 3, 1], [2, 6, 1, 1], [0, 7, 3, 1]];   // arms that stay above the tape
-      function ticks(x0, x1, top) {                                // a mark every other square, a long one every fourth
-        for (var s = "", i = x0; i < x1; i++) if ((i - X) % 2 === 0) s += R(i, top, 1, (i - X) % 4 === 0 ? 2 : 1, "e");
-        return s;
-      }
-      function strip(x0, x1) { return R(x0, y + 8, x1 - x0, 3, "tm") + R(x0, y + 11, x1 - x0, 1, "tm2") + ticks(x0, x1, y + 8); }
-      function roll(x, top, n) {
-        return R(x, top, n, n, "tm") + (n > 3 ? R(x + 1, top + 1, n - 2, n - 2, "e") + (n > 4 ? R(x + 2, top + 2, n - 4, n - 4, "tm") : "") : R(x + 1, top + 1, 1, 1, "e"));
-      }
-      function shown(top) { return roll(X + 25, top, 5) + R(X + 29, top + 5, 1, 2, "tm") + R(X + 29, top + 7, 1, 1, "r"); }   // held up, the loose end hanging
-      function step(n, inner) { return G("tp tp-" + n, inner); }
-      function rolling(n, rx, size, left) {                        // the tape so far, pinned under his right claw, and the roll on its way to the left one
-        return step(n, eyes(X, y) + strip(rx + size, X + 28) + R(X + 28, y + 8, 1, 4, "r") + roll(rx, y + 12 - size, size) + arm(-1, X, y, left || REACH) + arm(1, X, y, PINCH));
-      }
-      var band = strip(X - 1, X + 24) + R(X - 1, y + 8, 1, 4, "tm2") + R(X + 23, y + 8, 1, 4, "tm2") + R(X + 15, y + 7, 1, 6, "r");   // round his middle; the red mark is where it reads
-      var reading = R(X + 1, 0, 21, 7, "tm") + ticks(X + 1, X + 22, 0) + R(X + 10, 7, 3, 1, "tm") + R(X + 11, 8, 1, 1, "tm") +
-        '<text x="' + (X + 11.5) + '" y="6" class="cb-read cb-tape-n" text-anchor="middle">' + v + "&quot;</text>" +
-        (o.happy ? G("cb-twinkle", R(X - 3, 2, 1, 3, "pw") + R(X - 4, 3, 3, 1, "pw") + R(X + 25, 4, 1, 3, "pw") + R(X + 24, 5, 3, 1, "pw")) : "");
-      return { h: 27, html: legs(X, y) + R(X, y, 23, 13, "o") +
-        step(1, eyes(X, y) + arm(-1, X, y, "down") + frames(arm(1, X, y, "high") + shown(y - 1), arm(1, X, y, [[0, 6], [1, 5], [2, 4], [3, 3]]) + shown(y - 2))) +
-        step(2, eyes(X, y) + arm(-1, X, y, REACH) + arm(1, X, y, [[0, 7, 2, 1]]) + roll(X + 25, y + 7, 5)) +
-        rolling(3, X + 17, 5) + rolling(4, X + 9, 4) + rolling(5, X + 1, 4) + rolling(6, X - 8, 3, PINCH) +
-        step(7, eyes(X, y) + strip(X - 3, X + 26) + R(X + 25, y + 8, 1, 4, "r") + arms(X, y, HOLD)) +
-        step(8, eyes(X, y) + band + arms(X, y, HOLD)) +
-        step(9, R(X + 5, y + 5, 3, 2, "e") + R(X + 16, y + 5, 3, 2, "e") + band + arms(X, y, HOLD)) +
-        step(10, reading + (o.happy ? eyes(X, y, "happy") + blush(X, y) : eyes(X, y)) + band + arms(X, y, HOLD)) };
-    },
     /* the treadmill, with headphones: where most of the deficit comes from */
     walk: function () {
       var y = 5;
@@ -553,11 +527,13 @@
         G("cb-top", torso(X, y) + sweatband(X, y) + frames(arm(-1, X, y, "pumpUp") + arm(1, X, y, "pumpDn"), arm(-1, X, y, "pumpDn") + arm(1, X, y, "pumpUp"))) +
         drops([[X - 2, y + 2], [X + 27, y + 3], [X - 4, y + 5]]) };
     },
-    /* outside, headphones on, the neighbourhood going by, and the audiobook playing in his head: a thought bubble with
-       a dungeon in it. A cat in a tiara with laser eyes, and a man in a zipped leather vest, a cape, a bandana over
-       his mouth, heart boxers and one spiked gauntlet, back to back, see off a slime and a horned thing. The pieces
-       that come and go are .dd groups, on between two moments of a 7.2 s loop (dd-* in claudebod.css); with nothing
-       moving, all four stand there. The scene is 54 squares wide so that a square is six pixels on a phone. */
+    /* outside, headphones on, the neighbourhood going by, and the audiobook playing in his head: a thought bubble whose
+       picture changes while he walks. Five scenes take turns on one loop ("the walk's thought bubble" in
+       claudebod.css says when): a dungeon fight, a ride through a tangle of rail lines, a bomb out of a cookbook, a
+       world inside a bubble, and a biplane with a burning giant behind it. The same two are in all of them: a cat in
+       a tiara with laser eyes, and a man in a zipped leather vest, a cape, a bandana over his mouth, heart boxers and
+       one spiked gauntlet. Every moving thing is a few st() drawings shown in turn; with nothing moving, the fight
+       stands there. The scene is 54 squares wide so that a square is six pixels on a phone. */
     stroll: function () {
       var W2 = 54, bx = 1, by = 1, x = 15, y = 41, g = y + 17;        // the scene's width; where the inside of the bubble starts; the crab; the ground
       function pine(tx) { return R(tx + 2, g - 11, 1, 2, "t") + R(tx + 1, g - 9, 3, 2, "t") + R(tx, g - 7, 5, 3, "t") + R(tx + 2, g - 4, 1, 4, "k"); }
@@ -566,16 +542,18 @@
       function block(o) { return pine(o + 1) + lamp(o + 12) + bush(o + 22) + pine(o + 31) + bush(o + 41) + pine(o + 50) + bush(o + 58); }   // 64 squares, then again
       var dashes = "", i;
       for (i = 0; i < 9; i++) dashes += R(i * 8, g + 2, 3, 1, "m");
-      function dd(name, inner, on) { return G("dd dd-" + name + (on ? " dd-on" : ""), inner); }
+
+      /* ---- the bubble: 52 squares by 30 inside, with the corners off. (dx, dy) below are squares inside it ---- */
       function put(dx, dy, rows, key) { return pix(bx + dx, by + dy, rows, key); }
+      function B(dx, dy, w, h, cls) { return R(bx + dx, by + dy, w, h, cls); }
+      function back(cls) { return B(1, 0, 50, 1, cls) + B(0, 1, 52, 28, cls) + B(1, 29, 50, 1, cls); }
+      function act(pre, list) { return list.map(function (d, n) { return st(pre, n + 1, d); }).join(""); }   // drawings 1 … n of one moving thing
+      var clip = "cb-bub" + (++UID);                                 // whatever slides inside is cut to the bubble's shape
       var cloud = R(bx + 1, by - 1, 50, 1, "k") + R(bx, by, 52, 1, "k") + R(bx - 1, by + 1, 54, 28, "k") + R(bx, by + 29, 52, 1, "k") + R(bx + 1, by + 30, 50, 1, "k") +
-        R(bx + 1, by, 50, 1, "dz") + R(bx, by + 1, 52, 28, "dz") + R(bx + 1, by + 29, 50, 1, "dz") +
-        R(bx, by + 26, 52, 1, "dz3") + R(bx, by + 27, 52, 2, "dz2") + R(bx + 1, by + 29, 50, 1, "dz2") +
-        R(x + 23, y - 8, 3, 3, "k") + R(x + 20, y - 4, 2, 2, "k");                                // the two small puffs up from his head
-      // the wall: a few courses of stone, drawn as the mortar between them
-      var wall = [[2, 4, 9], [14, 4, 6], [5, 9, 8], [44, 3, 6], [38, 8, 5], [1, 14, 5], [12, 13, 7]].map(function (c) {
-        return R(bx + c[0], by + c[1], c[2], 1, "dz4") + R(bx + c[0] + (c[2] >> 1), by + c[1] - 2, 1, 2, "dz4");
-      }).join("");
+        back("dz") + R(x + 23, y - 8, 3, 3, "k") + R(x + 20, y - 4, 2, 2, "k") +      // and the two small puffs up from his head
+        '<clipPath id="' + clip + '">' + back("") + "</clipPath>";
+
+      /* ---- the two of them ---- */
       // the man, facing right: H hair · k the bandana, K its knot · s skin, S its shadow · j the vest, J its zip and collar · w boxers · r hearts · g the gauntlet, G its spikes
       var CK = { H: "hr", k: "kb", K: "kb2", s: "sk", S: "sk2", e: "e", j: "lj", J: "lj2", w: "pw", r: "r", g: "gt", G: "gt2", c: "cp", C: "cp2" };
       var head = [
@@ -676,31 +654,287 @@
         ".fccffdfdff",
         ".ff.ff.f.ff"];
       var catFire = cat.slice(); catFire[3] = "fllfllf..ff"; catFire[4] = "fllfllf...d";
-      var slime = ["..ggg", ".ggggg", "ggggggg", "gkggkgg", "ggggggg", "gGgggGg"], SK = { g: "hk", G: "hk2", k: "e", w: "pw" };
-      var imp = ["h........h", "hh......hh", ".pppppppp", "pppppppppp", "pkyyppkyyp", "pkyyppkyyp", "pppppppppp", "pttpttpttp", "pPPPPPPPPp", "pppppppppp", ".pppppppp", ".ppp..ppp", "pppp..pppp"],
-        IK = { p: "dm", P: "dm2", h: "fl", y: "y", k: "e", t: "pw", w: "pw" };
-      function white(rows) { return rows.map(function (r) { return r.replace(/[^.]/g, "w"); }); }
-      function bar(dx, dy, n, cls) { return R(bx + dx, by + dy, 7, 1, "dz2") + R(bx + dx, by + dy, n, 1, cls); }
-      function poof(dx, dy) { return R(bx + dx + 3, by + dy, 1, 7, "pw") + R(bx + dx, by + dy + 3, 7, 1, "pw") + R(bx + dx + 1, by + dy + 1, 1, 1, "y") + R(bx + dx + 5, by + dy + 1, 1, 1, "y") + R(bx + dx + 1, by + dy + 5, 1, 1, "y") + R(bx + dx + 5, by + dy + 5, 1, 1, "y"); }
-      function beam(o) {                                             // two squares thick, from the cat's eyes into the slime
-        var s2 = R(bx + 4, by + 20, 8, 2, "lz"), k;
-        for (k = 5 + o; k < 11; k += 4) s2 += R(bx + k, by + 20, 2, 1, "lz2");
-        return s2 + R(bx + 3, by + 19, 1, 4, "lz2") + R(bx + 2, by + 20, 1, 2, "lz2");
+
+      /* ---- the fight: what they see off, one after another. The cat's come from the left, the man's from the right ---- */
+      // g the slime · p the horned thing · m the bat · l the spider · w, c the eye · o the ogre, b its belt
+      var MK = { g: "hk", G: "hk2", p: "dm", P: "dm2", h: "fl", m: "mg", M: "mg2", l: "lj", o: "t", O: "t2", b: "wd", D: "wd2", c: "ub", y: "y", k: "e", w: "pw", r: "lz", R: "lz2" };
+      var slime = ["..ggg", ".ggggg", "ggggggg", "gkggkgg", "ggggggg", "gGgggGg"];
+      var imp = ["h........h", "hh......hh", ".pppppppp", "pppppppppp", "pkyyppkyyp", "pkyyppkyyp", "pppppppppp", "pwwpwwpwwp", "pPPPPPPPPp", "pppppppppp", ".pppppppp", ".ppp..ppp", "pppp..pppp"];
+      var batUp = ["m.......m", "mm.m.m.mm", "mMmmmmmMm", ".mmwmwmm.", "...mmm..."];
+      var batDn = ["...m.m...", ".mmmmmmm.", "mMmwmwmMm", "mm.mmm.mm", "m.......m"];
+      var spider = ["l..lll..l", ".lllllll.", "l.lrlrl.l", ".lllllll.", "l..lll..l"];
+      var eye = ["..www..", ".wwwww.", "wwcccww", "wwckcww", "wwcccww", ".wwwww.", "..www..", "...r...", "...r..."];
+      var ogre = [
+        "...ooooo...",
+        "..ooooooo..",
+        ".ooooooooo.",
+        ".okyoookyo.",
+        ".ooooooooo.",
+        ".owooooowo.",
+        ".owOOOOOwo.",
+        "..ooooooo..",
+        "ooooooooooo",
+        "ooooooooooo",
+        "ooOoooooOoo",
+        "ooOoooooOoo",
+        "ooObbbbbOoo",
+        "oo.bbbbb.oo",
+        "oo.bDbDb.oo",
+        "...ooooo...",
+        "...oo.oo...",
+        "...oo.oo...",
+        "...oo.oo...",
+        "..ooo.ooo.."];
+      var ogreMad = ogre.slice(); ogreMad[2] = ".oOOoooOOo."; ogreMad[3] = ".okroookro."; ogreMad[5] = ".owOOOOOwo.";
+      function white(rows, c) { return rows.map(function (r) { return r.replace(/[^.]/g, c || "w"); }); }           // the flash of a thing that is hit
+      function bar(dx, dy, n, cls, len) { return B(dx, dy, len || 7, 1, "dz2") + B(dx, dy, n, 1, cls); }             // what a thing has left
+      function poof(dx, dy) { return B(dx + 3, dy, 1, 7, "pw") + B(dx, dy + 3, 7, 1, "pw") + B(dx + 1, dy + 1, 1, 1, "y") + B(dx + 5, dy + 1, 1, 1, "y") + B(dx + 1, dy + 5, 1, 1, "y") + B(dx + 5, dy + 5, 1, 1, "y"); }
+      function pow(dx, dy) { return B(dx + 2, dy, 1, 5, "y") + B(dx, dy + 2, 5, 1, "y"); }                           // where a punch lands
+      function beam(o) {                                             // two squares thick, from the cat's eyes to whatever is on its left
+        var s2 = B(4, 20, 8, 2, "lz"), k;
+        for (k = 5 + o; k < 11; k += 4) s2 += B(k, 20, 2, 1, "lz2");
+        return s2 + B(3, 19, 1, 4, "lz2") + B(2, 20, 1, 2, "lz2");
       }
-      var inside = wall +
-        dd("slime", put(1, 20, slime, SK) + bar(1, 17, 7, "bt-hp"), true) +
-        dd("imp", put(41, 13, imp, IK) + bar(43, 10, 7, "bt-hp"), true) +
-        dd("idle", man(22, manIdle), true) +
-        dd("hit", put(41, 13, white(imp), IK) + bar(43, 10, 2, "bt-hp3") + man(23, manHit, true) + R(bx + 46, by + 5, 1, 5, "y") + R(bx + 44, by + 7, 5, 1, "y")) +
-        dd("poofB", poof(43, 15)) +
-        dd("win", man(22, manWin) + G("cb-twinkle", R(bx + 43, by + 2, 1, 3, "y") + R(bx + 42, by + 3, 3, 1, "y") + R(bx + 17, by + 11, 1, 3, "y") + R(bx + 16, by + 12, 3, 1, "y"))) +
-        dd("cat", put(10, 17, cat, CT), true) +
-        dd("zap", put(1, 20, white(slime), SK) + bar(1, 17, 2, "bt-hp3") + put(10, 17, catFire, CT) + G("dd-fast", frames(beam(0), beam(2)))) +
-        dd("poofA", poof(1, 19));
-      return { w: W2, h: g + 4, clip: true, html: G("cb-scroll", block(0) + block(64)) + R(0, g, W2, 1, "k") + G("cb-road", dashes) +
+      function beamUp(o) {                                           // and up at what flies
+        var s2 = "", k;
+        for (k = 1; k < 8; k++) s2 += B(11 - k, 20 - k, 1, 2, (k + o) % 3 ? "lz" : "lz2");
+        return s2 + B(2, 12, 4, 1, "lz2") + B(4, 11, 1, 3, "lz2");
+      }
+      var dungeon = [[2, 4, 9], [14, 4, 6], [5, 9, 8], [44, 3, 6], [38, 8, 5], [1, 14, 5], [12, 13, 7]].map(function (c) {   // a few courses of stone, drawn as the mortar between them
+        return B(c[0], c[1], c[2], 1, "dz4") + B(c[0] + (c[2] >> 1), c[1] - 2, 1, 2, "dz4");
+      }).join("") + B(0, 26, 52, 1, "dz3") + B(0, 27, 52, 2, "dz2") + B(1, 29, 50, 1, "dz2");
+      var bat = frames(put(0, 9, batUp, MK), put(0, 9, batDn, MK));
+      var fight = st("fa", 1, dungeon) +
+        act("fl", [                                                  // on the cat's side: a slime, a bat, an eye
+          put(1, 20, slime, MK) + bar(1, 17, 7, "bt-hp"),
+          put(1, 20, white(slime), MK) + bar(1, 17, 2, "bt-hp3"),
+          poof(1, 19),
+          bat + bar(1, 7, 7, "bt-hp"),
+          put(0, 9, white(batUp), MK) + bar(1, 7, 2, "bt-hp3"),
+          poof(1, 8),
+          G("dd-slow", frames(put(1, 16, eye, MK), put(1, 17, eye, MK))) + bar(1, 14, 7, "bt-hp"),
+          put(1, 17, white(eye, "R"), MK) + bar(1, 14, 2, "bt-hp3"),
+          poof(1, 17)]) +
+        act("fr", [                                                  // on his: the horned thing, a spider down its thread, and an ogre that takes two
+          put(41, 13, imp, MK) + bar(43, 10, 7, "bt-hp"),
+          put(41, 13, white(imp), MK) + bar(43, 10, 2, "bt-hp3") + pow(44, 5),
+          poof(43, 15),
+          B(45, 0, 1, 3, "pw") + put(41, 3, spider, MK),
+          B(45, 0, 1, 8, "pw") + put(41, 8, spider, MK) + bar(42, 15, 7, "bt-hp"),
+          B(45, 0, 1, 8, "pw") + put(41, 8, white(spider), MK) + bar(42, 15, 2, "bt-hp3") + pow(45, 2),
+          poof(42, 7),
+          put(41, 6, ogre, MK) + bar(42, 3, 9, "bt-hp", 9),
+          put(41, 6, white(ogre), MK) + bar(42, 3, 5, "bt-hp2", 9) + pow(37, 3),
+          put(41, 6, ogreMad, MK) + bar(42, 3, 5, "bt-hp2", 9),
+          put(41, 6, white(ogre), MK) + bar(42, 3, 2, "bt-hp3", 9) + pow(37, 3),
+          poof(42, 7) + poof(44, 15)]) +
+        act("fm", [
+          man(22, manIdle),
+          man(23, manHit, true),
+          man(22, manWin) + G("cb-twinkle", star(42, 2) + star(16, 11) + star(45, 14))]) +
+        act("fc", [
+          put(10, 17, cat, CT),
+          put(10, 17, catFire, CT) + G("dd-fast", frames(beam(0), beam(2))),
+          put(10, 17, catFire, CT) + G("dd-fast", frames(beamUp(0), beamUp(1)))]) +
+        st("fx", 1, bat + bar(1, 7, 7, "bt-hp") + B(45, 0, 1, 3, "pw") + put(41, 3, spider, MK));     // only when nothing moves: two more of them, waiting
+
+      /* ---- the two of them again, small, for when the picture is of what they ride ---- */
+      var mini = [
+        "..HHHH",
+        ".HHHHH",
+        ".Hsese",
+        "Kkkkkk",
+        "...kkk",
+        ".sjjjjs",
+        ".sjjJjs",
+        ".sjjJjgg",
+        "..wwwwggG",
+        "..rwwr",
+        "..s..s",
+        "..s..s",
+        "..ss.ss"];
+      var miniPoint = mini.slice(); miniPoint[5] = ".sjjjjsgg"; miniPoint[6] = ".sjjJj.ggG"; miniPoint[7] = ".sjjJj"; miniPoint[8] = "..wwww";
+      var miniDown = mini.slice(0, 10).concat(["..ss.ss"]);            // on his haunches
+      var flyA = ["....cccc", ".cccCCc", "cc.cc"], flyB = ["...ccccc", "cccCCc", ".c..cc"];      // the cape, straight out behind him
+      var kit = [                                                    // the cat, facing the way they are going
+        ".....Y.Y",
+        "d...fYYYf",
+        "f...fLfLf",
+        "d...fffpf",
+        "ffdfdfccf",
+        ".fdfdfccf",
+        ".ff.f.f.f"];
+      function rider(dx, dy, rows) { return G("dd-fast", frames(put(dx - 6, dy + 5, flyA, CK), put(dx - 6, dy + 5, flyB, CK))) + put(dx, dy, rows, CK); }
+
+      /* ---- the tangle of trains: on the roof of one, through a knot of other lines ---- */
+      function run(pts, off, cls, up) {                              // a line through these points: level stretches and 45-degree ones
+        var s2 = "", k, a, b2;
+        for (k = 1; k < pts.length; k++) {
+          a = pts[k - 1]; b2 = pts[k];
+          s2 += a[1] === b2[1] ? B(off + a[0], a[1] + (up || 0), b2[0] - a[0] + 1, 1, cls) : thread(bx + off + a[0], by + a[1] + (up || 0), bx + off + b2[0], by + b2[1] + (up || 0), cls);
+        }
+        return s2;
+      }
+      function over(pts, off, cls) { return run(pts, off, "dz", -1) + run(pts, off, "dz", 1) + run(pts, off, cls); }   // it goes over whatever it crosses
+      function knot(off) {                                           // 32 squares of three lines plaited, and a train standing on one of them
+        return run([[0, 8], [31, 8]], off, "mg") + B(off + 14, 6, 6, 2, "pw") + B(off + 15, 6, 1, 1, "dz2") + B(off + 17, 6, 1, 1, "dz2") +
+          over([[0, 3], [3, 3], [13, 13], [19, 13], [29, 3], [31, 3]], off, "t") +
+          over([[0, 13], [7, 13], [17, 3], [22, 3], [31, 12], [31, 13]], off, "y");
+      }
+      var ties = "", wheels = "", panes = "";
+      for (i = -1; i < 8; i++) ties += B(i * 8, 28, 3, 1, "dz3");
+      [3, 13, 26, 40].forEach(function (wx) { wheels += B(wx, 25, 4, 2, "lj") + frames(B(wx + 1, 25, 1, 1, "gt2"), B(wx + 2, 26, 1, 1, "gt2")); });
+      [2, 7, 12, 24, 29, 34, 39].forEach(function (px) { panes += B(px, 19, 3, 3, "y"); });
+      var train = B(0, 17, 20, 1, "gt2") + B(22, 17, 25, 1, "gt2") + B(0, 18, 20, 7, "gt") + B(22, 18, 25, 7, "gt") + B(47, 19, 2, 6, "gt") + B(49, 21, 1, 4, "gt") +
+        B(20, 21, 2, 2, "lj") + panes + B(44, 19, 3, 3, "ub") + B(0, 23, 20, 1, "b") + B(22, 23, 28, 1, "b") + B(50, 22, 1, 2, "y") +
+        G("dd-fast", wheels) + B(0, 27, 52, 1, "gt2") + G("tr-ties", ties) + B(0, 29, 52, 1, "dz2");
+      var girder = G("tr-gird", B(54, 0, 2, 2, "lj") + [0, 2, 4, 6].map(function (k) { return B(51 + k, 2, 2, 3, k % 4 ? "lj" : "y"); }).join(""));
+      var trains = st("ta", 1, G("tr-far", knot(0) + knot(32) + knot(64)) + train + put(28, 10, kit, CT)) +
+        act("tm", [rider(14, 4, mini), rider(14, 6, miniDown), rider(14, 4, miniPoint)]) +
+        st("tz", 1, G("dd-fast", frames(B(37, 12, 15, 1, "lz") + B(39, 12, 2, 1, "lz2") + B(45, 12, 2, 1, "lz2"), B(37, 12, 15, 1, "lz") + B(42, 12, 2, 1, "lz2") + B(48, 12, 2, 1, "lz2")))) +
+        st("tg", 1, girder);
+
+      /* ---- the bomb: he looks it up in a book with a bomb on its cover, lights one, and throws it at a heap of slimes ---- */
+      function flip(rows) {                                          // the same picture, facing the other way
+        var w = 0; rows.forEach(function (r) { w = Math.max(w, r.length); });
+        return rows.map(function (r) { while (r.length < w) r += "."; return r.split("").reverse().join(""); });
+      }
+      var OK = { d: "wd", b: "fl", k: "lj", y: "lz", w: "gt2" };
+      var book = ["ddddddddd", "dbbbbbybd", "dbbbbkbbd", "dbbkkkbbd", "dbkkkkkbd", "dbkkkkkbd", "dbbkkkbbd", "dbbbbbbbd", "ddddddddd"];
+      var ball = [".kkk.", "kwkkk", "kkkkk", "kkkkk", ".kkk."];
+      function bomb(dx, dy) {                                        // round and black, with a fuse and a spark that flickers
+        return put(dx, dy, ball, OK) + B(dx + 2, dy - 1, 1, 1, "wd") + B(dx + 3, dy - 2, 1, 1, "wd") +
+          G("dd-fast", frames(B(dx + 4, dy - 4, 1, 3, "y") + B(dx + 3, dy - 3, 3, 1, "y"), B(dx + 4, dy - 3, 1, 1, "lz")));
+      }
+      function boom(cx, cy, r) {                                     // a ball of fire with a ragged edge: every third row sticks out
+        var s2 = "", k, w;
+        for (k = -r; k <= r; k++) {
+          w = Math.round(Math.sqrt(r * r - k * k)) + ((k + r) % 3 ? 0 : 2);
+          s2 += B(cx - w, cy + k, 2 * w + 1, 1, "fg");
+          w = Math.round(w * 0.68); if (w > 0) s2 += B(cx - w, cy + k, 2 * w + 1, 1, "y");
+          w = Math.round(w * 0.5); if (w > 0 && Math.abs(k) < r * 0.6) s2 += B(cx - w, cy + k, 2 * w + 1, 1, "pw");
+        }
+        return s2;
+      }
+      function puff(dx, dy) { return B(dx + 1, dy, 2, 1, "dz3") + B(dx, dy + 1, 4, 2, "dz3") + B(dx + 1, dy + 3, 2, 1, "dz3"); }
+      var heap = put(38, 20, slime, MK) + put(45, 20, slime, MK);
+      var bombing = st("ba", 1, dungeon + put(0, 17, flip(cat), CT)) +
+        st("bs", 1, heap + frames(put(42, 14, slime, MK), put(42, 13, slime, MK))) +
+        act("bm", [
+          man(11, manHit) + put(28, 1, book, OK),
+          man(11, manHit) + bomb(28, 5),
+          man(11, manHit),
+          man(10, manWin) + G("cb-twinkle", star(4, 6) + star(33, 9))]) +
+        act("bo", [bomb(34, 3), bomb(39, 6), bomb(43, 11)]) +
+        act("bx", [
+          boom(45, 16, 6),
+          boom(45, 15, 12),
+          boom(45, 15, 11),
+          B(38, 25, 12, 1, "dz2") + B(40, 24, 8, 1, "dz2") + frames(puff(40, 17) + puff(46, 12), puff(41, 15) + puff(45, 10))]);
+
+      /* ---- the bubbles: the two of them inside one, more of them around, and a wall that will not give ---- */
+      function half(r, k) { return Math.abs(k) > r ? -1 : Math.floor(Math.sqrt(r * r + r - k * k)); }      // how far a circle of radius r reaches on row k
+      function ball2(cx, cy, r, inner) {                             // a bubble: a thin wall, a little light in it, a glint, and whatever is inside
+        var s2 = "", k, a, b2;
+        for (k = -r; k <= r; k++) {
+          a = half(r, k); b2 = half(r - 1, k);
+          s2 += B(cx - a, cy + k, 2 * a + 1, 1, "uf") + B(cx - a, cy + k, a - b2, 1, "ub2") + B(cx + b2 + 1, cy + k, a - b2, 1, "ub2");
+        }
+        return (inner || "") + s2 + (r > 3 ? B(cx - r + 3, cy - r + 2, 2, 1, "gt2") + B(cx - r + 2, cy - r + 3, 1, 2, "gt2") : B(cx - 1, cy - 1, 1, 1, "gt2"));
+      }
+      function fillTo(cx, cy, r, from, cls) {                        // what lies in the bottom of one, from row `from` down
+        var s2 = "", k, a;
+        for (k = from - cy; k < r; k++) { a = half(r - 1, k); if (a >= 0) s2 += B(cx - a, cy + k, 2 * a + 1, 1, cls); }
+        return s2;
+      }
+      function bob(a, b2) { return G("dd-slow", frames(a, b2)); }
+      function hang(dx, dy) { return G("dd-slow", frames(put(dx, dy, ["..c", ".cc", ".cC", "ccC", "cCc", "cCc", "cc."], CK), put(dx, dy, ["..c", "..c", ".cC", ".cC", "ccc", "cCc", ".cc"], CK))); }   // the small cape, hanging
+      var others = bob(ball2(6, 10, 5, fillTo(6, 10, 5, 11, "kb")), ball2(6, 11, 5, fillTo(6, 11, 5, 12, "kb"))) +
+        bob(ball2(46, 21, 5, fillTo(46, 21, 5, 23, "hk") + B(45, 19, 3, 3, "hk2") + B(46, 22, 1, 1, "wd")), ball2(46, 20, 5, fillTo(46, 20, 5, 22, "hk") + B(45, 18, 3, 3, "hk2") + B(46, 21, 1, 1, "wd"))) +
+        bob(ball2(45, 6, 3), ball2(45, 5, 3)) + bob(ball2(9, 23, 2) + ball2(3, 2, 1), ball2(9, 22, 2) + ball2(3, 3, 1)) + bob(ball2(49, 13, 1), ball2(49, 12, 1));
+      var bubbles = st("ua", 1, back("sy") + others + ball2(26, 14, 13, fillTo(26, 14, 13, 21, "sd") + B(19, 23, 3, 1, "sd2") + B(29, 24, 4, 1, "sd2")) + put(15, 14, kit, CT)) +
+        act("um", [
+          hang(25, 13) + put(27, 8, mini, CK),
+          hang(27, 13) + put(29, 8, mini, CK),
+          hang(28, 13) + put(30, 8, miniPoint, CK),
+          put(22, 14, ["cc", "ccc", "cCcc", "ccCc"], CK) + put(24, 10, miniDown, CK) + G("cb-twinkle", star(24, 5) + star(30, 6))]) +
+        act("uw", [
+          B(39, 12, 1, 5, "sy") + B(40, 12, 1, 1, "ub2") + B(41, 13, 1, 3, "ub2") + B(40, 16, 1, 1, "ub2") + star(43, 9),
+          B(41, 12, 1, 5, "ub2") + B(43, 13, 1, 3, "ub2") + B(37, 13, 1, 3, "ub2")]);
+
+      /* ---- the biplane: the man flies it, the cat rides behind him facing backwards, and something huge and on fire is after them ---- */
+      var FK = { f: "fg", y: "y", w: "pw", k: "e" };
+      var crownA = ["....f......f", "...ff..f...ff", "...ff.ff..fff.f", "..fffffff.fffff"], crownB = ["......f......f", "..f..ff..f..ff", "..ff.fff.ff.fff", "..ffffffffffffff"];
+      var face = [
+        "..ffyffffffyfff",
+        ".fffyyfffffyyff",
+        ".ffyyyyffyyyyfff",
+        "fffyyyyyyyyyyfff",
+        "ffyyyyyyyyyyyyff",
+        "ffykkyyyyyykkyff",
+        "ffyykkkyykkkyyff",
+        "ffyywwkyykwwyyff",
+        "ffyyyyyyyyyyyyff",
+        "ffyyyyykkyyyyyff",
+        "ffyyyyyyyyyyyyff",
+        "ffykkkkkkkkkkyff",
+        "ffykwkwkwkwkkyff",
+        "ffykkkkkkkkkkyff",
+        "ffyykwkwkwkkyyff",
+        "fffyykkkkkkyyfff",
+        ".ffyyyyyyyyyyff",
+        ".fffyyyyyyyyfff",
+        "..ffffyyyyffff",
+        "..ffffffffffff",
+        ".ffffffffffffff",
+        "ffffffffffffffff",
+        "ffffffffffffffff",
+        "ffffffffffffffff"];
+      function giant(dx) { return frames(put(dx, 2, crownA, FK), put(dx, 2, crownB, FK)) + put(dx, 6, face, FK); }
+      var hand = ["..fffff", ".ffff", "fffyffff", "fffy", "fffyffff", ".ffff", "..fffff"];
+      function reach(dx, key) {                                      // its arm, up from the bottom of the picture, and the hand at the end of it
+        return B(dx - 2, 25, 5, 5, "fg") + B(dx - 1, 21, 4, 5, "fg") + B(dx, 17, 4, 5, "fg") + put(dx, 10, key ? white(hand) : hand, FK);
+      }
+      var PK = { w: "fl", W: "sd2", u: "hk", U: "hk2", s: "lj2", n: "gt", N: "gt2", k: "lj", h: "gt2" };
+      var craft = [
+        "..........wwwwwwwwwwwwww",
+        "..........WWWWWWWWWWWWWW",
+        "...........s..........s",
+        "...........s..........s",
+        "...........s..........s",
+        "u..........s..........s",
+        "uu.........s..........s",
+        "uuu........s..........s",
+        "uuuuuuuuuuuuuuuuuuuuuunn",
+        "UuuuuuuuuuuuuuuuuuuuuunnN",
+        ".UUuuuuuuuuuuuuuuuuuuunn",
+        "...UUUUUUwwwwwwwwwwwwww",
+        ".........WWWWWWWWWWWWWW",
+        "..............k",
+        ".............kkk",
+        ".............khk",
+        ".............kkk"];
+      function plane(dx, dy) {
+        return put(dx, dy, craft, PK) + G("dd-fast", frames(B(dx + 25, dy + 5, 1, 9, "gt2"), B(dx + 25, dy + 8, 1, 3, "gt2")) +                 // the propeller, long and short
+          frames(put(dx + 9, dy + 6, ["cccc", ".cC"], CK), put(dx + 9, dy + 6, [".ccc", "ccC"], CK))) +
+          put(dx + 13, dy + 3, mini.slice(0, 5), CK) + put(dx + 3, dy + 4, [".Y.Y", "fYYYf", "fLfLf", "fpfff"], CT);
+      }
+      function cloudlet(dx, dy, w) { return B(dx, dy, w, 2, "sy2") + B(dx + 2, dy - 1, w - 4, 1, "sy2"); }
+      function clouds(off) { return cloudlet(off + 2, 4, 9) + cloudlet(off + 20, 25, 8) + cloudlet(off + 14, 13, 7); }
+      var flying = st("pa", 1, back("sy") + G("pl-sky", clouds(0) + clouds(32) + clouds(64))) +
+        act("pg", [
+          giant(-8),
+          giant(0),
+          giant(1) + reach(17),
+          giant(0) + reach(16, true) + G("dd-fast", frames(B(22, 13, 7, 1, "lz") + B(24, 13, 2, 1, "lz2"), B(22, 13, 7, 1, "lz") + B(27, 13, 2, 1, "lz2")))]) +
+        act("pp", [bob(plane(26, 9), plane(26, 10)), plane(26, 7)]);
+
+      var inside = fight + trains + bombing + bubbles + flying;
+      return { w: W2, h: g + 4, clip: true, label: "The crab out walking in headphones. In a thought bubble over its head the audiobook plays: a cat in a tiara with laser eyes and a ripped man in a cape, a bandana, heart boxers and one spiked gauntlet see off six monsters, ride the roof of a train through a tangle of rail lines, throw a bomb out of a cookbook, find themselves inside a bubble among bubbles, and fly a biplane with a burning giant close behind.",
+        html: G("cb-scroll", block(0) + block(64)) + R(0, g, W2, 1, "k") + G("cb-road", dashes) +
         note(x - 7, y - 3, "cb-n1") + note(x - 8, y + 6, "cb-n2") + legs(x, y) +
         G("cb-top", torso(x, y, "happy") + phones(x, y) + frames(arm(-1, x, y, "low") + arm(1, x, y, "out"), arm(-1, x, y, "out") + arm(1, x, y, "low"))) +
-        cloud + inside };
+        cloud + '<g class="bub" clip-path="url(#' + clip + ')">' + inside + "</g>" };
     },
     /* the spin bike: he still rides it, though most of the deficit is walked */
     bike: function () {
@@ -722,20 +956,6 @@
       return { h: 27, html: frames(
         legs(X, y) + torso(X, y) + sweatband(X, y) + arms(X, y, "low"),
         legs(X, y - 2, true) + torso(X, y - 2, "happy") + sweatband(X, y - 2) + arms(X, y - 2, "vee")) };
-    },
-    /* the jump rope */
-    rope: function () {
-      var y = 11;
-      function over(top) {                               // the rope above him: hands at row top+13
-        return R(X - 5, top + 3, 1, 10, "k") + R(X + 27, top + 3, 1, 10, "k") + R(X - 4, top + 2, 1, 1, "k") + R(X + 26, top + 2, 1, 1, "k") +
-          R(X - 3, top + 1, 2, 1, "k") + R(X + 24, top + 1, 2, 1, "k") + R(X - 1, top, 25, 1, "k");
-      }
-      function under(top) {                              // the rope below him: hands at row top
-        return R(X - 5, top + 1, 1, 7, "k") + R(X + 27, top + 1, 1, 7, "k") + R(X - 4, top + 8, 1, 1, "k") + R(X + 26, top + 8, 1, 1, "k") + R(X - 3, top + 9, 29, 1, "k");
-      }
-      return { h: 29, html: frames(
-        legs(X, y) + torso(X, y) + arms(X, y, "low") + over(y - 3),
-        legs(X, y - 3) + torso(X, y - 3, "happy") + arms(X, y - 3, "low") + under(y + 7)) };
     },
     /* between sets */
     water: function () {
@@ -778,13 +998,6 @@
         frames(arm(1, X, y, "high") + R(39, y - 1, 1, 5, "ck") + R(37, y - 3, 5, 2, "k"),
           arm(1, X, y, "out") + R(39, y + 7, 3, 1, "ck") + R(42, y + 5, 2, 5, "k") + R(40, y + 3, 1, 1, "y") + R(42, y + 2, 1, 2, "y") + R(41, y + 12, 1, 1, "y")) +
         stripes + R(2, 22, 1, 5, "k") + R(17, 22, 1, 5, "k") + R(1, 26, 3, 1, "k") + R(16, 26, 3, 1, "k") };
-    },
-    /* counting days into bins: three stacks of blocks, and one more going on */
-    stack: function () {
-      var y = 9, x = 20, cols = [[2, 3, "b"], [7, 5, "t"], [12, 4, "y"]], s = R(0, 26, 18, 1, "k"), i;
-      cols.forEach(function (c) { for (i = 0; i < c[1]; i++) s += R(c[0], 23 - i * 3, 4, 2, c[2]); });
-      return { h: 27, html: s + legs(x, y) + torso(x, y, "happy") +
-        frames(arm(-1, x, y, "high") + arm(1, x, y, "low") + R(13, y + 1, 4, 2, "y"), arm(-1, x, y, "out") + arm(1, x, y, "low") + R(12, 11, 4, 2, "y")) };
     },
     /* the brief, held out for the taking */
     file: function () {
@@ -997,9 +1210,11 @@
     },
     /* the crab measures his waist. He holds the roll up in one claw, Alex gets his arms out of the way, the tape
        runs out of the roll across his front and round the back, it is pulled snug, and the crab reads it out
-       (o.value, in inches; a tick if the page gives none). Then one of them flexes. The tape is the one from "tape". */
+       (o.value, in inches; a tick if the page gives none). Then one of them flexes. The tape is
+       yellow and four squares tall in the roll, with marks along its top edge and a darker bottom edge (a white one
+       with marks all the way down read as a row of teeth). */
     duoTape: function (o) {
-      var ax = 10, ay = 1, cx = 31, cy = 20, TY = ay + 18, RX = ax + 15, v = o.value != null ? String(o.value) : "";
+      var ax = 10, ay = 1, cx = 31, cy = 20, TY = ay + 18, RX = ax + 15, v = /^\d{2}(\.\d)?$/.test(String(o.value)) && +o.value >= 20 && +o.value <= 70 ? String(o.value) : "";   // a waist in inches, or nothing
       function ticks(x0, x1) { for (var s = "", i = x0; i < x1; i++) if ((i - ax) % 2 === 0) s += R(i, TY, 1, (i - ax) % 4 === 0 ? 2 : 1, "e"); return s; }
       function strip(x0, x1) { return R(x0, TY, x1 - x0, 3, "tm") + R(x0, TY + 3, x1 - x0, 1, "tm2") + ticks(x0, x1); }
       function roll(x, top) { return R(x, top, 5, 5, "tm") + R(x + 1, top + 1, 3, 3, "e") + R(x + 2, top + 2, 1, 1, "tm"); }
@@ -1013,7 +1228,7 @@
       var glad = eyes(cx, cy, "happy") + blush(cx, cy);
       var tick = R(43, 12, 1, 2, "t") + R(44, 13, 1, 2, "t") + R(45, 12, 1, 2, "t") + R(46, 11, 1, 2, "t") + R(47, 10, 1, 2, "t") + R(48, 9, 1, 2, "t");
       var says = bubble(v ? 36 : 39, 6, v ? 24 : 14, v ? v + "&quot;" : "", 43) + (v ? "" : tick);
-      return { w: 68, h: 38, label: "The crab runs a tape measure round Alex's waist and reads it out", html:
+      return { w: 68, h: 38, label: "The crab runs a tape measure round Alex's waist and " + (v ? "reads it out: " + v + " inches" : "ticks it off"), html:
         duoFloor() + alexBody(ax, ay) + legs(cx, cy) +
         st("tw", 1, man(alexEyes(ax, ay, "r"), false, "down") + bot(eyes(cx, cy), "down") + wave) +
         st("tw", 2, man(alexEyes(ax, ay, "r"), false, "rip") + bot(gaze(cx, cy, -1, 0), "down") + run(ax + 9)) +
@@ -1072,10 +1287,12 @@
        number (a step count from 1,000 to 99,999); without one it is ten thousand. */
     duoWalk: function (o) {
       var ax = 8, ay = 1, cx = 38, cy = 20, SX = cx - 2, SY = 6, hold = [[0, 7, 2, 1], [1, -5, 1, 12]];   // the counter is 27 wide and 9 tall, an arm under each end
-      var v = Math.round(+o.value), goal = v >= 1000 && v <= 99999 ? v : 10000;
-      function sign(n, cls, dy) {
-        var y = SY + (dy || 0), t = String(n);
-        return R(SX, y, 27, 9, "k") + R(SX + 1, y + 1, 25, 7, "w") + digits(SX + 4 + (5 - t.length) * 4, y + 2, t, cls);
+      var v = Math.round(+o.value), goal = v >= 1000 && v <= 99999 ? v : 0;      // told no count, the counter fills with dots: it shows no number nobody walked
+      function sign(k, cls, dy) {                          // k: 1 to 5 on the way, 6 when it is reached
+        var y = SY + (dy || 0), t = String(goal - 6 + k), s = R(SX, y, 27, 9, "k") + R(SX + 1, y + 1, 25, 7, "w"), i;
+        if (goal) return s + digits(SX + 4 + (5 - t.length) * 4, y + 2, t, cls);
+        for (i = 0; i < 5; i++) s += R(SX + 2 + i * 5, y + 3, 3, 3, i < k ? cls : "m");
+        return s;
       }
       function stride(n) {                                 // n: which foot is off the floor (0 his right, the reader's left)
         var up = n ? 8 : 3, dn = n ? 3 : 8;
@@ -1091,16 +1308,16 @@
       }
       function step(k, look) {                             // step k of five: he and the counter bob up on every other one
         var dy = k % 2 ? -1 : 0;
-        return st("wk", k, man(k % 2, look) + bot(k % 2, eyes(cx, cy + dy), dy) + sign(goal - 6 + k, "t", dy));
+        return st("wk", k, man(k % 2, look) + bot(k % 2, eyes(cx, cy + dy), dy) + sign(k, "t", dy));
       }
       var glad = eyes(cx, cy, "happy") + blush(cx, cy), stars = star(31, 3) + star(64, 9) + star(27, 12);
-      return { w: 68, h: 38, label: "Alex and the crab out walking: the crab carries the step counter, and it reaches " + goal.toLocaleString("en-US"), html:
+      return { w: 68, h: 38, label: "Alex and the crab out walking: the crab carries the step counter, and it " + (goal ? "reaches " + goal.toLocaleString("en-US") : "fills up"), html:
         duoFloor() + alexHead(ax, ay) + alexTorso(ax, ay, "tee") +
         step(1, "f") + step(2, "f") + step(3, "f") + step(4, "r") + step(5, "r") +
-        st("wk", 6, man(0, "r", true) + bot(0, glad) + sign(goal, "y") + stars) +
+        st("wk", 6, man(0, "r", true) + bot(0, glad) + sign(6, "y") + stars) +
         st("wk", 7, alexLegs(ax, ay) + alexEyes(ax, ay, "f") + alexMouth(ax, ay, true) + frames(
-          alexArm(-1, ax, ay, "cheer1") + alexArm(1, ax, ay, "cheer1") + legsN(cx, cy - 2, 4) + shell(cx, cy - 2) + eyes(cx, cy - 2, "happy") + blush(cx, cy - 2) + arms(cx, cy - 2, hold) + sign(goal, "y", -2) + stars,
-          alexArm(-1, ax, ay, "cheer2") + alexArm(1, ax, ay, "cheer2") + bot(2, glad) + sign(goal, "y"))) };
+          alexArm(-1, ax, ay, "cheer1") + alexArm(1, ax, ay, "cheer1") + legsN(cx, cy - 2, 4) + shell(cx, cy - 2) + eyes(cx, cy - 2, "happy") + blush(cx, cy - 2) + arms(cx, cy - 2, hold) + sign(6, "y", -2) + stars,
+          alexArm(-1, ax, ay, "cheer2") + alexArm(1, ax, ay, "cheer2") + bot(2, glad) + sign(6, "y"))) };
     },
     /* the day's grade. The crab is at his easel with a pencil: he looks Alex over, writes, and it is an A. */
     duoGrade: function () {
@@ -1165,6 +1382,153 @@
         step(1) + step(2) + step(3) +
         st("dc", 4, plot(4) + stick(4) + bot(eyes(cx, cy, "happy") + blush(cx, cy)) + star(P[3][0] + 2, P[3][1] - 5) + alexEyes(ax, ay, "f") + alexMouth(ax, ay, true) + alexArm(-1, ax, ay, "down") +
           frames(alexArm(1, ax, ay, "flex"), alexArm(1, ax, ay, "hip"))) };
+    },
+    /* pull-ups, the first in five years. A bar on two posts: Alex hangs from it with his knees tucked and gets his head
+       over it three times while the crab counts; then he drops to the floor and they both celebrate */
+    duoPull: function () {
+      var ax = 10, B = 7, cx = 41, cy = 20;                 // B: the row the bar is on
+      var rack = R(ax - 9, B, 33, 1, "k") + R(ax - 9, B + 1, 2, 29, "k") + R(ax + 22, B + 1, 2, 29, "k") + R(ax - 11, 36, 6, 1, "k") + R(ax + 20, 36, 6, 1, "k");
+      function hung(y, up, mouth) {                         // him off the floor, his box starting on row y; up: an arm, square by square
+        return alexHead(ax, y) + alexTorso(ax, y, "tee") + alexLegs(ax, y, "tuck") + alexEyes(ax, y, "f") + mouth +
+          [-1, 1].map(function (s) { return up.map(function (a) { return R(s < 0 ? ax + 15 - a[0] - a[2] : ax + a[0], y + a[1], a[2], a[3], "sk"); }).join(""); }).join("");
+      }
+      function bot(face, l, r) { return legs(cx, cy) + shell(cx, cy) + face + arm(-1, cx, cy, l) + arm(1, cx, cy, r); }
+      function says(n) { return bubble(cx + 5, 2, 13, n, cx + 10); }
+      var glad = eyes(cx, cy, "happy") + blush(cx, cy);
+      return { w: 68, h: 38, label: "Alex does pull-ups on a bar while the crab counts them, and then they celebrate", html:
+        duoFloor() + rack +
+        st("pc", 1, says(1)) + st("pc", 2, says(2)) + st("pc", 3, says(3)) +
+        st("pu", 1, hung(B - 1, ALEX_ARM.hang, alexMouth(ax, B - 1)) + bot(gaze(cx, cy, -1, 0), "down", "down")) +
+        st("pu", 2, hung(0, [[15, 7, 2, 8], [13, 14, 3, 2]], R(ax + 6, 7, 3, 2, "e")) + bot(gaze(cx, cy, -1, -1), "down", "up") + R(ax + 18, 2, 1, 2, "b")) +
+        st("pu", 3, alexBody(ax, 1) + alexEyes(ax, 1, "f") + alexMouth(ax, 1, true) + frames(
+          alexArm(-1, ax, 1, "cheer1") + alexArm(1, ax, 1, "cheer1") + legsN(cx, cy - 2, 4) + shell(cx, cy - 2) + eyes(cx, cy - 2, "happy") + blush(cx, cy - 2) + arms(cx, cy - 2, "vee") + star(cx - 7, 9) + star(cx + 24, 6),
+          alexArm(-1, ax, 1, "cheer2") + alexArm(1, ax, 1, "cheer2") + bot(glad, "high", "high"))) };
+    },
+    /* the morning weigh-in. Alex is on a scale with a dial on a post: its needle swings out, back, and settles. The crab
+       holds up what it says when the page gives the day's weight (o.value, "191.0"), and a tick when it does not */
+    duoScale: function (o) {
+      var ax = 6, ay = 0, cx = 43, cy = 20, DX = 33, DY = 14, SX = cx - 2, SY = 6, hold = [[0, 7, 2, 1], [1, -5, 1, 12]];
+      var text = /^\d{2,3}(\.\d)?$/.test(String(o.value)) && +o.value >= 80 && +o.value <= 500 ? String(o.value) : "", k, a, dial = "";   // a weight in pounds, or nothing
+      for (k = -5; k <= 5; k++) { a = Math.floor(Math.sqrt(30 - k * k)); dial += R(DX - a, DY + k, 2 * a + 1, 1, "k"); }
+      for (k = -4; k <= 4; k++) { a = Math.floor(Math.sqrt(20 - k * k)); dial += R(DX - a, DY + k, 2 * a + 1, 1, "w"); }
+      dial += R(DX - 3, DY - 2, 1, 1, "m") + R(DX + 3, DY - 2, 1, 1, "m") + R(DX, DY - 4, 1, 1, "m");
+      var scale = R(ax - 3, 36, 31, 1, "k") + R(DX - 1, DY + 6, 2, 16, "k") + dial;
+      function needle(nx, ny) { return thread(DX, DY, DX + nx, DY + ny, "r") + R(DX, DY, 1, 1, "k"); }
+      function blank(y) { return R(SX + 7, y + 4, 3, 1, "m") + R(SX + 12, y + 4, 3, 1, "m") + R(SX + 17, y + 4, 3, 1, "m"); }
+      function reading(y) {
+        if (!text) return pix(SX + 10, y + 2, ["......#", ".....#.", "#...#..", ".#.#...", "..#...."], { "#": "gd" });
+        var w = -1, s = "", x;
+        text.split("").forEach(function (c) { w += c === "." ? 2 : 4; }); x = SX + 1 + ((25 - w) >> 1);
+        text.split("").forEach(function (c) { if (c === ".") { s += R(x, y + 6, 1, 1, "t"); x += 2; } else { s += pix(x, y + 2, DIGITS[c], { "#": "t" }); x += 4; } });
+        return s;
+      }
+      function man(look, grin, pose) { return alexEyes(ax, ay, look) + alexMouth(ax, ay, grin) + alexArm(-1, ax, ay, pose) + alexArm(1, ax, ay, pose); }
+      function bot(face, inner, dy) {                      // the crab under the board he holds up; dy: how far off the floor
+        var y = cy + (dy || 0);
+        return legsN(cx, y, 4) + shell(cx, y) + face(y) + arms(cx, y, hold) + R(SX, SY + (dy || 0), 27, 9, "k") + R(SX + 1, SY + (dy || 0) + 1, 25, 7, "w") + inner(SY + (dy || 0));
+      }
+      function watching(y) { return gaze(cx, y, -1, 0); }
+      function glad(y) { return eyes(cx, y, "happy") + blush(cx, y); }
+      return { w: 68, h: 38, label: "Alex on the scale: the needle settles, and the crab " + (text ? "holds up the reading, " + text + " lb" : "ticks the weigh-in off"), html:
+        duoFloor() + scale + alexBody(ax, ay) +
+        st("ws", 1, needle(3, -3) + man("r", false, "down") + bot(watching, blank)) +
+        st("ws", 2, needle(-3, -3) + man("r", false, "down") + bot(watching, blank)) +
+        st("ws", 3, needle(2, -4) + man("r", false, "down") + bot(watching, blank)) +
+        st("ws", 4, needle(-1, -4) + man("r", true, "hip") + bot(glad, reading)) +
+        st("ws", 5, needle(-1, -4) + alexEyes(ax, ay, "f") + alexMouth(ax, ay, true) + frames(
+          alexArm(-1, ax, ay, "cheer1") + alexArm(1, ax, ay, "cheer1") + bot(glad, reading, -2) + star(SX - 5, 3),
+          alexArm(-1, ax, ay, "cheer2") + alexArm(1, ax, ay, "cheer2") + bot(glad, reading))) };
+    },
+    /* the shake. The crab tips a scoop of powder into the bottle on the table; Alex picks it up, shakes it, drinks it
+       down, and is left holding the empty */
+    duoShake: function () {
+      var ax = 8, ay = 1, cx = 38, cy = 20, TX = 27;        // TX: the table's left edge
+      var key = { L: "b", C: "pw", S: "pt", F: "fm" };
+      var full = ["LLLLL", "LLLLL", "CFFFC", "CSSSC", "CSSSC", "CSSSC", "CSSSC", ".CCC."];
+      var open = [".....", ".....", "C...C", "C...C", "CSSSC", "CSSSC", "CSSSC", ".CCC."];
+      var empty = ["LLLLL", "LLLLL", "C...C", "C...C", "C...C", "C...C", "CFFFC", ".CCC."];
+      var lying = ["....CCCC", "LLCCSSSC", "LLFSSCCC", "LLCCC"];                    // tipped up to his mouth, the lid end first
+      var table = R(TX, 30, 10, 1, "wd") + R(TX + 1, 31, 1, 6, "wd2") + R(TX + 8, 31, 1, 6, "wd2");
+      function armR(list) { return list.map(function (a) { return R(ax + a[0], ay + a[1], a[2], a[3], "sk"); }).join(""); }   // his arm on the reader's right, square by square
+      function man(look, mouth, left) { return alexEyes(ax, ay, look) + mouth + alexArm(-1, ax, ay, left); }
+      function marks(dy) { return R(ax + 13, ay + 3 + dy, 1, 3, "m") + R(ax + 21, ay + 2 + dy, 1, 3, "m") + R(ax + 22, ay + 6 + dy, 1, 2, "m"); }
+      function bot(face, l, r) { return legs(cx, cy) + shell(cx, cy) + face + arm(-1, cx, cy, l) + arm(1, cx, cy, r); }
+      var glad = eyes(cx, cy, "happy") + blush(cx, cy), up = gaze(cx, cy, -1, -1);
+      return { w: 68, h: 38, label: "The crab scoops powder into a shaker bottle; Alex shakes it and drinks it down", html:
+        duoFloor() + table + alexBody(ax, ay) +
+        st("dk", 1, man("r", alexMouth(ax, ay), "hip") + alexArm(1, ax, ay, "hip") + pix(TX + 2, 22, open, key) +
+          bot(gaze(cx, cy, -1, 0), "vee", "down") + R(TX + 2, 19, 4, 2, "gt") + R(TX + 6, 20, 1, 2, "gt") + R(TX + 3, 18, 2, 1, "pt") + R(TX + 3, 21, 1, 1, "pt") + R(TX + 4, 23, 1, 1, "pt")) +
+        st("dk", 2, man("r", alexMouth(ax, ay, true), "down") + armR([[13, 15, 2, 6], [15, 20, 2, 2], [17, 22, 4, 2]]) + pix(TX + 2, 22, full, key) + bot(glad, "low", "down")) +
+        st("dk", 3, man("f", alexMouth(ax, ay, true), "down") + armR([[15, 13, 3, 2], [17, 10, 2, 4]]) + pix(ax + 15, ay + 2, full, key) + marks(0) + bot(up, "down", "down")) +
+        st("dk", 4, man("f", alexMouth(ax, ay, true), "down") + armR([[15, 14, 3, 2], [17, 12, 2, 3]]) + pix(ax + 15, ay + 4, full, key) + marks(2) + bot(up, "down", "down")) +
+        st("dk", 5, R(ax + 4, ay + 6, 2, 1, "e") + R(ax + 9, ay + 6, 2, 1, "e") + alexArm(-1, ax, ay, "down") + armR([[13, 11, 2, 4]]) + pix(ax + 7, ay + 7, lying, key) + bot(glad, "down", "down")) +
+        st("dk", 6, man("f", alexMouth(ax, ay, true), "flex") + armR([[13, 15, 2, 9]]) + pix(ax + 12, ay + 24, empty, key) + bot(glad, "vee", "vee") + star(cx - 9, 9) + star(cx + 26, 12)) };
+    },
+    /* a ride on the spin bike. Alex pedals, one hand on the bars, his knees coming up in turn and the flywheel going
+       round; the crab stands by with a towel, and when the ride is done he throws it: it lands on Alex's head */
+    duoRide: function () {
+      var ax = 5, ay = 0, cx = 43, cy = 20, WX = ax + 24, WY = 29, k, a, disc = "";       // WX, WY: the flywheel's centre
+      for (k = -5; k <= 5; k++) { a = Math.floor(Math.sqrt(30 - k * k)); disc += R(WX - a, WY + k, 2 * a + 1, 1, "k"); }
+      var spokeA = R(WX, WY - 4, 1, 3, "w") + R(WX, WY + 2, 1, 3, "w") + R(WX - 4, WY, 3, 1, "w") + R(WX + 2, WY, 3, 1, "w");
+      var spokeB = R(WX - 3, WY - 3, 2, 2, "w") + R(WX + 2, WY - 3, 2, 2, "w") + R(WX - 3, WY + 2, 2, 2, "w") + R(WX + 2, WY + 2, 2, 2, "w");
+      var bike = R(ax - 2, 36, 33, 1, "k") + R(ax + 7, 24, 1, 12, "k") + R(ax + 12, 29, 8, 2, "k") + disc + R(WX - 1, WY - 1, 3, 3, "w") +
+        R(WX - 3, 13, 2, 11, "k") + R(WX - 7, 13, 5, 1, "k");
+      var grip = R(WX - 8, 12, 2, 3, "m");
+      function pedal(n) {                                  // n: which knee is up (0 his right, the reader's left); 2: neither
+        var up = n ? 8 : 3, dn = n ? 3 : 8, s = R(ax + 3, ay + 22, 9, 2, "pa");
+        if (n === 2) return s + alexLegs(ax, ay);
+        return s + R(ax + up, ay + 24, 4, 6, "pa") + R(ax + up - 1, ay + 30, 5, 1, "o") + R(ax + up - 1, ay + 31, 5, 1, "m") + R(ax + up - 1, ay + 32, 5, 1, "k") +
+          R(ax + dn, ay + 24, 4, 10, "pa") + R(ax + dn - 1, ay + 34, 5, 1, "o") + R(ax + dn - 1, ay + 35, 5, 1, "m");
+      }
+      function riding(n, spokes, drop) {
+        return pedal(n) + spokes + alexEyes(ax, ay, "f") + R(ax + 6, ay + 7, 3, 2, "e") + alexArm(-1, ax, ay, "hip") + R(ax + 15, ay + 12, 3, 2, "sk") + grip + drop;
+      }
+      function bot(face, l, r) { return legs(cx, cy) + shell(cx, cy) + face + arm(-1, cx, cy, l) + arm(1, cx, cy, r); }
+      var glad = eyes(cx, cy, "happy") + blush(cx, cy), towel = R(cx - 6, 27, 3, 7, "pw") + R(cx - 6, 32, 3, 1, "b");
+      return { w: 68, h: 38, label: "Alex pedals a spin bike; when the ride is done the crab throws him a towel, and it lands on his head", html:
+        duoFloor() + bike + alexHead(ax, ay) + alexTorso(ax, ay, "tee") +
+        st("rd", 1, riding(0, spokeA, R(ax - 2, ay + 4, 1, 2, "b")) + bot(eyes(cx, cy), "out", "down") + towel) +
+        st("rd", 2, riding(1, spokeB, R(ax + 17, ay + 2, 1, 2, "b") + R(ax - 3, ay + 8, 1, 2, "b")) + bot(eyes(cx, cy), "out", "down") + towel) +
+        st("rd", 3, pedal(2) + spokeA + alexEyes(ax, ay, "r") + alexMouth(ax, ay, true) + alexArm(-1, ax, ay, "cheer1") + alexArm(1, ax, ay, "cheer1") + grip +
+          bot(gaze(cx, cy, -1, 0), "vee", "down") + R(cx - 7, 19, 4, 3, "pw")) +
+        st("rd", 4, pedal(2) + spokeA + alexEyes(ax, ay, "r") + alexMouth(ax, ay, true) + alexArm(-1, ax, ay, "cheer1") + alexArm(1, ax, ay, "cheer1") + grip +
+          bot(gaze(cx, cy, -1, -1), "high", "down") + R(ax + 22, 3, 6, 3, "pw") + R(ax + 29, 4, 2, 1, "m") + R(ax + 32, 5, 2, 1, "m")) +
+        st("rd", 5, pedal(2) + spokeA + alexMouth(ax, ay, true) + alexArm(-1, ax, ay, "hip") + alexArm(1, ax, ay, "hip") + grip +
+          R(ax + 2, ay, 11, 5, "pw") + R(ax + 1, ay + 2, 1, 6, "pw") + R(ax + 13, ay + 2, 1, 7, "pw") + R(ax + 1, ay + 7, 1, 1, "b") + R(ax + 13, ay + 8, 1, 1, "b") + R(ax + 2, ay + 4, 11, 1, "b") +
+          bot(glad, "vee", "vee") + star(cx - 8, 10) + star(cx + 25, 8)) };
+    },
+    /* the half marathon, walked. Alex marches up to the tape between two posts and goes through it; the crab waves the
+       chequered flag, then hangs a medal round his neck */
+    duoFinish: function () {
+      var ax = 10, ay = 1, cx = 43, cy = 20, CQ = { a: "ch", b: "e" };
+      var CH = ["aabbaabb", "aabbaabb", "bbaabbaa", "bbaabbaa", "aabbaabb", "aabbaabb"];
+      var posts = R(1, 13, 2, 24, "k") + R(32, 13, 2, 24, "k") + R(0, 12, 4, 1, "k") + R(31, 12, 4, 1, "k");
+      var tape = "", torn = "", i;                         // the tape, red and white, whole and then in two halves hanging from the posts
+      for (i = 0; i < 29; i++) tape += R(3 + i, ay + 15, 1, 1, i % 4 < 2 ? "r" : "ch");
+      for (i = 0; i < 7; i++) torn += R(3 + (i >> 1), ay + 15 + i, 1, 1, i % 4 < 2 ? "r" : "ch") + R(31 - (i >> 1), ay + 15 + i, 1, 1, i % 4 < 2 ? "r" : "ch");
+      function stride(n) {                                 // n: which foot is off the floor (0 his right, the reader's left)
+        var up = n ? 8 : 3, dn = n ? 3 : 8;
+        return R(ax + 3, ay + 22, 9, 2, "pa") + R(ax + up, ay + 24, 4, 8, "pa") + R(ax + up - 1, ay + 32, 5, 1, "o") + R(ax + up - 1, ay + 33, 5, 1, "m") +
+          R(ax + dn, ay + 24, 4, 10, "pa") + R(ax + dn - 1, ay + 34, 5, 1, "o") + R(ax + dn - 1, ay + 35, 5, 1, "m");
+      }
+      function march(n) { return stride(n) + alexEyes(ax, ay, "f") + alexMouth(ax, ay) + alexArm(-1, ax, ay, n ? "swing" : "down") + alexArm(1, ax, ay, n ? "down" : "swing") + tape; }
+      function flag(px, fx, dy) { return R(px, 4 + (dy || 0), 1, 24 - (dy || 0), "k") + pix(fx, 4 + (dy || 0), CH, CQ); }      // a pole at px with the chequered flag at fx
+      function bot(face, l, r, dy) { var y = cy + (dy || 0); return legsN(cx, y, 4) + shell(cx, y) + face(y) + arm(-1, cx, y, l) + arm(1, cx, y, r); }
+      function watching(y) { return gaze(cx, y, -1, 0); }
+      function glad(y) { return eyes(cx, y, "happy") + blush(cx, y); }
+      var medal = R(ax + 5, ay + 11, 1, 3, "r") + R(ax + 9, ay + 11, 1, 3, "r") + R(ax + 6, ay + 14, 1, 1, "r") + R(ax + 8, ay + 14, 1, 1, "r") + R(ax + 6, ay + 15, 3, 3, "y") + R(ax + 7, ay + 16, 1, 1, "ch");
+      var held = [[0, 7, 2, 1]], right = flag(67, 59);
+      return { w: 68, h: 38, label: "Alex walks through a finish tape; the crab waves a chequered flag and hangs a medal round his neck", html:
+        duoFloor() + posts + alexHead(ax, ay) + alexTorso(ax, ay, "tee") +
+        st("fn", 1, march(0) + bot(watching, held, "down") + flag(41, 42)) +
+        st("fn", 2, march(1) + bot(watching, held, "down") + flag(41, 42)) +
+        st("fn", 3, alexLegs(ax, ay) + alexEyes(ax, ay, "f") + alexMouth(ax, ay, true) + alexArm(-1, ax, ay, "cheer1") + alexArm(1, ax, ay, "cheer1") + torn +
+          frames(bot(glad, held, "down") + flag(41, 42), bot(glad, [[0, 7, 3, 1]], "down") + flag(40, 41, 1))) +
+        st("fn", 4, alexLegs(ax, ay) + alexEyes(ax, ay, "r") + alexMouth(ax, ay, true) + alexArm(-1, ax, ay, "down") + alexArm(1, ax, ay, "down") + torn +
+          bot(glad, "high", held) + right + R(cx - 4, cy + 5, 1, 3, "r") + R(cx - 5, cy + 8, 3, 3, "y") + R(cx - 4, cy + 9, 1, 1, "ch")) +
+        st("fn", 5, alexLegs(ax, ay) + alexEyes(ax, ay, "f") + alexMouth(ax, ay, true) + medal + torn + frames(
+          alexArm(-1, ax, ay, "cheer1") + alexArm(1, ax, ay, "cheer1") + bot(glad, "vee", held, -2) + flag(67, 59, -2) + star(36, 5) + star(52, 12),
+          alexArm(-1, ax, ay, "cheer2") + alexArm(1, ax, ay, "cheer2") + bot(glad, "high", held) + right)) };
     },
     /* the two of them, small, for the ruler: the crab as in "mini" and Alex at twenty squares tall, with the same
        hair, tee, trousers and shoes. They stand; with cls "is-walking" they walk, in step. */
@@ -1312,23 +1676,33 @@
      off screen, and it never runs under prefers-reduced-motion, where the slot keeps its first scene's resting
      picture. Every scene in a slot is padded to the tallest of them, so the slot keeps its size; give it scenes of
      one width. Each scene brings its own label for screen readers (opts.label is used for one that has none). */
+  // What one scene of a slot is told. The slot's one value (opts.value, data-value) is for its own scene: the one named
+  // in data-crab (opts.own), or the first of the names. Any other scene gets a value only if it is given one by name
+  // (opts.values, data-value-<scene>). A step count must never be read out as a weight because the two share a slot.
+  function told(o, n, own) {
+    var c = {}, k, vs = o.values || {}, v = vs[n] != null ? vs[n] : vs[n.toLowerCase()];
+    for (k in o) c[k] = o[k];
+    c.value = v != null && v !== "" ? v : n === own ? o.value : undefined;
+    return c;
+  }
   function cycle(el, names, opts) {
     if (typeof el === "string") el = document.getElementById(el);
     names = (names || []).map(function (n) { return String(n).trim(); }).filter(function (n) { return SCENES[n]; });
     if (!el || !names.length) return null;
     var o = {}, k, h = 0;
     for (k in opts || {}) o[k] = opts[k];
-    names.forEach(function (n) { h = Math.max(h, SCENES[n](o).h); });
+    var own = SCENES[o.own] ? o.own : names[0];
+    names.forEach(function (n) { h = Math.max(h, SCENES[n](told(o, n, own)).h); });
     o.h = Math.max(h, o.h || 0); o.turn = names.length > 1;
     var first = !el.__turn;
-    el.__turn = { names: names, i: 0, opts: o, hold: +o.hold || 4.4 };
-    var svg = mount(el, names[0], o);
+    el.__turn = { names: names, i: 0, opts: o, own: own, hold: +o.hold || 4.4 };
+    var svg = mount(el, names[0], told(o, names[0], own));
     el.setAttribute("data-now", names[0]);
     if (first) el.addEventListener("animationiteration", function (e) {
       var t = el.__turn;
       if (t.names.length < 2 || !e.target.classList || !e.target.classList.contains("cb-clock") || e.elapsedTime + 0.05 < t.hold) return;
       t.i = (t.i + 1) % t.names.length;
-      mount(el, t.names[t.i], t.opts);
+      mount(el, t.names[t.i], told(t.opts, t.names[t.i], t.own));
       el.setAttribute("data-now", t.names[t.i]);
     });
     return svg;
@@ -1342,7 +1716,8 @@
       var o = { label: n.getAttribute("data-label") || undefined, build: n.hasAttribute("data-build"),
         happy: n.hasAttribute("data-happy"), cls: n.getAttribute("data-cls") || undefined, value: n.getAttribute("data-value") || undefined,
         max: +n.getAttribute("data-max") || 0, h: +n.getAttribute("data-h") || 0, hold: +n.getAttribute("data-hold") || 0 };
-      if (n.getAttribute("data-cycle")) cycle(n, n.getAttribute("data-cycle").split(","), o);
+      for (var j = 0; j < n.attributes.length; j++) if (n.attributes[j].name.indexOf("data-value-") === 0) { o.values = o.values || {}; o.values[n.attributes[j].name.slice(11)] = n.attributes[j].value; }
+      if (n.getAttribute("data-cycle")) { o.own = n.getAttribute("data-crab"); cycle(n, n.getAttribute("data-cycle").split(","), o); }
       else mount(n, n.getAttribute("data-crab"), o);
     }
   }

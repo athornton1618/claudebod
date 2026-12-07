@@ -159,7 +159,7 @@
     gaps: S.gaps, gapsHeavier: S.gapsHeavier, longGap: D.gaps.length ? Math.max.apply(null, D.gaps.map(function (g) { return g.days; })) : 0,
     histLow: f1(lowPast.lb), histLowDate: fmt(lowPast.iso, "my"), peak: f1(M.peak[1]), peakDate: fmt(M.peak[0], "my"),
     bmi: f1(bmiOf(last.lb)), bmiClass: nowClass.name.toLowerCase(),
-    waist0: f1(tape0.waist), waist: f1(tapeN.waist), neck: f1(tapeN.neck), bfTape: f1(tapeN.bf), tapeWhen: dayWord(tapeN.date) + (NOW - dn(tapeN.date) < 7 ? ", " + fmt(tapeN.date, "md") : ""), heightIn: M.heightIn, bf0: f1(tape0.bf), bfNow: f1(bfNow.bf), fatLost: f1(BFW[0].fat - bfNow.fat), bfEnd: fmt(bfEnd.iso, "mdy"),
+    waist0: f1(tape0.waist), waist: f1(tapeN.waist), tapeLb: tapeN.lb != null ? f1(tapeN.lb) : "\u2013", neck: f1(tapeN.neck), bfTape: f1(tapeN.bf), tapeWhen: dayWord(tapeN.date) + (NOW - dn(tapeN.date) < 7 ? ", " + fmt(tapeN.date, "md") : ""), heightIn: M.heightIn, bf0: f1(tape0.bf), bfNow: f1(bfNow.bf), fatLost: f1(BFW[0].fat - bfNow.fat), bfEnd: fmt(bfEnd.iso, "mdy"),
     bestKj: kjs.length ? Math.max.apply(null, kjs.map(function (r) { return r.kj; })) : 0,
     pctTotal: Math.round(clamp(S.lost / (M.startLb - M.goal2), 0, 1) * 100), pctP1: Math.round(clamp(S.lost / (M.startLb - M.goal1), 0, 1) * 100),
     lastGrade: lastDay.grade || "–", lastGradeDate: fmt(lastDay.date, "md")
@@ -496,9 +496,9 @@
     var box = $("tape"); if (!box) return;
     var walker = document.createElement("div"); walker.className = "walker"; box.appendChild(walker);
     var mark = document.createElement("i"); mark.className = "tape-mark"; box.appendChild(mark);                        // the story starts when this line of the drawing is on screen
-    var duo = window.Crab && window.Crab.scenes.indexOf("miniDuo") >= 0;
-    var wsvg = window.Crab ? window.Crab.mount(walker, duo ? "miniDuo" : "mini", { label: (duo ? "Alex and the crab" : "The crab") + ", standing at " + f1(last.lb) + " lb" }) : null;
-    var SW = wsvg && wsvg.__cb ? wsvg.__cb.w : 46, SH = wsvg && wsvg.__cb ? wsvg.__cb.h : 22;                              // the walkers' drawing, in squares
+    // the crab alone walks the plan (Alex, Dec 6 2026: "the full plan visual should be just the claude robot, not both of us")
+    var wsvg = window.Crab ? window.Crab.mount(walker, "mini", { label: "The crab, standing at " + f1(last.lb) + " lb" }) : null;
+    var SW = wsvg && wsvg.__cb ? wsvg.__cb.w : 35, SH = wsvg && wsvg.__cb ? wsvg.__cb.h : 17;                              // the walker's drawing, in squares
     var hiW = M.startLb, loW = M.goal2, at = clamp(last.lb, loW, hiW);
     var g1 = f1(M.goal1).replace(/\.0$/, ""), g2 = Math.round(M.goal2), g3 = Math.round(M.goal3), p1Day = fmt(M.p1End, "md");
     // what each arrow says, longest first: the drawing takes the first that fits
@@ -776,7 +776,7 @@
       label(svg, XC(worst.n) + (left ? -8 : 8), Y(worst.deficit) - 2, (phone ? "" : short(worst.kind, 22) + ", ") + fmt(worst.date, "md"), "lbl2", left ? "end" : "start");
     },
     tip: function (r) {
-      return tipHtml(dayTitle(r), [[r.deficit < 0 ? "Surplus" : "Deficit", int(Math.abs(r.deficit)) + " kcal", r.deficit < 0 ? "" : "o"], ["Planned", int(r.plan || 0) + " kcal", "p"],
+      return tipHtml(dayTitle(r), [[r.deficit < 0 ? "Surplus" : "Deficit", int(Math.abs(r.deficit)) + " kcal", r.deficit < 0 ? "c" : "g"], ["Planned", int(r.plan || 0) + " kcal", "p"],
         ["Intake", int(r.intake) + " kcal"], r.protein != null ? ["Protein", r.protein + " g"] : null, ["Grade", r.grade ? esc(r.grade) : r.assumed ? "assumed day" : "not graded"]], short(r.note, 120));
     }
   });
@@ -950,15 +950,7 @@
       window.Crab.mount($("dayScale"), "scale", { value: f1(last.lb), happy: happy, h: 30, label: "The crab on a scale" });
     }
     if ($("slate")) arrive($("slate"), function (el) { el.classList.add("in"); });     // the chalk goes on when the board is first on screen
-    // one picture acts at a time, in turn (each for about one round of its own loop), so the tile moves without four
-    // loops running against the scene beside the title
-    var lis = box.querySelectorAll(".dayfacts li"), LEN = [3960, 6400, 4400, 5200], turn = -1;
-    function act() {
-      if (document.hidden) return setTimeout(act, 2000);
-      turn = (turn + 1) % lis.length; lis[turn].classList.add("play");
-      setTimeout(function () { lis[turn].classList.remove("play"); setTimeout(act, 1600); }, LEN[turn]);
-    }
-    if (!CALM && lis.length === LEN.length) arrive(box.querySelector(".avgs"), function () { setTimeout(act, 1100); });
+    // the four pictures keep moving while the tile is on screen (they took turns for a day: "the icon animations aren always moving")
   })();
   // the Phase 1 timeline: the milestones that fall inside the phase, oldest first, then today, then the finish
   (function () {
@@ -1057,15 +1049,10 @@
   // ---------- the crab, everywhere else ----------
   if (window.Crab) {
     var gc = $("gradeCrab"); if (gc) window.Crab.mount(gc, "grade", { value: lastDay.grade || "A", h: 30, label: "The crab holding up the latest grade, " + (lastDay.grade || "none") });
-    // the easel scene writes an A, so it takes turns with the lunch notes only on a day that was graded one
-    var noteEl = document.querySelector("#recFood [data-crab]");
-    if (noteEl && lastDay.grade === "A") noteEl.setAttribute("data-cycle", (noteEl.getAttribute("data-cycle") || noteEl.getAttribute("data-crab")) + ",duoGrade");   // added to whatever the slot already takes turns through
-    // two of the pictures carry his latest numbers: the tape reads his waist out, and the step counter reaches the day's count
+    // two of the pictures carry his real numbers: the scale under the blackboard reads what he weighed on the morning of the
+    // tape, and the step counter reaches the day's count. A scene that shows a number stands only where that number is real.
     var tapeEl = document.querySelector(".bf-crab [data-crab]"), walkEl = document.querySelector("#recStep [data-crab]");
-    if (tapeEl) {
-      tapeEl.setAttribute("data-value", f1(tapeN.waist));
-      tapeEl.setAttribute("data-label", "The crab pulls a tape measure round Alex\u2019s waist and reads it out: " + f1(tapeN.waist) + " inches");
-    }
+    if (tapeEl && tapeN.lb != null) tapeEl.setAttribute("data-value", f1(tapeN.lb));
     if (walkEl && lastStep) {
       walkEl.setAttribute("data-value", lastStep.steps);
       walkEl.setAttribute("data-label", "Alex and the crab out walking. The crab carries the step counter, and it reaches " + int(lastStep.steps));
