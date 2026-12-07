@@ -530,7 +530,7 @@
     /* outside, headphones on, the neighbourhood going by, and the audiobook playing in his head: a thought bubble whose
        picture changes while he walks. Five scenes take turns on one loop ("the walk's thought bubble" in
        claudebod.css says when): a dungeon fight, a ride through a tangle of rail lines, a bomb out of a cookbook, a
-       world inside a bubble, and a night at a bar that ends in a dance. The same two are in all of them: a cat in
+       world inside a bubble, and a nightclub: a drink at the bar, then a dance. The same two are in all of them: a cat in
        a tiara with laser eyes, and a man in a zipped leather vest, a cape, a bandana over his mouth, heart boxers and
        one spiked gauntlet. Every moving thing is a few st() drawings shown in turn; with nothing moving, the fight
        stands there. The scene is 54 squares wide so that a square is six pixels on a phone. */
@@ -862,15 +862,13 @@
           B(39, 12, 1, 5, "sy") + B(40, 12, 1, 1, "ub2") + B(41, 13, 1, 3, "ub2") + B(40, 16, 1, 1, "ub2") + star(43, 9),
           B(41, 12, 1, 5, "ub2") + B(43, 13, 1, 3, "ub2") + B(37, 13, 1, 3, "ub2")]);
 
-      /* ---- the club: a bar with its name in lights. The cat is up on the counter with a tall red drink, a cherry on the
-         glass and a straw in it, and the man is at the far end; then a mirror ball comes down on its line, the room goes
-         dark, lights go round the walls, and the cat dances ---- */
-      // letters three squares by five, for the sign over the bar and for nothing else
-      var ABC = { D: ["##.", "#.#", "#.#", "#.#", "##."], E: ["###", "#..", "##.", "#..", "###"], S: [".##", "#..", ".#.", "..#", "##."], P: ["##.", "#.#", "##.", "#..", "#.."],
-        R: ["##.", "#.#", "##.", "#.#", "#.#"], A: [".#.", "#.#", "###", "#.#", "#.#"], O: [".#.", "#.#", "#.#", "#.#", ".#."], C: [".##", "#..", "#..", "#..", ".##"],
-        L: ["#..", "#..", "#..", "#..", "###"], U: ["#.#", "#.#", "#.#", "#.#", "###"], B: ["##.", "#.#", "##.", "#.#", "##."] };
-      function neon(dx, dy, word, cls) { return word.split("").map(function (c, n) { return put(dx + n * 4, dy, ABC[c], { "#": cls }); }).join(""); }
-      var BT = 22, CX = 22, DX = 25;                                 // the top of the bar; where the cat sits on it; where it dances
+      /* ---- the club: a nightclub, and no word anywhere in it. Two views of it. First the bar: a lit shelf of bottles
+         with the man in front of it, a neon cocktail glass on the wall, and the cat up on the counter with a tall red
+         drink, a cherry on the glass and a straw in it. A mirror ball comes down over the cat and the lights go low.
+         Then the dance floor: the ball hanging, beams of coloured light swinging off it, floor tiles lighting in turn,
+         a speaker thumping out notes, the cat dancing in the middle and the man dancing with it ---- */
+      var BT = 22, CX = 23, MB = 4;                                  // the bar's top row; where the cat sits on it; where the man stands behind it
+      var FT = 23, FX = 21, MX = 6;                                  // the floor's top row; where the cat dances on it (under the ball, as it was on the bar); where the man does
       var puss = ["..Y.Y", "f.YYY.f", "fffffff", "fLLfLLf", "fLLfLLf", "fffpfff"];                 // the cat from the front: its head,
       var pussShut = puss.slice(0, 3).concat(["fffffff", "fddfddf", "fffpfff"]);                      // its eyes shut over the straw,
       var pussUp = puss.slice(0, 3).concat(["fllfllf", "fLLfLLf", "fffpfff"]);                        // and looking up at what is coming down
@@ -905,42 +903,93 @@
         "..ff..ff",
         "..ff..ff",
         ".fff..fff"];
+      var stepL = [                                                  // down low, paws straight out, feet wide
+        "",
+        "",
+        "....Y.Y",
+        "..f.YYY.f",
+        "..fffffff",
+        "..fLLfLLf",
+        "..fLLfLLf",
+        "..fffpfff",
+        "fffffffffff",
+        "...fcccf...d",
+        "...fcccf..f",
+        "..fffffffff",
+        ".fff...fff",
+        "fff.....fff"];
       function sit(rows, dx) { return put(CX + (dx || 0), BT - 13, rows, CT) + put(CX, BT - 7, seat, CT); }
-      function dance(rows, dx, dy) { return put(DX + (dx || 0), BT - 14 + (dy || 0), rows, CT); }
+      function dance(rows, dx, dy) { return put(FX + (dx || 0), FT - 13 + (dy || 0), rows, CT); }
       function glass(n) {                                            // a tall glass with n rows of the drink left in it (of five), a cherry on its rim and a bent straw
-        return B(14, BT - 6, 1, 6, "gt2") + B(18, BT - 6, 1, 6, "gt2") + B(15, BT - 1, 3, 1, "gt2") + B(15, BT - 1 - n, 3, n, "cp") + (n > 1 ? B(15, BT - 1 - n, 3, 1, "mg") : "") +
-          B(17, BT - 8, 1, 6, "y") + B(18, BT - 8, 4, 1, "y") + B(13, BT - 8, 2, 2, "lz") + B(14, BT - 9, 1, 1, "hk") + B(15, BT - 10, 1, 1, "hk");
+        var gx = CX - 8;
+        return B(gx, BT - 6, 1, 6, "gt2") + B(gx + 4, BT - 6, 1, 6, "gt2") + B(gx + 1, BT - 1, 3, 1, "gt2") + B(gx + 1, BT - 1 - n, 3, n, "cp") + (n > 1 ? B(gx + 1, BT - 1 - n, 3, 1, "mg") : "") +
+          B(gx + 3, BT - 8, 1, 6, "y") + B(gx + 4, BT - 8, 4, 1, "y") + B(gx - 1, BT - 8, 2, 2, "lz") + B(gx, BT - 9, 1, 1, "hk") + B(gx + 1, BT - 10, 1, 1, "hk");
       }
-      function bottles(lit) {                                        // along the back of the bar: in their colours, and as shapes in the dark
-        return [[39, 5, "hk"], [42, 4, "sd"], [45, 5, "ub"], [48, 4, "cp"]].map(function (b) {
-          return B(b[0], BT - b[1], 2, b[1], lit ? b[2] : "dz4") + B(b[0], BT - b[1] - 2, 1, 2, lit ? b[2] : "dz4");
-        }).join("");
+      function bottle(dx, foot, h, cls) { return B(dx, foot - h + 1, 2, h, cls) + B(dx, foot - h - 1, 1, 2, cls); }   // standing on row `foot`
+      // behind the bar: a panel of light with bottles against it on two shelves, dark shapes and three that catch the light
+      var shelf = B(1, 3, 14, 19, "dm2") + B(1, 3, 14, 1, "dm") + B(1, 12, 14, 1, "dm") +
+        bottle(2, 11, 4, "lj") + bottle(5, 11, 5, "ub") + bottle(8, 11, 4, "lj") + bottle(11, 11, 6, "mg") +
+        bottle(2, 21, 5, "lj") + bottle(12, 21, 6, "sd");
+      var martini = ["ppppppppppp", ".p.......p", "..p.....p", "...p...p", "....p.p", ".....c", ".....c", ".....c", ".....c", "...ccccc"];
+      var neon = put(38, 4, martini, { p: "mg", c: "ub" }) + B(42, 5, 2, 2, "lz");                 // the neon on the wall: a cocktail glass, a cherry in it
+      function stool(dx) { return B(dx, BT + 3, 5, 1, "mg2") + B(dx + 1, BT + 4, 3, 1, "dz3") + B(dx + 2, BT + 5, 1, 2, "dz3") + B(dx + 1, BT + 7, 3, 1, "dz3"); }
+      // a dark bar with a strip of light under its lip, a rail along its foot and four stools in front of it
+      var counter = B(0, BT, 52, 1, "dz3") + B(0, BT + 1, 52, 1, "mg") + B(0, BT + 2, 52, 6, "lj") + B(0, BT + 5, 52, 1, "dz4") + [6, 18, 30, 42].map(stool).join("");
+      // the man with nothing in his hands; both arms in the air; one arm up and out, the other on his hip; and down on his haunches
+      var gent = mini.slice(0, 7).concat([".sjjJjs", "..wwww"], mini.slice(9));
+      var gentUp = gent.slice(0, 2).concat(["sHsese.s", "skkkkk.s", "s..kkk.s", ".sjjjjs", "..jjJj", "..jjJj"], gent.slice(8));
+      var gentPoint = gent.slice(0, 2).concat([".Hsese...s", "Kkkkkk..s", "...kkk.s", ".sjjjjs", ".sjjJj", "..jjJj"], gent.slice(8));
+      var gentDown = gentUp.slice(0, 10).concat(["..ss.ss"]);
+      var LIT = ["mg", "ub", "y", "dm", "hk"];
+      function tiles(k) {                                            // the dance floor, two rows of ten tiles: with 0 the floor itself, unlit; with 1 to 3 a third of the tiles lit, a different third each time
+        var s2 = k ? "" : B(0, FT, 52, 7, "lj") + B(0, FT, 52, 1, "dz4"), r, c, on;
+        for (r = 0; r < 2; r++) for (c = 0; c < 10; c++) { on = k && (c + 2 * r + k) % 3 === 0; if (on || !k) s2 += B(1 + 5 * c, FT + 1 + 3 * r, 4, 2, on ? LIT[(c + r) % 5] : "dz4"); }
+        return s2;
+      }
+      var SK = { T: "dz3", C: "dz", r: "gt", k: "lj", g: "gt2" };
+      var spk = ["TTTTTTTTTT", "CCCrrrrCCC", "CCCrkkrCCC", "CCCrrrrCCC", "CCCCCCCCCC", "CCrrrrrrCC", "CrrkkkkrrC", "CrkkkkkkrC", "CrkkggkkrC", "CrkkggkkrC", "CrkkkkkkrC", "CrrkkkkrrC", "CCrrrrrrCC", "CCCCCCCCCC"];
+      var spkOut = spk.map(function (r, n) { return n > 6 && n < 11 ? "CrkggggkrC" : r; });
+      function speaker(out) {                                        // a speaker; on the beat its cone pushes out, it hops, and the air in front of it shakes
+        return put(41, FT - 13 - (out ? 1 : 0), out ? spkOut : spk, SK) + (!out ? "" :
+          B(39, FT - 7, 1, 1, "gt2") + B(38, FT - 6, 1, 2, "gt2") + B(39, FT - 4, 1, 1, "gt2") + B(37, FT - 8, 1, 1, "gt") + B(36, FT - 7, 1, 4, "gt") + B(37, FT - 3, 1, 1, "gt"));
       }
       var GK = { g: "gt", G: "gt2" }, mirrorA = ["..gGg", ".gGgGg", "gGgGgGg", "GgGgGgG", "gGgGgGg", ".gGgGg", "..gGg"];
       var mirrorB = mirrorA.map(function (r) { return r.replace(/[gG]/g, function (c) { return c === "g" ? "G" : "g"; }); });
-      function mirror(top) { return (top > 0 ? B(44, 0, 1, top, "gt") : "") + frames(put(41, top, mirrorA, GK), put(41, top, mirrorB, GK)); }   // the ball on its line, every facet winking
-      function lights(k, low) {                                      // spots of light going along the wall (clear of the sign), or low along the front of the bar: place k of three
-        var rows = low ? [[24, 2, -1, "ub"], [27, 8, 1, "fg"]] : [[8, 18, 1, "mg"], [13, 22, -1, "kb"], [18, 4, 1, "dm"]], s2 = "";
-        rows.forEach(function (r) {
-          for (var j = -1; j < 6; j++) { var sx = r[1] + 12 * j + 4 * k * r[2]; if (sx >= 0 && sx <= 50 && (sx > 20 || r[0] > 14)) s2 += B(sx, r[0], 2, 2, r[3]); }
-        });
+      function mirror(x, top) { return (top > 0 ? B(x + 3, 0, 1, top, "gt") : "") + frames(put(x, top, mirrorA, GK), put(x, top, mirrorB, GK)); }   // the ball on its line, every facet winking
+      var twinkle = frames(B(21, 1, 1, 1, "pw") + B(31, 7, 1, 1, "pw"), B(31, 1, 1, 1, "pw") + B(21, 7, 1, 1, "pw"));
+      function ray(xb, wide, cls) {                                  // a beam off the ball, down to the floor at column xb, `wide` squares across by the time it gets there
+        var s2 = "", r, a, b2, lo, hi;
+        function edge(t, side) { return 26.5 + (xb - 26.5) * t + side * (0.5 + (wide / 2 - 0.5) * t); }
+        for (r = 6; r < FT; r++) {
+          a = (r - 4.5) / (FT - 4.5); b2 = (r - 3.5) / (FT - 4.5);
+          lo = Math.max(0, Math.round(Math.min(edge(a, -1), edge(b2, -1)))); hi = Math.min(52, Math.round(Math.max(edge(a, 1), edge(b2, 1))));
+          if (hi > lo) s2 += B(lo, r, hi - lo, 1, cls);
+        }
         return s2;
       }
+      function beam(xb, wide, cls) { return ray(xb, wide, cls) + ray(xb, wide / 2, cls); }       // one wedge inside another: the middle of a beam is the brighter
+      // four of them, in three places: the outer two (the man stands in front of one) sway a little, the inner two swing in to the cat and out again
+      function rays(k) { return beam(2 + 1.5 * k, 12, "rm") + beam(13 + 3 * k, 7, "rc") + beam(40 - 3 * k, 7, "rl") + beam(51 - 1.5 * k, 12, "rm"); }
       var tune = [".##", ".#.", ".#.", "##.", "##."];
-      function notes(k) { return put(38, 18 - 3 * k, tune, { "#": "pw" }) + put(48, 13 + 3 * ((k + 1) % 3), tune, { "#": "y" }); }
-      var club = st("ja", 1, back("dz2") + bottles(true)) + st("ja", 2, back("lj") + bottles(false)) +
-        act("jl", [lights(0), lights(1), lights(2)]) +
-        st("jf", 1, neon(1, 1, "DESPERADO", "mg") + neon(1, 7, "CLUB", "ub")) +
-        act("jm", [put(2, BT - 8, mini.slice(0, 8), CK), put(2, BT - 7, mini.slice(0, 8), CK)]) +
-        st("jf", 1, B(0, BT, 52, 1, "wd") + B(0, BT + 1, 52, 7, "wd2") + B(0, BT + 4, 52, 1, "sd2")) +
-        act("jl", [lights(0, true) + notes(0), lights(1, true) + notes(1), lights(2, true) + notes(2)]) +
+      function notes(k) { return put(37, 6 - 3 * k, tune, { "#": "pw" }) + put(46, 4 - 3 * ((k + 1) % 3), tune, { "#": "y" }); }      // going up from the speaker
+      var club = st("ja", 1, back("nz")) + st("ja", 2, back("nz2")) +
+        st("jf", 1, shelf + neon) +
+        act("jl", [rays(0), rays(1), rays(2)]) +
+        st("jf", 2, tiles(0)) +
+        act("jt", [tiles(1), tiles(2), tiles(3)]) +
+        act("js", [speaker(false), speaker(true)]) +
+        act("jm", [put(MB, BT - 8, gent.slice(0, 8), CK), put(MX, FT - 12, gentUp, CK), put(MX, FT - 12, gentPoint, CK), put(MX - 2, FT - 12, flip(gentPoint), CK),
+          put(MX, FT - 10, gentDown, CK), put(MX, FT - 14, gentUp, CK)]) +
+        st("jf", 1, counter) +
         act("jg", [glass(5), glass(3), glass(1)]) +
-        act("jc", [sit(puss), sit(pussShut, -1) + B(CX - 1, BT - 8, 3, 1, "y"), sit(pussUp), dance(stepA), dance(stepB), dance(flip(stepB), -3),
-          dance(stepA, 0, -2) + B(DX + 2, BT, 7, 1, "wd2") + pow(DX - 7, BT - 14) + pow(DX + 12, BT - 9)]) +
-        act("jb", [mirror(-3), mirror(1), mirror(5) + frames(B(40, 4, 1, 1, "pw") + B(48, 12, 1, 1, "pw"), B(48, 4, 1, 1, "pw") + B(40, 12, 1, 1, "pw"))]);
+        act("jc", [sit(puss), sit(pussShut, -1) + B(CX - 1, BT - 8, 3, 1, "y"), sit(pussUp), put(CX - 2, BT - 14, stepA, CT),
+          dance(stepA), dance(stepB, 2), dance(flip(stepB), -5), dance(stepL),
+          dance(stepA, 0, -2) + pow(FX - 7, FT - 18) + pow(FX + 12, FT - 14)]) +
+        act("jb", [mirror(CX, -4), mirror(CX, -1), mirror(23, 1) + twinkle]) +
+        act("jn", [notes(0), notes(1), notes(2)]);
 
       var inside = fight + trains + bombing + bubbles + club;
-      return { w: W2, h: g + 4, clip: true, label: "The crab out walking in headphones. In a thought bubble over its head the audiobook plays: a cat in a tiara with laser eyes and a ripped man in a cape, a bandana, heart boxers and one spiked gauntlet see off six monsters, ride the roof of a train through a tangle of rail lines, throw a bomb out of a cookbook, find themselves inside a bubble among bubbles, and end up at a bar under a neon sign that says Desperado Club, where the cat sips a red drink with a cherry on the glass until a mirror ball comes down and it dances on the counter.",
+      return { w: W2, h: g + 4, clip: true, label: "The crab out walking in headphones. In a thought bubble over its head the audiobook plays: a cat in a tiara with laser eyes and a ripped man in a cape, a bandana, heart boxers and one spiked gauntlet see off six monsters, ride the roof of a train through a tangle of rail lines, throw a bomb out of a cookbook, find themselves inside a bubble among bubbles, and end up in a nightclub, where the cat sips a red drink at the bar until a mirror ball comes down and it dances under the lights.",
         html: G("cb-scroll", block(0) + block(64)) + R(0, g, W2, 1, "k") + G("cb-road", dashes) +
         note(x - 7, y - 3, "cb-n1") + note(x - 8, y + 6, "cb-n2") + legs(x, y) +
         G("cb-top", torso(x, y, "happy") + phones(x, y) + frames(arm(-1, x, y, "low") + arm(1, x, y, "out"), arm(-1, x, y, "out") + arm(1, x, y, "low"))) +

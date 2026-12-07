@@ -1589,44 +1589,71 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 @keyframes uw-1 { 0% { visibility: hidden; } 67.021% { visibility: visible; } 68.085%, 100% { visibility: hidden; } }
 @keyframes uw-2 { 0% { visibility: hidden; } 68.085% { visibility: visible; } 69.149%, 100% { visibility: hidden; } }
 .sc-stroll .uw-1 { animation: uw-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .uw-2 { animation: uw-2 var(--cb-loop) steps(1, end) infinite; }
-/* the club. ja the room (lit; dark once the ball is on its way down) · jf the sign and the bar · jm the man at the far end (still; nodding) · jg the
-   glass (full, a sip gone, nearly empty) · jc the cat (sitting, at the straw, looking up; then on its hind legs: paws up, pointing one way, pointing
-   the other, and a jump) · jb the mirror ball (two places on the way down, and hanging) · jl the lights and the notes (three places, round and round) */
+/* the club, in two views: the bar for eight ticks, the dance floor for twelve. ja the room (lit; dark once the ball is on its way down) · jf what
+   stands in it (1 the bar: the lit shelf of bottles, the neon glass, the counter; 2 the dance floor) · jl the beams off the ball (three places, out and
+   back) · jt the floor's tiles (a different third of them lit each time) · js the speaker (at rest; on the beat) · jm the man (behind the bar; then on
+   the floor: arms up, pointing, pointing the other way, on his haunches, and a jump) · jg the glass (full, a sip gone, nearly empty) · jc the cat
+   (sitting, at the straw, looking up, up on its hind legs; then on the floor: paws up, pointing one way, pointing the other, down low, and a jump) ·
+   jb the mirror ball (two places on the way down, and hanging) · jn the notes (three places, going up). nz, nz2: the room's walls, lit and dark;
+   rm, rc, rl: the beams' colours, let through (a beam is one wedge inside another, so its middle is the brighter) */
+.crab .nz { fill: #2a1f4a; } .crab .nz2 { fill: #140f26; }
+.crab .rm { fill: #ff5fa2; opacity: .34; } .crab .rc { fill: #57d3f0; opacity: .34; } .crab .rl { fill: #a06cf5; opacity: .34; }
 /* .ja-n, in 94 ticks: 0x74 1x6 2x14 */
 @keyframes ja-1 { 0% { visibility: hidden; } 78.723% { visibility: visible; } 85.106%, 100% { visibility: hidden; } }
 @keyframes ja-2 { 0% { visibility: hidden; } 85.106%, 100% { visibility: visible; } }
 .sc-stroll .ja-1 { animation: ja-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .ja-2 { animation: ja-2 var(--cb-loop) steps(1, end) infinite; }
-/* .jf-n, in 94 ticks: 0x74 1x20 */
-@keyframes jf-1 { 0% { visibility: hidden; } 78.723%, 100% { visibility: visible; } }
-.sc-stroll .jf-1 { animation: jf-1 var(--cb-loop) steps(1, end) infinite; }
-/* .jm-n, in 94 ticks: 0x74 1x8 2x1 1x1 2x1 1x1 2x1 1x1 2x1 1x1 2x1 1x1 2x1 1x1 */
-@keyframes jm-1 { 0% { visibility: hidden; } 78.723% { visibility: visible; } 87.234% { visibility: hidden; } 88.298% { visibility: visible; } 89.362% { visibility: hidden; } 90.426% { visibility: visible; } 91.489% { visibility: hidden; } 92.553% { visibility: visible; } 93.617% { visibility: hidden; } 94.681% { visibility: visible; } 95.745% { visibility: hidden; } 96.809% { visibility: visible; } 97.872% { visibility: hidden; } 98.936%, 100% { visibility: visible; } }
-@keyframes jm-2 { 0% { visibility: hidden; } 87.234% { visibility: visible; } 88.298% { visibility: hidden; } 89.362% { visibility: visible; } 90.426% { visibility: hidden; } 91.489% { visibility: visible; } 92.553% { visibility: hidden; } 93.617% { visibility: visible; } 94.681% { visibility: hidden; } 95.745% { visibility: visible; } 96.809% { visibility: hidden; } 97.872% { visibility: visible; } 98.936%, 100% { visibility: hidden; } }
-.sc-stroll .jm-1 { animation: jm-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jm-2 { animation: jm-2 var(--cb-loop) steps(1, end) infinite; }
-/* .jg-n, in 94 ticks: 0x74 1x2 2x3 3x15 */
+/* .jf-n, in 94 ticks: 0x74 1x8 2x12 */
+@keyframes jf-1 { 0% { visibility: hidden; } 78.723% { visibility: visible; } 87.234%, 100% { visibility: hidden; } }
+@keyframes jf-2 { 0% { visibility: hidden; } 87.234%, 100% { visibility: visible; } }
+.sc-stroll .jf-1 { animation: jf-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jf-2 { animation: jf-2 var(--cb-loop) steps(1, end) infinite; }
+/* .jl-n, in 94 ticks: 0x74 0x8 1x1 2x1 3x1 2x1 1x1 2x1 3x1 2x1 1x1 2x1 3x1 2x1 */
+@keyframes jl-1 { 0% { visibility: hidden; } 87.234% { visibility: visible; } 88.298% { visibility: hidden; } 91.489% { visibility: visible; } 92.553% { visibility: hidden; } 95.745% { visibility: visible; } 96.809%, 100% { visibility: hidden; } }
+@keyframes jl-2 { 0% { visibility: hidden; } 88.298% { visibility: visible; } 89.362% { visibility: hidden; } 90.426% { visibility: visible; } 91.489% { visibility: hidden; } 92.553% { visibility: visible; } 93.617% { visibility: hidden; } 94.681% { visibility: visible; } 95.745% { visibility: hidden; } 96.809% { visibility: visible; } 97.872% { visibility: hidden; } 98.936%, 100% { visibility: visible; } }
+@keyframes jl-3 { 0% { visibility: hidden; } 89.362% { visibility: visible; } 90.426% { visibility: hidden; } 93.617% { visibility: visible; } 94.681% { visibility: hidden; } 97.872% { visibility: visible; } 98.936%, 100% { visibility: hidden; } }
+.sc-stroll .jl-1 { animation: jl-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jl-2 { animation: jl-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jl-3 { animation: jl-3 var(--cb-loop) steps(1, end) infinite; }
+/* .jt-n, in 94 ticks: 0x74 0x8 1x1 2x1 3x1 1x1 2x1 3x1 1x1 2x1 3x1 1x1 2x1 3x1 */
+@keyframes jt-1 { 0% { visibility: hidden; } 87.234% { visibility: visible; } 88.298% { visibility: hidden; } 90.426% { visibility: visible; } 91.489% { visibility: hidden; } 93.617% { visibility: visible; } 94.681% { visibility: hidden; } 96.809% { visibility: visible; } 97.872%, 100% { visibility: hidden; } }
+@keyframes jt-2 { 0% { visibility: hidden; } 88.298% { visibility: visible; } 89.362% { visibility: hidden; } 91.489% { visibility: visible; } 92.553% { visibility: hidden; } 94.681% { visibility: visible; } 95.745% { visibility: hidden; } 97.872% { visibility: visible; } 98.936%, 100% { visibility: hidden; } }
+@keyframes jt-3 { 0% { visibility: hidden; } 89.362% { visibility: visible; } 90.426% { visibility: hidden; } 92.553% { visibility: visible; } 93.617% { visibility: hidden; } 95.745% { visibility: visible; } 96.809% { visibility: hidden; } 98.936%, 100% { visibility: visible; } }
+.sc-stroll .jt-1 { animation: jt-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jt-2 { animation: jt-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jt-3 { animation: jt-3 var(--cb-loop) steps(1, end) infinite; }
+/* .js-n, in 94 ticks: 0x74 0x8 1x1 2x1 1x1 2x1 1x1 2x1 1x1 2x1 1x1 2x1 1x1 2x1 */
+@keyframes js-1 { 0% { visibility: hidden; } 87.234% { visibility: visible; } 88.298% { visibility: hidden; } 89.362% { visibility: visible; } 90.426% { visibility: hidden; } 91.489% { visibility: visible; } 92.553% { visibility: hidden; } 93.617% { visibility: visible; } 94.681% { visibility: hidden; } 95.745% { visibility: visible; } 96.809% { visibility: hidden; } 97.872% { visibility: visible; } 98.936%, 100% { visibility: hidden; } }
+@keyframes js-2 { 0% { visibility: hidden; } 88.298% { visibility: visible; } 89.362% { visibility: hidden; } 90.426% { visibility: visible; } 91.489% { visibility: hidden; } 92.553% { visibility: visible; } 93.617% { visibility: hidden; } 94.681% { visibility: visible; } 95.745% { visibility: hidden; } 96.809% { visibility: visible; } 97.872% { visibility: hidden; } 98.936%, 100% { visibility: visible; } }
+.sc-stroll .js-1 { animation: js-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .js-2 { animation: js-2 var(--cb-loop) steps(1, end) infinite; }
+/* .jm-n, in 94 ticks: 0x74 1x8 2x1 3x1 2x1 4x1 2x1 5x1 3x1 4x1 3x1 4x1 6x2 */
+@keyframes jm-1 { 0% { visibility: hidden; } 78.723% { visibility: visible; } 87.234%, 100% { visibility: hidden; } }
+@keyframes jm-2 { 0% { visibility: hidden; } 87.234% { visibility: visible; } 88.298% { visibility: hidden; } 89.362% { visibility: visible; } 90.426% { visibility: hidden; } 91.489% { visibility: visible; } 92.553%, 100% { visibility: hidden; } }
+@keyframes jm-3 { 0% { visibility: hidden; } 88.298% { visibility: visible; } 89.362% { visibility: hidden; } 93.617% { visibility: visible; } 94.681% { visibility: hidden; } 95.745% { visibility: visible; } 96.809%, 100% { visibility: hidden; } }
+@keyframes jm-4 { 0% { visibility: hidden; } 90.426% { visibility: visible; } 91.489% { visibility: hidden; } 94.681% { visibility: visible; } 95.745% { visibility: hidden; } 96.809% { visibility: visible; } 97.872%, 100% { visibility: hidden; } }
+@keyframes jm-5 { 0% { visibility: hidden; } 92.553% { visibility: visible; } 93.617%, 100% { visibility: hidden; } }
+@keyframes jm-6 { 0% { visibility: hidden; } 97.872%, 100% { visibility: visible; } }
+.sc-stroll .jm-1 { animation: jm-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jm-2 { animation: jm-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jm-3 { animation: jm-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jm-4 { animation: jm-4 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jm-5 { animation: jm-5 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jm-6 { animation: jm-6 var(--cb-loop) steps(1, end) infinite; }
+/* .jg-n, in 94 ticks: 0x74 1x2 2x3 3x3 0x12 */
 @keyframes jg-1 { 0% { visibility: hidden; } 78.723% { visibility: visible; } 80.851%, 100% { visibility: hidden; } }
 @keyframes jg-2 { 0% { visibility: hidden; } 80.851% { visibility: visible; } 84.043%, 100% { visibility: hidden; } }
-@keyframes jg-3 { 0% { visibility: hidden; } 84.043%, 100% { visibility: visible; } }
+@keyframes jg-3 { 0% { visibility: hidden; } 84.043% { visibility: visible; } 87.234%, 100% { visibility: hidden; } }
 .sc-stroll .jg-1 { animation: jg-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jg-2 { animation: jg-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jg-3 { animation: jg-3 var(--cb-loop) steps(1, end) infinite; }
-/* .jc-n, in 94 ticks: 0x74 1x1 2x2 1x1 2x2 3x2 5x1 4x1 6x1 4x1 5x1 4x1 6x1 4x1 5x1 6x1 7x2 */
+/* .jc-n, in 94 ticks: 0x74 1x1 2x2 1x1 2x2 3x1 4x1 5x1 6x1 5x1 7x1 5x1 8x1 6x1 7x1 6x1 7x1 9x2 */
 @keyframes jc-1 { 0% { visibility: hidden; } 78.723% { visibility: visible; } 79.787% { visibility: hidden; } 81.915% { visibility: visible; } 82.979%, 100% { visibility: hidden; } }
 @keyframes jc-2 { 0% { visibility: hidden; } 79.787% { visibility: visible; } 81.915% { visibility: hidden; } 82.979% { visibility: visible; } 85.106%, 100% { visibility: hidden; } }
-@keyframes jc-3 { 0% { visibility: hidden; } 85.106% { visibility: visible; } 87.234%, 100% { visibility: hidden; } }
-@keyframes jc-4 { 0% { visibility: hidden; } 88.298% { visibility: visible; } 89.362% { visibility: hidden; } 90.426% { visibility: visible; } 91.489% { visibility: hidden; } 92.553% { visibility: visible; } 93.617% { visibility: hidden; } 94.681% { visibility: visible; } 95.745%, 100% { visibility: hidden; } }
-@keyframes jc-5 { 0% { visibility: hidden; } 87.234% { visibility: visible; } 88.298% { visibility: hidden; } 91.489% { visibility: visible; } 92.553% { visibility: hidden; } 95.745% { visibility: visible; } 96.809%, 100% { visibility: hidden; } }
-@keyframes jc-6 { 0% { visibility: hidden; } 89.362% { visibility: visible; } 90.426% { visibility: hidden; } 93.617% { visibility: visible; } 94.681% { visibility: hidden; } 96.809% { visibility: visible; } 97.872%, 100% { visibility: hidden; } }
-@keyframes jc-7 { 0% { visibility: hidden; } 97.872%, 100% { visibility: visible; } }
-.sc-stroll .jc-1 { animation: jc-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-2 { animation: jc-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-3 { animation: jc-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-4 { animation: jc-4 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-5 { animation: jc-5 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-6 { animation: jc-6 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-7 { animation: jc-7 var(--cb-loop) steps(1, end) infinite; }
+@keyframes jc-3 { 0% { visibility: hidden; } 85.106% { visibility: visible; } 86.17%, 100% { visibility: hidden; } }
+@keyframes jc-4 { 0% { visibility: hidden; } 86.17% { visibility: visible; } 87.234%, 100% { visibility: hidden; } }
+@keyframes jc-5 { 0% { visibility: hidden; } 87.234% { visibility: visible; } 88.298% { visibility: hidden; } 89.362% { visibility: visible; } 90.426% { visibility: hidden; } 91.489% { visibility: visible; } 92.553%, 100% { visibility: hidden; } }
+@keyframes jc-6 { 0% { visibility: hidden; } 88.298% { visibility: visible; } 89.362% { visibility: hidden; } 93.617% { visibility: visible; } 94.681% { visibility: hidden; } 95.745% { visibility: visible; } 96.809%, 100% { visibility: hidden; } }
+@keyframes jc-7 { 0% { visibility: hidden; } 90.426% { visibility: visible; } 91.489% { visibility: hidden; } 94.681% { visibility: visible; } 95.745% { visibility: hidden; } 96.809% { visibility: visible; } 97.872%, 100% { visibility: hidden; } }
+@keyframes jc-8 { 0% { visibility: hidden; } 92.553% { visibility: visible; } 93.617%, 100% { visibility: hidden; } }
+@keyframes jc-9 { 0% { visibility: hidden; } 97.872%, 100% { visibility: visible; } }
+.sc-stroll .jc-1 { animation: jc-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-2 { animation: jc-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-3 { animation: jc-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-4 { animation: jc-4 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-5 { animation: jc-5 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-6 { animation: jc-6 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-7 { animation: jc-7 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-8 { animation: jc-8 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-9 { animation: jc-9 var(--cb-loop) steps(1, end) infinite; }
 /* .jb-n, in 94 ticks: 0x74 0x6 1x1 2x1 3x12 */
 @keyframes jb-1 { 0% { visibility: hidden; } 85.106% { visibility: visible; } 86.17%, 100% { visibility: hidden; } }
 @keyframes jb-2 { 0% { visibility: hidden; } 86.17% { visibility: visible; } 87.234%, 100% { visibility: hidden; } }
 @keyframes jb-3 { 0% { visibility: hidden; } 87.234%, 100% { visibility: visible; } }
 .sc-stroll .jb-1 { animation: jb-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jb-2 { animation: jb-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jb-3 { animation: jb-3 var(--cb-loop) steps(1, end) infinite; }
-/* .jl-n, in 94 ticks: 0x74 0x8 1x1 2x1 3x1 1x1 2x1 3x1 1x1 2x1 3x1 1x1 2x1 3x1 */
-@keyframes jl-1 { 0% { visibility: hidden; } 87.234% { visibility: visible; } 88.298% { visibility: hidden; } 90.426% { visibility: visible; } 91.489% { visibility: hidden; } 93.617% { visibility: visible; } 94.681% { visibility: hidden; } 96.809% { visibility: visible; } 97.872%, 100% { visibility: hidden; } }
-@keyframes jl-2 { 0% { visibility: hidden; } 88.298% { visibility: visible; } 89.362% { visibility: hidden; } 91.489% { visibility: visible; } 92.553% { visibility: hidden; } 94.681% { visibility: visible; } 95.745% { visibility: hidden; } 97.872% { visibility: visible; } 98.936%, 100% { visibility: hidden; } }
-@keyframes jl-3 { 0% { visibility: hidden; } 89.362% { visibility: visible; } 90.426% { visibility: hidden; } 92.553% { visibility: visible; } 93.617% { visibility: hidden; } 95.745% { visibility: visible; } 96.809% { visibility: hidden; } 98.936%, 100% { visibility: visible; } }
-.sc-stroll .jl-1 { animation: jl-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jl-2 { animation: jl-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jl-3 { animation: jl-3 var(--cb-loop) steps(1, end) infinite; }
+/* .jn-n, in 94 ticks: 0x74 0x8 1x1 2x1 3x1 1x1 2x1 3x1 1x1 2x1 3x1 1x1 2x1 3x1 */
+@keyframes jn-1 { 0% { visibility: hidden; } 87.234% { visibility: visible; } 88.298% { visibility: hidden; } 90.426% { visibility: visible; } 91.489% { visibility: hidden; } 93.617% { visibility: visible; } 94.681% { visibility: hidden; } 96.809% { visibility: visible; } 97.872%, 100% { visibility: hidden; } }
+@keyframes jn-2 { 0% { visibility: hidden; } 88.298% { visibility: visible; } 89.362% { visibility: hidden; } 91.489% { visibility: visible; } 92.553% { visibility: hidden; } 94.681% { visibility: visible; } 95.745% { visibility: hidden; } 97.872% { visibility: visible; } 98.936%, 100% { visibility: hidden; } }
+@keyframes jn-3 { 0% { visibility: hidden; } 89.362% { visibility: visible; } 90.426% { visibility: hidden; } 92.553% { visibility: visible; } 93.617% { visibility: hidden; } 95.745% { visibility: visible; } 96.809% { visibility: hidden; } 98.936%, 100% { visibility: visible; } }
+.sc-stroll .jn-1 { animation: jn-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jn-2 { animation: jn-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jn-3 { animation: jn-3 var(--cb-loop) steps(1, end) infinite; }
 /* the high five, 3.2 s: he waits (1), crouches as the hand goes up (2), jumps (3), their hands meet (4), down (5, 6), and both cheer (7) */
 .sc-duoFive { --cb-loop: 3.2s; --cb-t: .4s; }
 /* .fv-n, in 16 ticks: 1x3 2x1 3x1 4x3 5x1 6x1 7x6 */
