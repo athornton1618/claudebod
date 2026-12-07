@@ -20,6 +20,7 @@
   var M = D.meta, S = D.stats, NS = "http://www.w3.org/2000/svg";
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   var CALM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- small tools ----------
@@ -55,7 +56,30 @@
   D.weights.forEach(function (w) { wBy[w.date] = w; });
   D.days.forEach(function (r) { dBy[r.date] = r; });
   var lastDay = D.days[D.days.length - 1];
+  var lastStep = D.days.filter(function (r) { return r.steps != null; }).pop() || null;     // the last day with a step count
   var D0 = dn(M.start), P1END = dn(M.p1End), P2START = dn(M.p2Start), P2LOW = dn(M.p2Low), END = dn(M.end), TODAY = dn(last.date);
+  // "Today" is today where the log is kept, not where the reader is. The data file only changes when he logs, so the
+  // reader's browser works out the date there and sets it against the last weigh-in. Three states:
+  //   in    he has weighed in today: the weight, with the crab on the scale
+  //   doze  not yet today: a sign where the weight goes, and the crab dozing
+  //   web   one or more whole days missed: the sign, and cobwebs, more each day
+  // The page never says why a weigh-in is missing. To see a state, set the clock: ?now=2026-12-08 (a date there), or a
+  // full timestamp, ?now=2026-12-08T06:30:00-05:00.
+  var ZONE = "America/New_York";
+  function homeDay() {
+    var q = /[?&]now=([^&#]+)/.exec(location.search), t = new Date(), v, p = {};
+    if (q) { v = decodeURIComponent(q[1]); if (/^\d{4}-\d\d-\d\d$/.test(v)) return v; if (!isNaN(Date.parse(v))) t = new Date(Date.parse(v)); }
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(t).forEach(function (x) { p[x.type] = x.value; });
+      if (p.year && p.month && p.day) return p.year + "-" + p.month + "-" + p.day;
+    } catch (e) { /* no time-zone data in this browser */ }
+    return new Date(t.getTime() - 5 * 36e5).toISOString().slice(0, 10);                  // Eastern standard time
+  }
+  var NOW = Math.max(TODAY, dn(homeDay())), GAP = NOW - TODAY;                           // days since the last weigh-in, there
+  // A day in the log, named against that date: "yesterday" only when it was. Inside a week it is the day's name, and
+  // past that the date. dayTab() is the word on a card's tab, dayWord() the same thing in a sentence.
+  function dayTab(iso) { var g = NOW - dn(iso); return g <= 0 ? "Today" : g === 1 ? "Yesterday" : g < 7 ? DAYS[new Date(iso + "T00:00:00Z").getUTCDay()] : fmt(iso, "md"); }
+  function dayWord(iso) { var g = NOW - dn(iso); return g <= 0 ? "today" : g === 1 ? "yesterday" : "on " + (g < 7 ? DAYS[new Date(iso + "T00:00:00Z").getUTCDay()] : fmt(iso, "md")); }
   function planAt(d) {
     var i = d - D0; if (i >= 0 && i < D.plan.p1.length) return D.plan.p1[i];
     var j = d - P2START; if (j >= 0 && j < D.plan.p2.length) return D.plan.p2[j];
@@ -121,7 +145,7 @@
   var topStep = stepDays.reduce(function (a, b) { return b.steps > a.steps ? b : a; }, stepDays[0]);
   var nowClass = bmiClass(last.lb);
   var B = {
-    day: S.day, latest: f1(last.lb), latestDate: fmt(last.date), latestLong: fmt(last.date, "long"),
+    day: S.day, latest: f1(last.lb), latestDate: fmt(last.date),
     lost: f1(S.lost), toGoal: f1(toGoal), daysLeft: Math.max(0, daysLeft),
     pace: f1(S.lost / Math.max(1, S.day - 1) * 7),
     vsLine: last.vs == null ? "past the end of the line" : Math.abs(last.vs) < 0.05 ? "exactly on the line" : f1(Math.abs(last.vs)) + " lb " + (last.vs < 0 ? "under" : "over") + " the line",
@@ -135,7 +159,7 @@
     gaps: S.gaps, gapsHeavier: S.gapsHeavier, longGap: D.gaps.length ? Math.max.apply(null, D.gaps.map(function (g) { return g.days; })) : 0,
     histLow: f1(lowPast.lb), histLowDate: fmt(lowPast.iso, "my"), peak: f1(M.peak[1]), peakDate: fmt(M.peak[0], "my"),
     bmi: f1(bmiOf(last.lb)), bmiClass: nowClass.name.toLowerCase(),
-    waist0: f1(tape0.waist), waist: f1(tapeN.waist), neck: f1(tapeN.neck), bfTape: f1(tapeN.bf), tapeDate: fmt(tapeN.date, "md"), heightIn: M.heightIn, bf0: f1(tape0.bf), bfNow: f1(bfNow.bf), fatLost: f1(BFW[0].fat - bfNow.fat), bfEnd: fmt(bfEnd.iso, "mdy"),
+    waist0: f1(tape0.waist), waist: f1(tapeN.waist), neck: f1(tapeN.neck), bfTape: f1(tapeN.bf), tapeWhen: dayWord(tapeN.date) + (NOW - dn(tapeN.date) < 7 ? ", " + fmt(tapeN.date, "md") : ""), heightIn: M.heightIn, bf0: f1(tape0.bf), bfNow: f1(bfNow.bf), fatLost: f1(BFW[0].fat - bfNow.fat), bfEnd: fmt(bfEnd.iso, "mdy"),
     bestKj: kjs.length ? Math.max.apply(null, kjs.map(function (r) { return r.kj; })) : 0,
     pctTotal: Math.round(clamp(S.lost / (M.startLb - M.goal2), 0, 1) * 100), pctP1: Math.round(clamp(S.lost / (M.startLb - M.goal1), 0, 1) * 100),
     lastGrade: lastDay.grade || "–", lastGradeDate: fmt(lastDay.date, "md")
@@ -465,79 +489,194 @@
   });
 
   // =====================================================================
-  // 3 · the ruler: 216 → 162 on the BMI scale, with a crab on it, and the three phases as arrows under it
+  // 3 · the full plan: the ruler from 216 to 162 on the BMI scale, at the head of Execution. Alex and the crab walk
+  //     it from Day 1 to today, then the three phases arrive as arrows under it, each ending on its finish line
   // =====================================================================
   (function () {
     var box = $("tape"); if (!box) return;
     var walker = document.createElement("div"); walker.className = "walker"; box.appendChild(walker);
-    if (window.Crab) window.Crab.mount(walker, "mini", { cls: "is-walking", label: "The crab, standing at " + f1(last.lb) + " lb" });
-    var lastW = 0, g1 = f1(M.goal1).replace(/\.0$/, ""), g2 = Math.round(M.goal2), g3 = Math.round(M.goal3), p1Day = fmt(M.p1End, "md");
-    // what each arrow says, longest first: the drawing takes the first that fits beside its arrow
+    var mark = document.createElement("i"); mark.className = "tape-mark"; box.appendChild(mark);                        // the story starts when this line of the drawing is on screen
+    var duo = window.Crab && window.Crab.scenes.indexOf("miniDuo") >= 0;
+    var wsvg = window.Crab ? window.Crab.mount(walker, duo ? "miniDuo" : "mini", { label: (duo ? "Alex and the crab" : "The crab") + ", standing at " + f1(last.lb) + " lb" }) : null;
+    var SW = wsvg && wsvg.__cb ? wsvg.__cb.w : 46, SH = wsvg && wsvg.__cb ? wsvg.__cb.h : 22;                              // the walkers' drawing, in squares
+    var hiW = M.startLb, loW = M.goal2, at = clamp(last.lb, loW, hiW);
+    var g1 = f1(M.goal1).replace(/\.0$/, ""), g2 = Math.round(M.goal2), g3 = Math.round(M.goal3), p1Day = fmt(M.p1End, "md");
+    // what each arrow says, longest first: the drawing takes the first that fits
     var PH = [
       { a: M.startLb, b: M.goal1, says: [toGoal > 0 ? "down to " + g1 + " by " + p1Day + " · " + f1(toGoal) + " lb to go" : "", "down to " + g1 + " by " + p1Day, g1 + " by " + p1Day, "to " + g1, ""] },
       { a: M.goal1, b: M.goal2, says: ["down to " + g2 + ", ten percent body fat", "down to " + g2 + ", 10% body fat", g2 + ", 10% body fat", "to " + g2, ""] },
       { a: M.goal2, b: M.goal3, says: ["back up to " + g3 + ", adding muscle", "back up to " + g3, "to " + g3, ""] }
     ];
+    // The walk, replayed: where the pair stands on each logged morning. A five-day mean of the weigh-ins (the two ends
+    // are the readings themselves), never stepping back (a bad week is a pause, not a retreat) and never past today,
+    // so the walk ends exactly on the latest weight.
+    var path = W.map(function (w, i) {
+      var r = Math.min(2, i, W.length - 1 - i), sum = 0, k;
+      for (k = i - r; k <= i + r; k++) sum += W[k].lb;
+      return sum / (2 * r + 1);
+    });
+    path.forEach(function (v, i) { path[i] = clamp(Math.max(i ? Math.min(v, path[i - 1]) : v, last.lb), loW, hiW); });
+    // the story, in seconds: a beat on Day 1, the walk to today, then one phase at a time: its arrow runs out (GROW)
+    // and carries its finish line along the scale above it, from where the phase starts to where it ends
+    var T0 = 0.5, T1 = 3.3, TP = [3.8, 4.7, 5.6], GROW = 0.55, TEND = 6.6;
+    var geo = null, lastW = 0, now = CALM ? 1e9 : -1, clock = 0, hopT = 0, held = false;                                 // now: where the story is (-1 = not started, 1e9 = over)
+
     function draw() {
       var Wd = Math.floor(box.clientWidth); if (!Wd || Wd === lastW) return; lastW = Wd;
       var old = box.querySelector("svg.rule"); if (old) box.removeChild(old);
-      var phone = Wd < 560, u = phone ? 2 : 3, pad = phone ? 10 : 24, wh = u * 17, ww = u * 35, top = wh + 8, bedH = phone ? 24 : 26, hiW = M.startLb, loW = M.goal2;
-      var base = top + bedH + 14, pitch = phone ? 15 : 18, r1 = base + (phone ? 12 : 15), H = r1 + pitch * 2 + 8, CH = 6.35;   // CH: the width of a character of the arrows' labels
+      // Three sizes. On a phone the pair's two lines are written over their heads and each phase's words over its
+      // arrow, so everything can be big; from 560 px the words go beside the pair and beside the arrows.
+      var phone = Wd < 560, mid = Wd < 900, u = phone ? (Wd >= 330 ? 3 : 2) : mid ? 4 : 5, pad = phone ? 10 : 28, ww = SW * u, wh = SH * u, cov = phone ? 6 : 8;
+      var big = phone ? 30 : mid ? 40 : 56, small = phone ? 11 : 12, fs = phone ? (Wd >= 350 ? 12 : 11.5) : mid ? 13 : 14, CH = fs * 0.61;   // CH: the width of a character of the arrows' labels
+      var headH = phone ? big * 0.7 + small + 12 : 0, top = headH + wh + cov + 6, bedH = phone ? 40 : mid ? 48 : 56, cell = phone ? 3 : 4;
+      var base = top + bedH + (phone ? 16 : 20), sh = phone ? 4 : 5, pitch = phone ? fs + 25 : mid ? 30 : 34;
+      var r1 = base + (phone ? fs + 19 : 22), H = r1 + pitch * 2 + 12;
       var X = function (lb) { return pad + (hiW - lb) / (hiW - loW) * (Wd - 2 * pad); };
+      var x0 = X(hiW), x1 = X(loW);
       var svg = mk("svg", { class: "rule", viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img",
-        "aria-label": "A ruler from " + hiW + " lb to " + loW + " lb, coloured by BMI class. " + f1(S.lost) + " lb covered so far, " + B.pctTotal + "% of the way; " + f1(last.lb) +
-          " today. Three arrows under it: Phase 1 from " + hiW + " down to " + g1 + " by " + p1Day + ", Phase 2 from " + g1 + " down to " + g2 + " at ten percent body fat, and Phase 3 back up to " + g3 + "." });
-      var at = clamp(last.lb, loW, hiW);
-      svg.appendChild(mk("rect", { x: X(hiW), y: top, width: X(loW) - X(hiW), height: bedH, class: "tape-bg" }));
+        "aria-label": "The full plan on a ruler from " + hiW + " lb to " + loW + " lb, coloured by BMI class. " + f1(S.lost) + " lb covered so far, " + B.pctTotal + "% of the way; " + f1(last.lb) +
+          " lb now, day " + last.n + ". Three arrows under it, each ending at a finish line marked on the ruler: Phase 1 from " + hiW + " down to " + g1 + " by " + p1Day + ", Phase 2 from " + g1 + " down to " + g2 +
+          " at ten percent body fat, and Phase 3 back up to " + g3 + "." });
+      // a finish line is a chequered strip across the scale, a little taller than it; it stays inside the scale at the far end
+      var FW = cell * 3, finAt = function (lb) { return clamp(Math.round(X(lb) - FW / 2), x0, x1 - FW); }, fin = PH.map(function (p) { return finAt(p.b); });
+      svg.appendChild(mk("rect", { x: x0, y: top, width: x1 - x0, height: bedH, class: "tape-bg" }));
       BMI.forEach(function (b) {
         var a = Math.max(loW, b.lo), z = Math.min(hiW, b.hi); if (z <= a) return;
-        var bx = X(z), bw = X(a) - X(z), name = b.name.toUpperCase();
+        var bx = X(z), bw = X(a) - X(z), name = b.name.toUpperCase(), need = name.length * (phone ? 7.15 : 8.2) + (phone ? 1.5 : 8);
         svg.appendChild(mk("rect", { x: bx, y: top, width: bw, height: bedH, class: "bmi " + b.k }));
-        if (bw > name.length * 6.6 + 8) svg.appendChild(mk("text", { x: bx + bw / 2, y: top + (phone ? 13 : 15), class: "lbl-cap", "text-anchor": "middle" }, name));
+        // the class's name goes in the widest stretch of its band that no finish line crosses
+        var cuts = [bx].concat(fin.filter(function (f) { return f + FW > bx && f < bx + bw; }).sort(function (m, n) { return m - n; })), best = null;
+        cuts.forEach(function (c, i) {
+          var from = i ? c + FW + 3 : c, to = i + 1 < cuts.length ? cuts[i + 1] - 3 : bx + bw;
+          if (to - from > need && (!best || to - from > best[1] - best[0])) best = [from, to];
+        });
+        if (best) svg.appendChild(mk("text", { x: (best[0] + best[1]) / 2, y: top + Math.round(bedH * 0.44), class: "lbl-cap tape-cap", "text-anchor": "middle" }, name));
         if (b.hi < hiW) svg.appendChild(mk("line", { x1: bx, x2: bx, y1: top, y2: top + bedH, class: "tk maj" }));
       });
-      svg.appendChild(mk("rect", { x: X(hiW), y: top - 6, width: X(at) - X(hiW), height: 6, class: "tape-cov" }));
-      svg.appendChild(mk("rect", { x: X(hiW), y: top, width: X(loW) - X(hiW), height: bedH, class: "tape-bed" }));
-      var g = svg.appendChild(mk("g", { class: "ax" })), lb;
+      // a rail along the top of the scale for them to walk on, and under it the stretch they have covered, filled in as far as the pin
+      svg.appendChild(mk("rect", { x: x0, y: top - cov - 2, width: x1 - x0, height: 2, class: "tape-rail" }));
+      var cover = svg.appendChild(mk("rect", { x: x0, y: top - cov, width: 0, height: cov, class: "tape-cov" }));
+      var pin = svg.appendChild(mk("rect", { x: x0 - 1, y: top - cov - 2, width: 2, height: cov + 2, class: "tape-pin" }));  // the end of the covered stretch: exactly where he is
+      svg.appendChild(mk("rect", { x: x0, y: top, width: x1 - x0, height: bedH, class: "tape-bed" }));
+      var g = svg.appendChild(mk("g", { class: "ax" })), lb, tk = phone ? [12, 8, 5] : [16, 11, 6];
       for (lb = Math.ceil(loW); lb <= hiW; lb++) {
-        var maj = lb % 10 === 0, mid = lb % 5 === 0;
-        svg.appendChild(mk("line", { x1: X(lb), x2: X(lb), y1: top + bedH, y2: top + bedH - (maj ? 9 : mid ? 6 : 3), class: "tk" + (maj ? " maj" : "") }));
-        if (maj && X(lb) - X(hiW) > 44 && X(loW) - X(lb) > 34) g.appendChild(mk("text", { x: X(lb), y: base, "text-anchor": "middle" }, lb));
+        var maj = lb % 10 === 0, mid5 = lb % 5 === 0;
+        svg.appendChild(mk("line", { x1: X(lb), x2: X(lb), y1: top + bedH, y2: top + bedH - (maj ? tk[0] : mid5 ? tk[1] : tk[2]), class: "tk" + (maj ? " maj" : "") }));
+        if (maj && X(lb) - x0 > 44 && x1 - X(lb) > 34) g.appendChild(mk("text", { x: X(lb), y: base, "text-anchor": "middle" }, lb));
       }
-      g.appendChild(mk("text", { x: X(hiW), y: base, "text-anchor": "start" }, Math.round(hiW)));
-      g.appendChild(mk("text", { x: X(loW), y: base, "text-anchor": "end" }, Math.round(loW)));
-      // the crab stands on today's weight, and says so beside him; where he started is written over the far end
-      var wx = X(at), ly = top - 6 - wh, lw = 96, right = wx + ww / 2 + 7 + lw < Wd, lx = right ? wx + ww / 2 + 7 : wx - ww / 2 - 7;
-      label(svg, lx, ly + (phone ? 14 : 20), f1(last.lb) + " today", "lbl", right ? "start" : "end");
-      label(svg, lx, ly + (phone ? 28 : 36), B.pctTotal + "% of the way", "lbl2", right ? "start" : "end");
-      var day1 = "Day 1 · " + fmt(M.start, "md");
-      if ((right ? wx - ww / 2 : lx - lw) - X(hiW) > day1.length * CH + 10) label(svg, X(hiW), top - 12, day1, "lbl2");
+      g.appendChild(mk("text", { x: x0, y: base, "text-anchor": "start" }, Math.round(hiW)));
+      g.appendChild(mk("text", { x: x1, y: base, "text-anchor": "end" }, Math.round(loW)));
+      var fins = fin.map(function (fx, i) {
+        var grp = svg.appendChild(mk("g", { class: "fin fin-" + (i + 1) })), d = "", r, c, fy = top - cell, rows = Math.ceil((bedH + 2 * cell) / cell);
+        grp.appendChild(mk("rect", { x: fx, y: fy, width: FW, height: rows * cell, class: "fin-bg" }));
+        for (r = 0; r < rows; r++) for (c = 0; c < 3; c++) if ((r + c) % 2 === 0) d += "M" + (fx + c * cell) + " " + (fy + r * cell) + "h" + cell + "v" + cell + "h-" + cell + "z";
+        grp.appendChild(mk("path", { d: d, class: "fin-ink" }));
+        return grp;
+      });
       // the three phases, one arrow each, stacked: out to the first finish line, on to the second, and back up to the third
-      PH.forEach(function (p, i) {
+      var phases = PH.map(function (p, i) {
         var y = r1 + i * pitch, xa = X(p.a), xb = X(p.b), d = xb > xa ? 1 : -1, grp = svg.appendChild(mk("g", { class: "ph ph-" + (i + 1) + (d < 0 ? " ph-back" : "") }));
-        grp.appendChild(mk("line", { x1: xa, x2: xa, y1: i ? y - pitch : base + 4, y2: y, class: "ph-drop" }));               // down from the scale, or from the arrow before
-        var arrow = grp.appendChild(mk("g", { class: "ph-a" }));
-        arrow.appendChild(mk("rect", { x: Math.min(xa, xb - d * 6), y: y - 1.5, width: Math.abs(xb - d * 6 - xa), height: 3, class: "ph-shaft" }));
-        arrow.appendChild(mk("rect", { x: xa - 1.5, y: y - 5, width: 3, height: 10, class: "ph-shaft" }));
-        arrow.appendChild(mk("path", { d: "M" + xb + " " + y + "L" + (xb - d * 8) + " " + (y - 6) + "V" + (y + 6) + "Z", class: "ph-head" }));
-        // the label goes in the empty half of its row: after the first arrow's head, before the start of the other two
-        var after = i === 0, room = after ? Wd - 2 - (xb + 9) : Math.min(xa, xb) - 9 - 2, name = "Phase " + (i + 1), say = "";
-        for (var k = 0; k < p.says.length; k++) {
-          var t = p.says[k]; if (!t && k < p.says.length - 1) continue;                                                     // a long form with nothing to say (no pounds left to go)
-          say = t; if ((name.length + (t ? t.length + 3 : 0)) * CH <= room) break;
+        var yPrev = i ? y - pitch : base + 5;
+        if (i || !phone) grp.appendChild(mk("line", { x1: xa, x2: xa, y1: yPrev, y2: y, class: "ph-drop" }));                 // down from the scale, or from the arrow before
+        // the arrow: a bar at its start, a shaft that stretches from there and a head that flies out on the end of it (--fly: how far back the head starts)
+        grp.appendChild(mk("rect", { x: xa - 2, y: y - sh / 2 - 4, width: 4, height: sh + 8, class: "ph-bar" }));
+        grp.appendChild(mk("rect", { x: Math.min(xa, xb - d * 8), y: y - sh / 2, width: Math.abs(xb - d * 8 - xa), height: sh, class: "ph-shaft" }));
+        grp.appendChild(mk("path", { d: "M" + xb + " " + y + "L" + (xb - d * 11) + " " + (y - sh / 2 - 5) + "V" + (y + sh / 2 + 5) + "Z", class: "ph-head", style: "--fly:" + Math.round(xa + d * 11 - xb) + "px" }));
+        // its words: the longest of its forms that the drawing has room for
+        var name = "Phase " + (i + 1), say = "", pick = function (ok) {
+          for (var k = 0; k < p.says.length; k++) {
+            var t = p.says[k]; if (!t && k < p.says.length - 1) continue;                                                   // a long form with nothing to say (no pounds left to go)
+            say = t; if (ok((name.length + (t ? t.length + 3 : 0)) * CH)) return;
+          }
+        };
+        var lo = Math.min(xa, xb), hi = Math.max(xa, xb), tx;
+        if (phone) {
+          // over the arrow: from the arrow's start to the right edge if they fit there, otherwise from the left edge to its far end
+          var start = true;
+          pick(function (w) { start = lo - 2 + w <= Wd - 2; return start || hi + 2 - w >= 2; });
+          tx = mk("text", { x: start ? lo - 2 : hi + 2, y: y - sh / 2 - 9, class: "ph-t halo", "text-anchor": start ? "start" : "end", style: "font-size:" + fs + "px" });
+        } else {
+          // beside the arrow, in the empty half of its row: after the first arrow's head, before the start of the other two
+          var after = i === 0;
+          pick(function (w) { return w <= (after ? Wd - 2 - (xb + 12) : lo - 12 - 2); });
+          tx = mk("text", { x: after ? xb + 12 : lo - 12, y: y + fs / 3, class: "ph-t halo", "text-anchor": after ? "start" : "end", style: "font-size:" + fs + "px" });
         }
-        var tx = mk("text", { x: after ? xb + 9 : Math.min(xa, xb) - 9, y: y + 3.5, class: "ph-t halo", "text-anchor": after ? "start" : "end" });
         tx.appendChild(mk("tspan", { class: "ph-n" }, name));
         if (say) tx.appendChild(mk("tspan", null, " · " + say));
         grp.appendChild(tx);
+        return grp;
       });
-      walker.style.width = ww + "px"; walker.style.left = wx + "px"; walker.style.top = ly + "px";
+      // what is written over the ruler: where it started, and by the walkers the weight and the day they have reached
+      var noteY = top - cov - 8, day1 = ["Day 1 · " + fmt(M.start, "md"), "Day 1"];
+      var d1 = label(svg, x0, noteY, day1[0], "lbl2"), say1 = label(svg, 0, 0, "", "tw"), say2 = label(svg, 0, 0, "", "lbl2 tape-say");
+      say1.style.fontSize = big + "px"; say2.style.fontSize = small + "px";
+      walker.style.width = ww + "px"; walker.style.top = (top - cov - 2 - wh) + "px";
       box.insertBefore(svg, walker);
+      geo = { X: X, Wd: Wd, pad: pad, u: u, ww: ww, phone: phone, big: big, small: small, cover: cover, pin: pin, fins: fins, phases: phases, d1: d1, day1: day1,
+        from: PH.map(function (p, i) { return finAt(p.a) - fin[i]; }),                                                    // how far from its place each finish line sets out
+        say1: say1, say2: say2, y1: phone ? big * 0.7 + 2 : noteY - small - 8, y2: phone ? big * 0.7 + small + 6 : noteY };
+      pose(now);
+    }
+
+    // the whole figure at second t of the story. Everything that moves is set from here, so a redraw at a new width,
+    // the replay and the finished picture are all the same code
+    function pose(t) {
+      var o = geo; if (!o) return;
+      var n = W.length - 1, k = n > 0 ? clamp((t - T0) / (T1 - T0), 0, 1) : 1, f = k * n, i = Math.floor(f), j = Math.min(n, i + 1), there = k >= 1;
+      var lb = there ? at : path[i] + (path[j] - path[i]) * (f - i), day = W[Math.round(f)], x0 = o.X(hiW), x = Math.round(o.X(lb));
+      o.cover.setAttribute("width", Math.max(0, x - x0)); o.pin.setAttribute("x", x - 1);
+      // the walkers' frame slides along with them, its left edge on the start and its right edge on the far end, so it never leaves the ruler
+      var left = Math.round((x - o.pad) / (o.Wd - 2 * o.pad) * (o.Wd - o.ww) / o.u) * o.u;
+      walker.style.left = left + "px";
+      if (wsvg) wsvg.classList.toggle("is-walking", t > T0 && !there);
+      var l1 = (there ? f1(last.lb) + " lb now" : f1(day.lb) + " lb").toUpperCase();
+      var l2 = there ? "Day " + last.n + " · " + B.pctTotal + "% of the way" : "Day " + day.n + " · " + fmt(day.date, "md");
+      var lw = Math.max(l1.length * o.big * 0.44, l2.length * o.small * 0.61), right = true, lx, edge;
+      if (o.phone) {                                                    // over their heads, as near the middle of the pair as the edges allow
+        lx = clamp(left + o.ww / 2, lw / 2 + 2, o.Wd - lw / 2 - 2); edge = left;
+        [o.say1, o.say2].forEach(function (e) { e.setAttribute("text-anchor", "middle"); });
+      } else {                                                          // beside them: on their right while there is room
+        right = left + o.ww + 10 + lw < o.Wd; lx = right ? left + o.ww + 10 : left - 10; edge = right ? left : lx - lw;
+        [o.say1, o.say2].forEach(function (e) { e.setAttribute("text-anchor", right ? "start" : "end"); });
+      }
+      [[o.say1, l1, o.y1], [o.say2, l2, o.y2]].forEach(function (r) {
+        if (r[0].textContent !== r[1]) r[0].textContent = r[1];
+        r[0].setAttribute("x", lx); r[0].setAttribute("y", r[2]);
+      });
+      // "Day 1" is written over the start once the walkers (and their words, when those are on their left) are clear of it: with the date if there is room
+      var room = edge - x0 - 10, d1 = room > o.day1[0].length * 6.7 ? o.day1[0] : room > o.day1[1].length * 6.7 ? o.day1[1] : "";
+      if (o.d1.textContent !== d1) o.d1.textContent = d1;
+      // each phase: its arrow from TP, its finish line carried along the scale in step with the arrow's head (eleven steps), and planted when they get there
+      o.phases.forEach(function (g, q) { g.classList.toggle("on", t >= TP[q]); });
+      o.fins.forEach(function (g, q) {
+        var p = (t - TP[q]) / GROW, go = p >= 0 && p < 1;
+        g.classList.toggle("go", go); g.classList.toggle("on", p >= 1);
+        g.setAttribute("transform", go ? "translate(" + Math.round(o.from[q] * (1 - Math.floor(p * 11) / 11)) + " 0)" : "");
+      });
+    }
+    function finish() { clearInterval(clock); clock = 0; now = 1e9; pose(now); box.classList.add("done"); }
+    function play() {
+      clearInterval(clock); clearTimeout(hopT); box.classList.remove("done"); walker.classList.remove("hop");
+      var t0 = Date.now(), hopped = false;
+      now = 0; pose(0);
+      clock = setInterval(function () {
+        now = (Date.now() - t0) / 1000;
+        if (now >= TEND) return finish();
+        pose(now);
+        if (!hopped && now >= T1) { hopped = true; walker.classList.add("hop"); hopT = setTimeout(function () { walker.classList.remove("hop"); }, 600); }   // they are at today: a small jump
+      }, 40);
     }
     if ("ResizeObserver" in window) new ResizeObserver(draw).observe(box); else window.addEventListener("resize", draw);
     draw();
-    // the arrows are drawn one after another when the ruler is first on screen, and never again (a resize redraws them finished)
-    arrive(box, function (b) { b.classList.add("in"); setTimeout(function () { b.classList.add("done"); }, 2600); });
+    window.addEventListener("beforeprint", finish);
+    // for checking the drawing: the figure held as it stands t seconds into the story
+    box.__story = { T0: T0, T1: T1, TP: TP, GROW: GROW, TEND: TEND };
+    box.__at = function (t) { held = true; clearInterval(clock); clock = 0; now = t; box.classList.toggle("done", t >= TEND); pose(t); return t; };
+    if (CALM) { box.classList.add("done"); return; }
+    // the story plays once, when the ruler is first on screen; the button plays it again
+    var again = $("planReplay");
+    if (again) { again.hidden = false; again.addEventListener("click", function () { held = false; play(); }); }
+    arrive(mark, function () { if (!held) play(); });
   })();
 
   // =====================================================================
@@ -757,54 +896,60 @@
   });
 
   // =====================================================================
-  // 8 · today, the milestones
+  // 8 · today, the averages, the milestones
   // =====================================================================
   (function () {
     var box = $("latest"); if (!box) return;
-    // Kept spare on purpose: the weight, its seven-day average, and the last full day as four numbers and a grade.
-    // Each number has a small picture that acts it out (crab.js): a drumstick, a shaker, an arrow, a shoe.
-    var ch = last.lb - prev.lb, newLow = last.lb <= S.low, t = lastDay, over = t.deficit < 0;
-    function fact(id, v, unit, name, say) {
-      return "<li" + (v == null ? ' class="is-off"' : "") + '><span class="df-i" id="' + id + '" aria-hidden="true"></span><b class="df-v">' +
-        (v == null ? '<span aria-hidden="true">–</span>' : "<span>" + int(v) + "</span>" + (unit ? '<small aria-hidden="true">' + unit + "</small>" : "")) +
-        '</b><span class="df-k" aria-hidden="true">' + name + '</span><span class="vh">' + say + "</span></li>";   // read aloud: the number, then what it counts
-    }
-    var facts = fact("fEat", t.intake, "", "Eaten", "calories eaten") + fact("fPro", t.protein, "g", "Protein", t.protein == null ? "Protein not reported" : "grams of protein") +
-      fact("fDef", Math.abs(t.deficit), "", over ? "Surplus" : "Deficit", over ? "calories over what he burned" : "calories under what he burned") +
-      fact("fStep", t.steps, "", "Steps", t.steps == null ? "Steps not reported" : "steps");
-    var gk = t.grade ? t.grade.charAt(0).replace("F", "D") : "x";
+    var ch = last.lb - prev.lb, newLow = last.lb <= S.low, happy = ch < 0 || newLow;
+    var state = GAP < 1 ? "in" : GAP === 1 ? "doze" : "web", missed = GAP - 1, dayN = last.n + GAP, iso = isoOf(NOW);
     // the day, as a small page-a-day calendar: yesterday's sheet is on top until it is on screen, then it is torn off
-    var yday = isoOf(dn(last.date) - 1);
-    function sheet(n, iso) { return '<span class="cal-n">' + n + '</span><span class="cal-d">' + fmt(iso, "md") + "</span>"; }
-    var cal = '<div class="cal" role="img" aria-label="Day ' + last.n + ": " + fmt(last.date, "long") + '"><span class="cal-top" aria-hidden="true">Day</span>' +
-      '<span class="cal-page" aria-hidden="true">' + sheet(last.n, last.date) + "</span>" +
-      (last.n > 1 ? '<span class="cal-page cal-old" aria-hidden="true">' + sheet(last.n - 1, yday) + "</span>" : "") + "</div>";
-    function stat(k, v, icon) {
-      return '<p class="stat"><span class="stat-k">' + k + '</span><b class="stat-v">' + (icon ? '<span class="down-i" id="downIcon" aria-hidden="true"></span>' : "") +
-        '<span' + (icon ? ' class="down-n"' : "") + ">" + v + "</span><small>lb</small></b></p>";
+    function sheet(n, d) { return '<span class="cal-n">' + n + '</span><span class="cal-d">' + fmt(d, "md") + "</span>"; }
+    var cal = '<div class="cal" role="img" aria-label="Day ' + dayN + ": " + fmt(iso, "long") + '"><span class="cal-top" aria-hidden="true">Day</span><span class="cal-body" aria-hidden="true">' +
+      '<span class="cal-page">' + sheet(dayN, iso) + "</span>" + (dayN > 1 ? '<span class="cal-page cal-old">' + sheet(dayN - 1, isoOf(NOW - 1)) + "</span>" : "") + "</span></div>";
+    function stat(cls, k, v, count) {
+      return '<p class="stat ' + cls + '"><span class="stat-k">' + k + '</span><b class="stat-v"><span' + (count ? ' class="count"' : "") + ">" + v + "</span><small>lb</small></b></p>";
     }
-    // the day on a small calendar at the left; beside it the weight first, with the crab on the scale, and two smaller figures under it
-    box.innerHTML = '<div class="entry"><p class="entry-k" aria-hidden="true">Today</p>' + cal + '<div class="entry-top"><div class="wt">' + f1(last.lb) +
-      '<small>lb</small></div><span class="entry-crab" id="scaleCrab"></span></div>' +
-      '<div class="entry-stats">' + (S.lost > 0 ? stat("Down since Day&nbsp;1", f1(S.lost), true) : "") +
-      (last.avg7 != null ? stat("7-day average", f1(last.avg7)) : "") + "</div></div>" +
-      '<div class="tally"><div class="tally-h"><h3>Last full day<span>' + fmt(t.date) + " · " + esc(t.kind) + '</span></h3><p class="gtag ' + gk + '">' +
-      (t.grade ? "Grade: <b>" + esc(t.grade) + "</b>" : "Not graded") + '</p></div><ul class="dayfacts">' + facts + "</ul></div>";
-    var happy = ch < 0 || newLow;
-    each(".dayfacts .df-v > span, .down-n", function (n) { arrive(n, countUp); });
-    arrive(box, function (b) { b.classList.add("in"); });
-    each(".cal-d", function (d) { arrive(d, function () { d.parentNode.parentNode.classList.add("go"); }); });   // the calendar's last line is on screen: yesterday's sheet can go
+    // where the weight goes: the weight, or a sign
+    var main = state === "in" ? '<div class="wt">' + f1(last.lb) + "<small>lb</small></div>"
+      : '<p class="sign">' + (state === "doze" ? "<b>Alex hasn&rsquo;t weighed in yet</b><span>Still probably asleep</span>"
+        : "<b>No <i>weigh-in</i> since <i>" + fmt(last.date, "md") + "</i></b><span>" + missed + (missed === 1 ? " day" : " days") + " missed</span>") + "</p>";
+    // what stands beside it: the seven-day average, or the last weigh-in there was
+    var second = state === "in" ? (last.avg7 != null ? stat("s2", "7-day average", f1(last.avg7)) : "")
+      : stat("s2", state === "doze" ? "Yesterday" : "Last weigh-in", f1(last.lb));
+    // the averages since Day 1, each over the days that have the number: steps on the days with a count, calories and
+    // protein on the days he reported (an assumed day is the plan's meals, not a meal), the deficit on every tallied day
+    var avgDef = S.deficit / Math.max(1, S.tallied), over = avgDef < 0;
+    function fact(id, v, unit, name, say) {
+      return '<li title="' + say + '"><span class="df-i" id="' + id + '" aria-hidden="true"></span><b class="df-v"><span>' + int(v) + '</span></b>' +
+        '<span class="df-k" aria-hidden="true"><i>' + unit + "</i>" + name + '</span><span class="vh">' + say + "</span></li>";   // read aloud: the number, then what it counts
+    }
+    var facts = fact("fStep", S.avgSteps, "steps", "walked", "steps a day, on the " + S.stepDays + " days with a step count") +
+      fact("fEat", S.avgIntake, "kcal", "eaten", "calories eaten a day, on the " + S.reported + " days he reported") +
+      fact("fPro", S.avgProtein, "grams", "protein", "grams of protein a day, on the " + S.proteinN + " days he reported it") +
+      fact("fDef", Math.abs(avgDef), "kcal", over ? "surplus" : "deficit", "calories a day " + (over ? "over" : "under") + " what he burned, on all " + S.tallied + " days tallied");
+    box.innerHTML = '<div class="tod is-' + state + '"><p class="tod-k" aria-hidden="true">Today</p><div class="tod-in">' + cal + main +
+      '<span class="tod-crab" id="scaleCrab"></span>' + (S.lost > 0 ? stat("s1", "Down since Day&nbsp;1", f1(S.lost), true) : "") + second + "</div></div>" +
+      '<div class="avgs"><h3 class="avgs-k">Averages since Day&nbsp;1</h3><ul class="dayfacts">' + facts + "</ul></div>";
+    each(".dayfacts .df-v > span, .stat-v .count", function (n) { arrive(n, countUp); });
+    each(".cal-d", function (d) { arrive(d, function () { box.querySelector(".cal").classList.add("go"); }); });   // the calendar's last line is on screen: yesterday's sheet can go
     if (window.Crab) {
-      [["fEat", "chicken"], ["fPro", "shake"], ["fDef", "arrow", over ? "up" : "down"], ["fStep", "shoe"]].forEach(function (f) {
-        var el = $(f[0]); if (el) window.Crab.mount(el, f[1], { value: f[2], max: 4, cls: el.parentNode.className });
-      });
-      if ($("downIcon")) window.Crab.mount($("downIcon"), "arrow", { value: "down", max: 2 });
-      window.Crab.mount($("scaleCrab"), "scale", { value: f1(last.lb), happy: happy, label: "The crab on a scale reading " + f1(last.lb) + (happy ? ", pleased" : "") });
+      var PICS = [["fStep", "shoe"], ["fEat", "chicken"], ["fPro", "shake"], ["fDef", "arrow", over ? "up" : "down"]];
+      PICS.forEach(function (f) { var el = $(f[0]); if (el) window.Crab.mount(el, f[1], { value: f[2], max: 4 }); });
+      if (state === "in") window.Crab.mount($("scaleCrab"), "scale", { value: f1(last.lb), happy: happy, label: "The crab on a scale reading " + f1(last.lb) + (happy ? ", pleased" : "") });
+      else if (state === "doze") window.Crab.mount($("scaleCrab"), "doze", { label: "The crab, dozing off" });
+      else window.Crab.mount($("scaleCrab"), "cobweb", { value: missed, label: "The crab looking around nervously, among cobwebs" });
       window.Crab.mount($("dayScale"), "scale", { value: f1(last.lb), happy: happy, h: 30, label: "The crab on a scale" });
-      if ($("slate")) arrive($("slate"), function (el) { el.classList.add("in"); });   // the chalk goes on when the board is first on screen
-      window.Crab.mount($("tapeCrab"), "tape", { value: B.waist, happy: tapeN.waist < tape0.waist, max: 5,
-        label: "The crab unrolls a tape measure, pulls it round its middle and reads " + B.waist + " inches" });
     }
+    if ($("slate")) arrive($("slate"), function (el) { el.classList.add("in"); });     // the chalk goes on when the board is first on screen
+    // one picture acts at a time, in turn (each for about one round of its own loop), so the tile moves without four
+    // loops running against the scene beside the title
+    var lis = box.querySelectorAll(".dayfacts li"), LEN = [3960, 6400, 4400, 5200], turn = -1;
+    function act() {
+      if (document.hidden) return setTimeout(act, 2000);
+      turn = (turn + 1) % lis.length; lis[turn].classList.add("play");
+      setTimeout(function () { lis[turn].classList.remove("play"); setTimeout(act, 1600); }, LEN[turn]);
+    }
+    if (!CALM && lis.length === LEN.length) arrive(box.querySelector(".avgs"), function () { setTimeout(act, 1100); });
   })();
   // the Phase 1 timeline: the milestones that fall inside the phase, oldest first, then today, then the finish
   (function () {
@@ -903,6 +1048,16 @@
   // ---------- the crab, everywhere else ----------
   if (window.Crab) {
     var gc = $("gradeCrab"); if (gc) window.Crab.mount(gc, "grade", { value: lastDay.grade || "A", h: 30, label: "The crab holding up the latest grade, " + (lastDay.grade || "none") });
+    // two of the pictures carry his latest numbers: the tape reads his waist out, and the step counter reaches the day's count
+    var tapeEl = document.querySelector(".bf-crab [data-crab]"), walkEl = document.querySelector("#recStep [data-crab]");
+    if (tapeEl) {
+      tapeEl.setAttribute("data-value", f1(tapeN.waist));
+      tapeEl.setAttribute("data-label", "The crab pulls a tape measure round Alex\u2019s waist and reads it out: " + f1(tapeN.waist) + " inches");
+    }
+    if (walkEl && lastStep) {
+      walkEl.setAttribute("data-value", lastStep.steps);
+      walkEl.setAttribute("data-label", "Alex and the crab out walking. The crab carries the step counter, and it reaches " + int(lastStep.steps));
+    }
     window.Crab.auto();
   }
   // captions that quote the logs
@@ -914,7 +1069,6 @@
     set("capPress", inc && inc.load + " · " + inc.reps);
     set("capPull", pu && pu.reps);
     set("capBike", B.bestKj ? "best " + B.bestKj + " kJ" : "");
-    set("capWalk", B.avgSteps + " a day");
   })();
 
   // =====================================================================
@@ -1015,8 +1169,9 @@
     range: function (a, b) { return b <= 0 ? "Surplus of " + int(-b + 1) + " to " + int(-a) + " kcal" : "Deficit of " + int(Math.max(0, a)) + " to " + int(b - 1) + " kcal"; } });
   bricks("hSteps", { name: "Steps", bin: 2500, steps: [2500, 5000, 10000], up: true, unit: "", value: function (r) { return r.steps; }, num: int, fmt: function (v) { return int(v); },
     tick: function (v) { return v ? v / 1000 + "k" : "0"; }, ref: 5000, refName: "5,000", range: function (a, b) { return span(a, b, "steps"); } });
-  // the four cards flip together: typical, best, worst, every few seconds, from the moment the section is reached. A press on a
-  // button picks that flag on every card and holds it for a while. With motion off nothing flips, and the buttons still work.
+  // the four cards flip together: typical, best, worst, every few seconds, from the moment the first of them is reached (three
+  // stand in Food and one in Steps). A press on a button picks that flag on every card and holds it for a while. With motion
+  // off nothing flips, and the buttons still work.
   (function () {
     var cards = document.querySelectorAll(".hcard"); if (!cards.length) return;
     var ORDER = ["typ", "best", "worst"], at = 0, hold = 0;
@@ -1029,8 +1184,100 @@
     if (window.Crab) [["hProteinIcon", "shake"], ["hIntakeIcon", "chicken"], ["hDeficitIcon", "arrow", "down"], ["hStepsIcon", "shoe"]].forEach(function (f) {
       if ($(f[0])) window.Crab.mount($(f[0]), f[1], { value: f[2], max: 4 });
     });
-    if (!CALM) arrive(cards[0].parentNode, function () {
-      setInterval(function () { if (document.hidden || Date.now() < hold) return; show(ORDER[(at + 1) % ORDER.length]); }, 2800);
+    var turning = false;
+    if (!CALM) each(".hcard", function (c) {
+      arrive(c, function () {
+        if (turning) return; turning = true;
+        setInterval(function () { if (document.hidden || Date.now() < hold) return; show(ORDER[(at + 1) % ORDER.length]); }, 2800);
+      });
+    });
+  })();
+
+  // =====================================================================
+  // 12 · the most recent day, at the head of Food, Workouts and Steps
+  // =====================================================================
+  // Each of the three opens with the latest day there is for it (.recent in index.html): the last tallied day's food,
+  // the last session in the gym, the last day with a step count. (Body fat's is the blackboard: the last tape, worked
+  // through the formula.) The tab names the day against today's date where the log is kept. The notepad shows what the
+  // log says for that day, a line to each part of it; a day can arrive without a note, and then the card is the scene
+  // and the numbers, and says nothing about it.
+  function clauses(text) {                                   // "a (b; c); d; e" → ["a (b; c)", "d", "e"]
+    var out = [], depth = 0, cur = "", i, ch;
+    text = String(text || "");
+    for (i = 0; i < text.length; i++) {
+      ch = text.charAt(i);
+      if (ch === "(") depth++; else if (ch === ")") depth = Math.max(0, depth - 1);
+      if (ch === ";" && !depth) { out.push(cur); cur = ""; } else cur += ch;
+    }
+    out.push(cur);
+    return out.map(function (t) { return t.replace(/^\s+|\s+$/g, ""); }).filter(function (t) { return t; });
+  }
+  function recent(id, iso, o) {
+    var box = $(id); if (!box) return;
+    function put(k, html) { var n = box.querySelector('[data-r="' + k + '"]'); if (n) n.innerHTML = html; return n; }
+    var pad = o.pad || [], body;
+    put("tab", dayTab(iso)); put("title", o.title); put("tag", o.tag || ""); put("side", o.side);
+    put("when", fmt(iso) + " &middot; " + (o.also ? esc(o.also) : "Day " + (dn(iso) - D0 + 1)));        // the date, and the day's number or the session's name
+    body = put("body", pad.length ? '<p class="pad-k">The crab&rsquo;s notes</p><ul>' + pad.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "");
+    if (body) body.hidden = !pad.length;
+    Array.prototype.forEach.call(box.querySelectorAll(".rc-v .count"), function (n) { arrive(n, countUp); });
+    arrive(box, function () { box.classList.add("in"); });                                // the tag is stamped on as the card comes up
+  }
+  function figure(v, unit, name, against, cls) {             // one number: what it is in, what it counts, what it is set against
+    return "<li" + (cls ? ' class="' + cls + '"' : "") + '><b class="rc-v"><span class="count">' + v + '</span></b><span class="rc-u"><i>' + unit + "</i> " + name + "</span>" +
+      (against ? '<span class="rc-c">' + against + "</span>" : "") + "</li>";
+  }
+  function stamp(cls, text, title) { return '<p class="gtag ' + cls + '"' + (title ? ' title="' + esc(title) + '"' : "") + "><b>" + esc(text) + "</b></p>"; }
+  // food: the last tallied day. Eaten against what the day burned, protein against the floor, the deficit against the plan's
+  (function () {
+    var r = lastDay; if (!r || !$("recFood")) return;
+    var burned = (r.base || 0) + (r.burn || 0), over = r.deficit < 0, graded = r.grade && r.grade !== "–";
+    recent("recFood", r.date, {
+      title: "What Alex ate",
+      tag: graded ? stamp(r.grade.charAt(0).replace("F", "D"), "Grade " + r.grade, r.sub) : stamp("x", r.assumed ? "Assumed" : "Not graded"),
+      side: '<ul class="rc-facts">' +
+        figure(int(r.intake), "kcal", r.assumed ? "assumed" : "eaten", burned ? "burned " + int(burned) : "") +
+        figure(r.protein == null ? "–" : int(r.protein), "grams", "protein", r.protein == null ? "not reported" : "floor 165") +
+        figure(int(Math.abs(r.deficit)), "kcal", over ? "surplus" : "deficit", r.plan ? "plan " + int(r.plan) : r.plan === 0 ? "plan: even" : "", over ? "neg" : "") + "</ul>",
+      pad: clauses(r.note)
+    });
+  })();
+  // workouts: the last session, movement by movement
+  (function () {
+    var s = D.lifts[D.lifts.length - 1]; if (!s || !$("recLift")) return;
+    function load(mv) {
+      var l = String(mv.load == null ? "" : mv.load), m;
+      if (/^BW$/i.test(l)) return "bodyweight";
+      if ((m = /^BW\+(\d+(?:\.\d+)?)$/i.exec(l))) return "bodyweight +" + m[1] + " lb";
+      if ((m = /^(\d+(?:\.\d+)?)s$/.exec(l))) return m[1] + " lb/hand";
+      return /^\d+(\.\d+)?$/.test(l) ? l + " lb" : l;
+    }
+    function best(mv) {                                      // heavier than every session before it; on the bar, more in one set
+      var a = (byMove[mv.m] || []).filter(function (e) { return e.date < s.date; }), now, was;
+      if (!a.length) return false;
+      if (/^BW$/i.test(mv.load || "")) { now = bestSet(mv.reps) || 0; was = Math.max.apply(null, a.map(function (e) { return bestSet(e.reps) || 0; })); return mv.m === "Pull-up" && now > was; }
+      return mv.lb > Math.max.apply(null, a.map(function (e) { return e.lb || 0; }));
+    }
+    var any = false, rows = s.moves.map(function (mv) {
+      var b = best(mv); any = any || b;
+      return '<tr class="' + (b ? "is-best" : "") + (mv.note ? " has-nt" : "") + '"><th scope="row">' + esc(mv.m) + "</th><td>" + esc(load(mv)) + "</td><td>" +
+        esc(String(mv.reps || "").replace(/(\d)x(\d)/g, "$1×$2")) + (b ? '<span class="vh"> (his best yet)</span>' : "") + "</td></tr>" +
+        (mv.note ? '<tr class="nt"><td colspan="3">' + esc(mv.note) + "</td></tr>" : "");
+    }).join("");
+    recent("recLift", s.date, {
+      title: "What Alex lifted", also: s.session,
+      side: '<table class="rc-moves"><tbody>' + rows + "</tbody></table>" + (any ? '<p class="rc-key" aria-hidden="true">' + glyph("best") + "his best yet</p>" : ""),
+      pad: s.note ? [s.note] : []
+    });
+  })();
+  // steps: the last day with a count, and what the count earned (the same sum as the chart's tooltip)
+  (function () {
+    var r = lastStep;
+    if (!r || !$("recStep")) return;
+    recent("recStep", r.date, {
+      title: "How far Alex walked",
+      side: '<ul class="rc-facts f2">' + figure(int(r.steps), "steps", "walked", "his average " + int(S.avgSteps)) +
+        figure(int(Math.max(0, (r.steps - 5000) * 0.045)), "kcal", "credited", "past 5,000 steps") + "</ul>"
     });
   })();
 
@@ -1040,6 +1287,9 @@
   (function () {
     var bar = $("bar"); if (!bar) return;
     var stops = [], root = document.documentElement, cur = null, curPart = null, busyT = 0, SETS = 6;
+    // the crab's sets: 1 press, 2 squat, 3 jumping jacks, 4 jump rope, 5 pull-ups, 6 a run. A section takes the next one in
+    // turn unless it is named here: Workouts gets the press and Steps the run, and their neighbours keep clear of both.
+    var ACT = { food: 4, workouts: 1, steps: 6, body: 2, logs: 3, take: 5 };
     each("#bar a[href^='#']", function (a) {
       var id = a.getAttribute("href").slice(1), el = document.getElementById(id), strip = a.closest ? a.closest("[data-for]") : null;
       if (el && id !== "top") stops.push({ a: a, el: el, id: id, part: strip ? strip.getAttribute("data-for") : a.getAttribute("data-part"), sub: !!strip });
@@ -1057,7 +1307,7 @@
       var id = best ? best.id : "", part = best ? best.part : "";
       if (id === cur) return;
       cur = id;
-      if (crab) crab.setAttribute("data-act", best ? stops.indexOf(best) % SETS + 1 : 1);                          // each section has its own exercise
+      if (crab) crab.setAttribute("data-act", best ? ACT[best.id] || stops.indexOf(best) % SETS + 1 : 1);          // each section has its own exercise
       stops.forEach(function (s) {
         var on = s.sub ? s.id === id : s.part === part;                                                             // a part's tab stays lit all the way through it
         s.a.classList.toggle("is-here", on);

@@ -61,12 +61,6 @@ button { -webkit-tap-highlight-color: transparent; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 h1, h2, .sec-t, .pix { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; margin: 0; }
 
-/* ---------- mast ---------- */
-.mast { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 20px; padding-block: 8px 6px; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-.mast a { text-decoration: none; display: inline-flex; align-items: center; min-height: 32px; }
-.mast a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--crab); }
-.mast .built { color: var(--muted); }
-
 /* ---------- a stage: the crab on a floor line, with a caption under it ---------- */
 .stage { display: flex; align-items: flex-end; gap: 0 14px; border-bottom: 3px solid var(--iron); }
 .stage > * { flex: 1 1 0; min-width: 0; }
@@ -75,10 +69,12 @@ h1, h2, .sec-t, .pix { font-family: var(--display); font-weight: 400; text-trans
 .cap span { overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- hero ---------- */
-/* The top of the page is one block, above the bar: the title beside the logo, the line that says what this is, and
-   today. On a desk the title is one line with the crab at the right-hand end; on a phone it is two lines with the
-   crab in the space beside "Bod". The title is sized off the window so that the crab keeps three pixels a square. */
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kick crab" "title crab" "dek crab"; column-gap: 44px; align-items: end; padding-block: 8px 0; }
+/* The top of the page is one block, above the bar: the title, Alex and the crab beside it (one slot that takes turns
+   through their scenes, crab.js), the line that says what this is, and under them today and the averages. On a desk
+   the title is one line with the scene at its right. To 760 px it is two lines, CLAUDE over BOD, sized off the
+   window so that the scene beside it keeps whole pixels: two a square under 375 px, three to 499, four from there,
+   five on a wide desk (the rules for a narrow window are at the end of this file, "the top of the page"). */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kick duo" "title duo" "dek duo"; column-gap: 44px; align-items: end; padding-block: 20px 0; }
 .kicker { grid-area: kick; font-family: var(--mono); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 8px; }
 @media (max-width: 560px) { .kicker { white-space: nowrap; } .kicker .wide { display: none; } }   /* one line on a phone: the short form */
 @media (max-width: 350px) { .kicker { font-size: 11.5px; letter-spacing: .05em; } }
@@ -86,7 +82,8 @@ h1 { grid-area: title; font-size: clamp(86px, 12vw, 152px); line-height: .74; ma
 h1 span { display: inline-block; }
 h1 .bod { color: var(--crab); }
 .dek { grid-area: dek; font-size: clamp(17px, 1.75vw, 20px); line-height: 1.4; max-width: 37rem; margin: 14px 0 0; }
-.hero-crab { grid-area: crab; width: clamp(235px, 23vw, 282px); }
+.hero-duo { grid-area: duo; width: 272px; }                    /* a scene is 68 squares across: four pixels a square */
+@media (min-width: 1200px) { .hero-duo { width: 340px; } }     /* five */
 
 /* ---------- today: the card and the ruler, straight under the title ---------- */
 .today { padding-top: 22px; }
@@ -163,17 +160,6 @@ h1 .bod { color: var(--crab); }
 /* ---------- tiles: one number each ---------- */
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0 0 18px; background: var(--surface); border: 2px solid var(--ink); }
 .tiles.t3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.pair .tiles.t3 .tv { font-size: clamp(36px, 3.5vw, 46px); }      /* three tiles in half a row: seven-figure step counts have to fit */
-/* Walking sits beside a tall scene. On a desktop its three figures stack as rows, name on the left and number on the
-   right, so the text column comes out about as tall as the scene and no hole opens above the heading */
-@media (min-width: 981px) {
-  .pair .tiles.t3 { grid-template-columns: minmax(0, 1fr); max-width: 33rem; }
-  .pair .tiles.t3 .tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 16px; padding: 15px 16px 14px; border-right: 0; border-top: 1px solid var(--rule); }
-  .pair .tiles.t3 .tile:first-child { border-top: 0; }
-  .pair .tiles.t3 .tk { grid-column: 1; grid-row: 1; align-self: end; }
-  .pair .tiles.t3 .ts { grid-column: 1; grid-row: 2; align-self: start; margin: 0; }
-  .pair .tiles.t3 .tv { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
-}
 .tile { padding: 12px 14px 11px; border-right: 1px solid var(--rule); min-width: 0; }
 .tile:last-child { border-right: 0; }
 /* a caption that does not fit wraps to a second line; it is never cut off with dots */
@@ -230,12 +216,16 @@ h1 .bod { color: var(--crab); }
    The chalk goes on when the board is first on screen: the formula is wiped in from the left, then his numbers, then
    the answer. The bottom right of the slate is kept clear for the crab. */
 .bf-head { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "a room" "b room"; grid-template-rows: auto 1fr; gap: 0 40px; align-items: start; }
-.bf-a { grid-area: a; } .bf-b { grid-area: b; margin-top: .75em; }
+.bf-a { grid-area: a; } .bf-b { grid-area: b; align-self: end; margin: .75em 0 28px; }   /* the waist, then and now, beside the two of them measuring it */
 .bf-room { grid-area: room; align-self: end; container-type: inline-size; }
-.bf-wall { position: relative; padding: 0 8px 50px; border-bottom: 3px solid var(--iron); }
-.bf-wall::before, .bf-wall::after { content: ""; position: absolute; bottom: 0; width: 8px; height: 56px; background: #a8713d; box-shadow: inset -2px 0 0 #74491f; }   /* the stand's two legs */
-.bf-wall::before { left: 12%; } .bf-wall::after { right: 12%; }
-.bf-crab { position: absolute; z-index: 2; right: 26px; bottom: 0; width: 188px; }
+/* The board stands on two long legs, and Alex and the crab stand on the floor in front of it, between them (crab.js:
+   duoTape, 68 squares by 38). The floor is 132 px under the board at four pixels a square and 94 px at three, which
+   leaves Alex's head just over the chalk ledge and nothing written behind either of them. */
+.bf-wall { position: relative; padding: 0 8px 132px; border-bottom: 3px solid var(--iron); }
+.bf-wall::before, .bf-wall::after { content: ""; position: absolute; bottom: 0; width: 8px; height: 138px; background: #a8713d; box-shadow: inset -2px 0 0 #74491f; }   /* the stand's two legs */
+.bf-wall::before { left: 7%; } .bf-wall::after { right: 7%; }
+.bf-crab { position: absolute; z-index: 2; left: 50%; bottom: 0; width: 272px; margin-left: -136px; }
+.bf-crab .stage { border-bottom: 0; }                              /* the room's floor is the wall's own line */
 .bf-room .cap { margin-top: 7px; }
 .slate { position: relative; z-index: 1; margin: 0; padding: 18px 24px 22px; color: #f3f1e7; background-color: #25382f;
   background-image: linear-gradient(101deg, transparent 0 14%, rgba(243, 241, 231, .035) 14% 37%, transparent 37% 58%, rgba(243, 241, 231, .03) 58% 81%, transparent 81%);   /* where it was last wiped */
@@ -251,7 +241,7 @@ h1 .bod { color: var(--crab); }
 .slate .vals { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 27px; line-height: .8; letter-spacing: .04em; }
 .slate .vals > span { white-space: nowrap; }
 .slate .vals b, .slate .ans b { font-weight: 400; color: #ffd95e; }
-.slate .ans { display: flex; align-items: flex-end; gap: 10px; margin: 5px 200px 0 0; font-size: 62px; line-height: .74; }
+.slate .ans { display: flex; align-items: flex-end; gap: 10px; margin: 5px 0 0; font-size: 62px; line-height: .74; }
 .slate .ans i { font-style: normal; }
 .slate .ans b { padding-bottom: 5px; border-bottom: 6px double #ffd95e; }
 .slate .ans small { font-size: 26px; line-height: .9; padding-bottom: 9px; color: #8cc4ff; }
@@ -269,19 +259,18 @@ h1 .bod { color: var(--crab); }
 @media (max-width: 899px) {                                 /* one column: the text, the board, then what the answer is worth */
   .bf-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "a" "room" "b"; grid-template-rows: auto; gap: 18px; }
   .bf-room { max-width: 620px; align-self: start; width: 100%; }
-  .bf-b { margin-top: 0; }
+  .bf-b { margin: 0; }
 }
 @media (max-width: 600px) {
-  .bf-wall { padding: 0 4px 34px; }
-  .bf-wall::before, .bf-wall::after { height: 40px; width: 6px; }
-  .bf-crab { right: 12px; width: 94px; }
+  .bf-wall { padding: 0 4px 132px; }
+  .bf-wall::before, .bf-wall::after { height: 138px; width: 6px; }
   .slate { padding: 14px 14px 16px; border-width: 6px; }
   .slate::after { left: -10px; right: -10px; bottom: -18px; }
   .slate-t { font-size: 24px; margin-bottom: 12px; }
   .slate .tex { font-size: clamp(12.5px, 4.25vw, 17.5px); }
   .slate figcaption { gap: 8px; margin-top: 14px; }
   .slate .vals { font-size: clamp(20px, 6.2vw, 25px); gap: 4px 14px; }
-  .slate .ans { font-size: clamp(44px, 14vw, 56px); margin-right: 100px; }
+  .slate .ans { font-size: clamp(44px, 14vw, 56px); }
   .slate .ans small { font-size: 22px; padding-bottom: 7px; }
 }
 .katex { font: normal 1.21em KaTeX_Main, "Times New Roman", serif; line-height: 1.2; position: relative; text-indent: 0; text-rendering: auto; }
@@ -401,35 +390,51 @@ h1 .bod { color: var(--crab); }
 .grade-key i { display: inline-block; width: 13px; height: 13px; border-radius: 2px; }
 .grade-key .kp { border: 1px dashed var(--axis); } .grade-key .km { border: 1.5px dashed var(--crit); } .grade-key .kx { background: var(--rule); }
 
-/* ---------- today ---------- */
-.latest { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); background: var(--surface); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
-.latest .entry { padding: 16px 20px 18px; border-right: 2px solid var(--ink); min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "cal top" "cal stats"; grid-template-rows: auto auto 1fr; gap: 12px 24px; overflow: hidden; }
-/* the day on a small page-a-day calendar down the left; beside it this morning's weight first, with the crab on the
-   scale, and two smaller figures under it. Yesterday's sheet (.cal-old) lies on top until the calendar is on screen,
-   then it is torn off and falls out of the tile. */
-/* "Today": a lit tab on the card's top-left corner, the same as the lit part in the bar (he asked for it to be "more visible") */
-.entry-k { grid-area: k; justify-self: start; display: flex; align-items: center; height: 34px; margin: -16px 0 -2px -20px; padding: 2px 16px 0 20px;
-  font-family: var(--display); font-size: 34px; line-height: 1; letter-spacing: .03em; text-transform: uppercase; color: var(--paper); background: var(--crab); }
-.entry-top { grid-area: top; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; min-width: 0; }
-.latest .wt { flex: none; font-family: var(--display); font-size: clamp(76px, 7.6vw, 96px); line-height: .76; display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
-.latest .wt small { font-family: var(--mono); font-size: 13px; color: var(--ink-2); letter-spacing: .03em; }
-.entry-crab { flex: 1 1 0; min-width: 0; max-width: 150px; }     /* takes what the number leaves; crab.js picks the square size that fits */
-.entry-crab.crab-host { justify-content: flex-end; }
-.entry-stats { grid-area: stats; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: end; align-self: end; }
-.stat { margin: 0; min-width: 0; }
-.stat-k { display: block; font-family: var(--mono); font-size: 11px; line-height: 1.35; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.stat-v { display: flex; align-items: flex-end; gap: 6px; margin-top: 7px; font-family: var(--display); font-weight: 400; font-size: 42px; line-height: .76; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.stat-v small { font-family: var(--mono); font-size: 12px; line-height: 1; color: var(--ink-2); letter-spacing: .03em; }
-.down-i { flex: none; display: block; width: 40px; margin: 0 -3px -3px -5px; }
-.cal { grid-area: cal; align-self: end; position: relative; width: 104px; background: var(--ink); color: var(--paper); border: 2px solid var(--ink);
+/* ---------- today, and the averages ---------- */
+/* Two tiles under the title. Today (.tod) is one grid: the day on a small page-a-day calendar down the left, and
+   beside it two columns, each holding one thing over another on the same left edge: this morning's weight over what
+   is down since Day 1, the crab on the scale over the seven-day average. The calendar runs the tile's height, so
+   its top is the weight's top and its foot is the foot of the two figures. Every size inside is worked out from the
+   tile's own width (cqi), so it is the same picture on a phone, in half a desk and in between.
+   Averages since Day 1 (.avgs): four numbers in a row, each under the small picture of itself. */
+.latest { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; }
+.tod, .avgs { min-width: 0; display: flex; flex-direction: column; padding: 16px 20px 18px; background: var(--surface); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); container-type: inline-size; }
+.tod { overflow: hidden; }                                       /* yesterday's sheet falls out of the tile, not over the page */
+/* "Today": a lit tab on the tile's top-left corner, the same as the lit part in the bar (he asked for it to be "more
+   visible"). The averages tile is headed the same way, with the tab unlit. */
+.tod-k, .avgs-k { align-self: flex-start; display: flex; align-items: center; height: 34px; margin: -16px 0 0 -20px; padding: 2px 16px 0 20px;
+  font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+.tod-k { color: var(--paper); background: var(--crab); }
+.avgs-k { color: var(--ink); font-size: clamp(21px, 7.7cqi, 34px); }
+.tod-in { flex: 1; display: grid; grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "cal wt crab" "cal s1 s2"; grid-template-rows: 1fr auto;
+  gap: clamp(9px, 2.7cqi, 14px) clamp(11px, 4cqi, 22px); margin-top: clamp(10px, 2.9cqi, 15px); }
+.wt { grid-area: wt; align-self: end; display: flex; align-items: baseline; gap: clamp(5px, 1.5cqi, 8px); font-family: var(--display); font-size: clamp(46px, 19.2cqi, 92px); line-height: .76; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wt small { font-family: var(--mono); font-size: clamp(11px, 2.6cqi, 13px); color: var(--ink-2); letter-spacing: .03em; }
+.tod-crab { grid-area: crab; align-self: end; width: 100%; max-width: 141px; }     /* 47 squares: three pixels a square where the column allows, two on a phone */
+.tod-crab.crab-host { justify-content: flex-start; }
+.stat { margin: 0; min-width: 0; align-self: end; padding-top: clamp(7px, 2.2cqi, 11px); border-top: 2px solid var(--rule); }
+.stat.s1 { grid-area: s1; } .stat.s2 { grid-area: s2; }
+.stat-k { display: block; font-family: var(--mono); font-size: clamp(10px, 2.2cqi, 11px); line-height: 1.35; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.stat-v { display: flex; align-items: baseline; gap: clamp(4px, 1.2cqi, 6px); margin-top: clamp(5px, 1.4cqi, 7px); font-family: var(--display); font-weight: 400; font-size: clamp(26px, 8.6cqi, 42px); line-height: .76; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat-v small { font-family: var(--mono); font-size: clamp(11px, 2.4cqi, 12px); line-height: 1; color: var(--ink-2); letter-spacing: .03em; }
+/* no weigh-in yet today, or a day missed: a sign hangs where the weight goes, and the crab dozes or looks around among
+   cobwebs (crab.js: doze, cobweb). It never says why. */
+.sign { grid-area: wt; align-self: end; justify-self: start; max-width: 100%; margin: 0; padding: clamp(6px, 1.9cqi, 10px) clamp(8px, 2.5cqi, 13px) clamp(6px, 1.8cqi, 9px); background: var(--ink); color: var(--paper); box-shadow: 3px 3px 0 var(--muted); }
+.sign b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(17px, 6.2cqi, 32px); line-height: .84; letter-spacing: .02em; text-transform: uppercase; text-wrap: balance; }
+.sign b i { font-style: normal; white-space: nowrap; }             /* "weigh-in" and the date each stay in one piece */
+.sign span { display: block; margin-top: clamp(4px, 1.2cqi, 6px); font-family: var(--mono); font-size: clamp(9.5px, 2.5cqi, 11.5px); font-weight: 600; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; }
+/* the day, on a page-a-day calendar. Yesterday's sheet (.cal-old) lies on top until the calendar is on screen, then it
+   is torn off and falls out of the tile. */
+.cal { grid-area: cal; width: clamp(58px, 20cqi, 104px); display: flex; flex-direction: column; background: var(--ink); color: var(--paper); border: 2px solid var(--ink);
   box-shadow: 0 2px 0 0 var(--surface), 0 4px 0 0 var(--ink-2); margin-bottom: 4px; }
-.cal-top { position: relative; display: block; padding: 4px 0 2px; background: var(--crab); border-bottom: 2px solid var(--paper); font-family: var(--display); font-size: 21px; line-height: .9; letter-spacing: .14em; text-indent: .14em; text-transform: uppercase; text-align: center; }
-.cal-top::before, .cal-top::after { content: ""; position: absolute; top: -6px; width: 4px; height: 11px; background: var(--ink); border: 2px solid var(--paper); box-sizing: content-box; }   /* the two rings */
-.cal-top::before { left: 18px; } .cal-top::after { right: 18px; }
-.cal-page { display: block; background: var(--ink); text-align: center; }
-.cal-n { display: block; padding: 7px 0 0; font-family: var(--display); font-size: 70px; line-height: .74; font-variant-numeric: tabular-nums; }
-.cal-d { display: block; margin: 7px 6px 0; padding: 4px 0 5px; border-top: 2px dotted color-mix(in srgb, var(--paper) 45%, transparent); font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
-.cal-old { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; pointer-events: none; transform-origin: 12% 0;
+.cal-top { position: relative; display: block; padding: clamp(3px, .8cqi, 4px) 0 clamp(1px, .4cqi, 2px); background: var(--crab); border-bottom: 2px solid var(--paper); font-family: var(--display); font-size: clamp(14px, 4.05cqi, 21px); line-height: .9; letter-spacing: .14em; text-indent: .14em; text-transform: uppercase; text-align: center; }
+.cal-top::before, .cal-top::after { content: ""; position: absolute; top: -6px; width: clamp(3px, .75cqi, 4px); height: clamp(9px, 2.1cqi, 11px); background: var(--ink); border: 2px solid var(--paper); box-sizing: content-box; }   /* the two rings */
+.cal-top::before { left: 15%; } .cal-top::after { right: 15%; }
+.cal-body { flex: 1; display: grid; }
+.cal-page { grid-area: 1 / 1; display: flex; flex-direction: column; background: var(--ink); text-align: center; }
+.cal-n { flex: 1; display: flex; align-items: center; justify-content: center; padding-top: clamp(4px, 1.2cqi, 6px); font-family: var(--display); font-size: clamp(40px, 13.5cqi, 70px); line-height: .74; font-variant-numeric: tabular-nums; }
+.cal-d { display: block; margin: clamp(3px, 1.1cqi, 6px) clamp(4px, 1.15cqi, 6px) 0; padding: clamp(2px, .77cqi, 4px) 0 clamp(3px, .96cqi, 5px); border-top: 2px dotted color-mix(in srgb, var(--paper) 45%, transparent); font-family: var(--mono); font-size: clamp(9.5px, 2.12cqi, 11px); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.cal-old { z-index: 3; pointer-events: none; transform-origin: 12% 0;
   clip-path: polygon(0 2px, 9% 0, 18% 3px, 28% 1px, 38% 3px, 48% 0, 58% 3px, 68% 1px, 78% 3px, 88% 0, 100% 2px, 100% 100%, 0 100%); }
 .cal.go .cal-old { animation: cal-rip .9s steps(8, end) .9s both; }
 @keyframes cal-rip {
@@ -440,11 +445,19 @@ h1 .bod { color: var(--crab); }
   100% { transform: translate(15px, 62px) rotate(26deg); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .cal-old { display: none; } }
-.latest .tally { padding: 16px 20px 18px; display: grid; gap: 12px; align-content: start; min-width: 0; }
-.latest .tally { container-type: inline-size; }
-.tally-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.latest .tally h3 { font-family: var(--mono); font-size: 12px; line-height: 1.5; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin: 0; min-width: 0; }
-.latest .tally h3 span { display: block; color: var(--ink-2); }
+/* the averages: four numbers, each under a small picture of itself (crab.js: shoe, chicken, shake, arrow), its unit
+   and what it counts under it. One picture acts at a time, in turn (.play, set by the script), so the tile moves
+   without four loops running against the scene beside the title. */
+.dayfacts { flex: 1; align-content: end; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 8px; margin: clamp(10px, 3.4cqi, 18px) 0 0; padding: 0; list-style: none; }
+.dayfacts li { display: grid; justify-items: start; align-content: start; min-width: 0; }
+.df-i { display: block; width: 100%; max-width: 80px; }
+.df-i.crab-host { justify-content: flex-start; }
+.df-v { margin-top: 9px; font-family: var(--display); font-weight: 400; font-size: 27px; font-size: clamp(24px, 9.6cqi, 44px); line-height: .8; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.df-k { margin-top: 5px; font-family: var(--mono); font-size: 10px; font-size: clamp(9.5px, 2.9cqi, 11px); line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.df-k i { display: block; font-style: normal; color: var(--ink-2); }
+.dayfacts .is-off .df-v { color: var(--muted); }
+.dayfacts li:not(.play) .crab * { animation: none !important; }
+.crab.is-off { opacity: .4; } .crab.is-off * { animation: none !important; }
 /* the grade, said out loud: a stamp in the grade's own colour */
 .gtag { flex: none; margin: 0; padding: 5px 10px 4px; font-family: var(--display); font-size: 28px; line-height: .86; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
 .gtag b { font-weight: 400; }
@@ -453,17 +466,7 @@ h1 .bod { color: var(--crab); }
 .gtag.x { background: var(--rule); color: var(--ink-2); }
 /* it lands like a stamp when the card comes into view. Only its size moves, so a browser that never runs this still shows the grade */
 @keyframes stamp { 0% { transform: scale(1.7); } 40% { transform: scale(.88); } 70%, 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: no-preference) { .latest.in .gtag { animation: stamp .4s steps(1, end); transform-origin: 100% 50%; } }   /* it grows away from the card's edge: from its middle it reached past a phone's for a moment */
-/* the day in four numbers, each under a small picture of itself (crab.js: chicken, shake, arrow, shoe) */
-.dayfacts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 8px; margin: 2px 0 0; padding: 0; list-style: none; }
-.dayfacts li { display: grid; justify-items: start; align-content: start; min-width: 0; }
-.df-i { display: block; width: 100%; max-width: 80px; }
-.df-i.crab-host { justify-content: flex-start; }
-.df-v { margin-top: 9px; font-family: var(--display); font-weight: 400; font-size: 27px; font-size: clamp(24px, 9.6cqi, 44px); line-height: .8; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.df-v small { margin-left: .12em; font-size: .62em; color: var(--ink-2); }
-.df-k { margin-top: 5px; font-family: var(--mono); font-size: 10px; font-size: clamp(9.5px, 2.9cqi, 11px); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.dayfacts .is-off .df-v { color: var(--muted); }
-.crab.is-off { opacity: .4; } .crab.is-off * { animation: none !important; }
+@media (prefers-reduced-motion: no-preference) { .in .gtag { animation: stamp .4s steps(1, end); transform-origin: 100% 50%; } }   /* it grows away from the card's edge: from its middle it reached past a phone's for a moment */
 .note { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
 
 /* ---------- milestones ---------- */
@@ -502,34 +505,39 @@ h1 .bod { color: var(--crab); }
 .more-btn { display: inline-flex; align-items: center; min-height: 38px; margin-top: 12px; padding: 0 14px; font-family: var(--mono); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink); background: var(--surface); border: 2px solid var(--ink); cursor: pointer; }
 .more-btn:hover { background: var(--ink); color: var(--paper); }
 
-/* ---------- the ruler (216 → 162) ---------- */
+/* ---------- the ruler (216 → 162): the full plan, at the head of Execution ---------- */
 .tape { position: relative; }
 .tape svg.rule { display: block; width: 100%; height: auto; overflow: visible; }
-.tape .walker { position: absolute; pointer-events: none; transform: translateX(-50%); }
+.tape .walker { position: absolute; pointer-events: none; }
 .tk { stroke: var(--ink); stroke-width: 1; }
 .tk.maj { stroke-width: 2; }
 .tape-cov { fill: var(--crab); }
 .tape-bed { fill: none; stroke: var(--ink); stroke-width: 2; }
 .tape-bg { fill: var(--surface); }
 .tape .bmi { opacity: calc(var(--bmi-a) * 2.2); }
-/* the three phases under the scale: plan blue, like every plan line on the page. Each arrow grows from its start when
-   the ruler is first on screen, one after another; .done stops a resize from playing it again. */
-.ph-shaft, .ph-head { fill: var(--plan); }
+/* the three phases under the scale: plan blue, like every plan line on the page. The script walks the story (section 3
+   of claudebod.js) and switches each phase .on in turn: its arrow runs out from its start, carrying its finish line
+   along the scale above it (.go, moved by the script in the same eleven steps), then its words appear and the finish
+   line is planted (.on). .done is the finished picture, where nothing plays, so a resize redraws it complete. */
+.ph-shaft, .ph-head, .ph-bar { fill: var(--plan); }
 .ph-drop { stroke: var(--plan); stroke-width: 1; stroke-dasharray: 2 2; }
-.ph-t { font-family: var(--mono); font-size: 10.5px; fill: var(--ink-2); }
+.ph-t { font-family: var(--mono); font-size: 12px; fill: var(--ink-2); }
 .ph-n { fill: var(--ink); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.tape .ph:not(.on), .tape .fin:not(.on):not(.go) { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  .tape:not(.in) .ph { visibility: hidden; }
-  .tape.in:not(.done) .ph-a { transform-box: fill-box; transform-origin: 0 50%; animation: ph-grow .45s steps(9, end) both; }
-  .tape.in:not(.done) .ph-back .ph-a { transform-origin: 100% 50%; }
-  .tape.in:not(.done) .ph-t, .tape.in:not(.done) .ph-drop { animation: ph-pop .01s steps(1, end) both; }
-  .tape.in:not(.done) .ph-1 .ph-a { animation-delay: .25s; } .tape.in:not(.done) .ph-1 .ph-t { animation-delay: .7s; } .tape.in:not(.done) .ph-1 .ph-drop { animation-delay: .25s; }
-  .tape.in:not(.done) .ph-2 .ph-a { animation-delay: .8s; } .tape.in:not(.done) .ph-2 .ph-t { animation-delay: 1.25s; } .tape.in:not(.done) .ph-2 .ph-drop { animation-delay: .7s; }
-  .tape.in:not(.done) .ph-3 .ph-a { animation-delay: 1.35s; } .tape.in:not(.done) .ph-3 .ph-t { animation-delay: 1.8s; } .tape.in:not(.done) .ph-3 .ph-drop { animation-delay: 1.25s; }
+  .tape:not(.done) .ph.on .ph-shaft { transform-box: fill-box; transform-origin: 0 50%; animation: ph-grow .55s steps(11, end) both; }
+  .tape:not(.done) .ph-back.on .ph-shaft { transform-origin: 100% 50%; }
+  .tape:not(.done) .ph.on .ph-head { animation: ph-fly .55s steps(11, end) both; }
+  .tape:not(.done) .ph.on .ph-t, .tape:not(.done) .ph.on .ph-drop { animation: ph-pop .01s steps(1, end) .55s both; }
+  .tape:not(.done) .fin.on { animation: fin-in .36s steps(1, end) both; }
+  .tape .walker.hop { animation: tape-hop .5s steps(1, end); }
 }
 @keyframes ph-grow { from { transform: scaleX(0); } }
+@keyframes ph-fly { from { transform: translateX(var(--fly)); } }
 @keyframes ph-pop { from { visibility: hidden; } }
-@media print { .tape .ph { visibility: visible !important; } }
+@keyframes fin-in { 0% { transform: translateY(-6px); } 34% { transform: translateY(0); } 56% { transform: translateY(-3px); } 78%, 100% { transform: translateY(0); } }
+@keyframes tape-hop { 0%, 80% { transform: translateY(0); } 20%, 60% { transform: translateY(-4px); } 40% { transform: translateY(-6px); } }
+@media print { .tape .ph, .tape .fin { visibility: visible !important; } }
 
 /* ---------- small multiples: the lifts ---------- */
 .lifts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
@@ -549,7 +557,6 @@ h1 .bod { color: var(--crab); }
 .card { background: var(--surface); border: 2px solid var(--ink); min-width: 0; display: flex; flex-direction: column; }
 .card.is-now { box-shadow: 6px 6px 0 var(--crab); }
 .card .stage { border-bottom: 2px solid var(--ink); padding: 14px 10px 0; }
-.card .cbody { padding: 12px 16px 14px; }
 .card .ck { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .card h4 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 46px; line-height: .82; margin: 6px 0 10px; }
 .card ul { margin: 0; padding: 0; list-style: none; font-size: 14px; }
@@ -662,9 +669,6 @@ footer.end p b { font-weight: 600; opacity: 1; }
 
 /* ---------- a tablet ---------- */
 @media (max-width: 980px) {
-  /* a header with the two-crab scene beside it has no room for both until the page is wide */
-  .chapter-head.pair { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .chapter-head.pair .ch-crab { width: auto; order: -1; }
   /* rows of cards become strips you swipe, with the next card peeking in */
   .reel { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: 172px; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
     scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); margin-inline: calc(var(--pad) * -1); padding: 2px var(--pad) 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -681,13 +685,8 @@ footer.end p b { font-weight: 600; opacity: 1; }
 /* ---------- one column ---------- */
 @media (max-width: 760px) {
   body { font-size: 16.5px; }
-  .hero { --hc: 141px; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kick kick" "title crab" "dek dek"; column-gap: 12px; padding-top: 0; }
-  /* one line, as wide as the crab beside it leaves: "CLAUDE BOD" is 3.9 of its own font size across */
-  h1 { font-size: min(calc((100vw - 2 * var(--pad) - var(--hc) - 12px) / 4.05), 124px); padding-bottom: 3px; }
-  .hero-crab { width: var(--hc); overflow: hidden; }   /* if the title's font arrives late and widens it, the crab is clipped for a frame, not the page widened */
   .dek { margin-top: 12px; }
   .today { padding-top: 16px; }
-  .mast .mid { display: none; }
   .chapter { padding-top: 56px; }
   .chapter-head { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 20px; }
   .ch-crab, .ch-crab.big { width: auto; order: -1; }
@@ -705,33 +704,13 @@ footer.end p b { font-weight: 600; opacity: 1; }
 /* ---------- a phone ---------- */
 @media (max-width: 560px) {
   :root { --pad: 16px; }
-  .mast { font-size: 11px; letter-spacing: .04em; padding-block: 2px 0; }
-  @media (max-width: 350px) { .mast { letter-spacing: 0; gap: 6px 10px; } }   /* the masthead stays on one row */
-  @media (max-width: 352px) { .latest .entry { grid-template-areas: "k k" "top top" "cal stats"; grid-template-rows: auto; } .latest .entry .wt { font-size: 60px; } }   /* no room for the weight and the crab beside the calendar */
-  .mast .mid { display: none; }
   .sec-t { font-size: 54px; }
   .part { margin-top: 84px; }
   .soon-card { grid-template-columns: minmax(0, 1fr); padding: 16px 14px 18px; }
   .soon-card .stage { max-width: 235px; }
-  .latest { box-shadow: 4px 4px 0 var(--ink); }
-  .hero { --hc: 94px; }
   .kicker { margin-bottom: 6px; }
   .dek { font-size: 16px; line-height: 1.33; margin-top: 8px; }
   .today { padding-top: 12px; }
-  .latest .entry { padding: 10px 14px 11px; gap: 8px 12px; }
-  .latest .tally { padding: 10px 14px 11px; gap: 8px; }
-  .entry-k { height: 27px; margin: -10px 0 -1px -14px; padding: 1px 12px 0 14px; font-size: 27px; }
-  .latest .wt { font-size: min(16.5vw, calc((100vw - 269px) / 1.7), 76px); }   /* leaves the crab on the scale two pixels a square beside it */
-  .entry-stats { gap: 12px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  .cal { width: 62px; margin-bottom: 4px; }
-  .cal-top { font-size: 14px; padding: 3px 0 1px; } .cal-top::before, .cal-top::after { width: 3px; height: 9px; } .cal-top::before { left: 9px; } .cal-top::after { right: 9px; }
-  .cal-n { font-size: 42px; padding-top: 5px; }
-  .cal-d { margin: 4px 4px 0; padding: 2px 0 3px; font-size: 9.5px; letter-spacing: .06em; }
-  .stat-k { font-size: 10px; letter-spacing: .06em; }
-  .stat-v { font-size: clamp(28px, 9vw, 36px); gap: 4px; margin-top: 5px; }
-  .stat-v small { font-size: 11px; }
-  .down-i { width: 20px; margin: 0 0 1px -1px; }
-  .mast a { min-height: 28px; }
   .df-i { max-width: 60px; }
   .df-v { margin-top: 6px; }
   .df-k { margin-top: 4px; }
@@ -1217,3 +1196,370 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
   .chart .draw, .chart .rise, .chart .grow, .chart .pop, .chart .fade, .chart .bk { animation: none !important; visibility: visible !important; }
   .chart .draw { stroke-dasharray: none !important; }
 }
+
+/* ==== round 6: the top of the page ==== */
+/* The title to 760 px: two lines beside the scene, sized so that CLAUDE fills the column the scene leaves. */
+@media (max-width: 760px) {
+  .hero { --duo: 272px; grid-template-columns: minmax(0, 1fr) var(--duo); grid-template-areas: "kick kick" "title duo" "dek dek"; column-gap: 14px; padding-top: 14px; }
+  h1 { white-space: normal; font-size: min(calc((100vw - 2 * var(--pad) - var(--duo) - 14px) / 2.5), 96px); line-height: .76; padding-bottom: 2px; }
+  h1 span { display: block; }
+  .hero-duo { width: var(--duo); }
+}
+@media (max-width: 499px) { .hero { --duo: 204px; } h1 { font-size: min(calc((100vw - 2 * var(--pad) - var(--duo) - 14px) / 2.5), 76px); } }
+@media (max-width: 374px) { .hero { --duo: 136px; } h1 { font-size: min(calc((100vw - 2 * var(--pad) - var(--duo) - 14px) / 2.5), 62px); } }
+@media (max-width: 560px) {
+  .hero { padding-top: 12px; }
+  .latest { gap: 14px; }
+  .tod, .avgs { padding: 10px 14px 12px; box-shadow: 4px 4px 0 var(--ink); }
+  .tod-k, .avgs-k { height: 27px; margin: -10px 0 0 -14px; padding: 1px 12px 0 14px; }
+  .tod-k { font-size: 27px; }
+}
+/* under 355 px the crab would not keep two pixels a square beside the weight: the weight takes the row above the calendar */
+@media (max-width: 354px) { .tod-in { grid-template-areas: "wt wt crab" "cal s1 s2"; grid-template-columns: auto minmax(0, 1fr) 94px; grid-template-rows: auto auto; } .stat { padding-top: 0; border-top: 0; } .stat-k { white-space: normal; } }
+/* end: the top of the page */
+/* ==== round 6: the full plan, and the plan tiles ==== */
+/* -- the head of Execution carries Alex and the crab: beside its sentence on a phone, under "2 of 3" from 700 px.
+      The part's name runs the full width with "2 of 3" at the end of its row. -- */
+.part.has-duo .part-t { grid-column: 1 / -1; }
+.part.has-duo .part-k { justify-self: end; }
+.part.has-duo .part-d { grid-column: 1; align-self: center; }
+.part.has-duo .part-crab { grid-column: 2; grid-row: 2; align-self: end; width: 136px; margin-top: 12px; }   /* 68 squares: two pixels a square */
+@media (min-width: 561px) { .part.has-duo .part-crab { width: 204px; } }
+@media (min-width: 700px) {
+  .part.has-duo .part-crab { grid-row: 1 / 3; margin-top: 30px; }
+  .part.has-duo .part-d { align-self: start; }
+}
+@media (min-width: 1100px) { .part.has-duo .part-crab { width: 272px; } }
+
+/* -- the full plan: the ruler, start to finish, straight under the part's name -- */
+.part + .chapter.opener { padding-top: 30px; }
+.plan-fig { padding-bottom: 18px; margin-bottom: 0; }
+.plan-fig .fig-head { align-items: center; margin-bottom: 12px; }
+.plan-fig .fig-head h3 { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: .8; text-transform: uppercase; }
+.replay { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 11px 0 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); background: none; border: 1px solid var(--axis); cursor: pointer; }
+.replay::before { content: ""; border-left: 7px solid currentColor; border-block: 4px solid transparent; }
+.replay:hover { color: var(--ink); border-color: var(--ink); }
+.tape-mark { position: absolute; left: 0; right: 0; top: 56%; height: 0; pointer-events: none; }
+.tape-pin { fill: var(--ink); }
+.tape-rail { fill: var(--ink); }
+.tape .tw { font-family: var(--display); fill: var(--ink); }
+.tape .tape-cap { font-size: 12px; } .tape .ax text { font-size: 12px; }
+.fin-bg { fill: var(--paper); } .fin-ink { fill: var(--ink); }
+@media (max-width: 560px) {
+  .part + .chapter.opener { padding-top: 22px; }
+  .plan-fig { padding-bottom: 12px; }
+  .plan-fig .fig-head { margin-bottom: 8px; }
+  .plan-fig .fig-head h3 { font-size: 34px; }
+  .tape .tape-cap { font-size: 10.5px; } .tape .ax text { font-size: 11px; }
+}
+@media print { .replay { display: none; } }
+
+/* -- the plan tiles. Each card is a picture, a head (which phase, its name, the meter) and its facts. On a desk they
+      stand side by side as before. On a phone each lies flat: the picture at two pixels a square beside the head, the
+      facts in one row under them, a label over each value, so all three are on the screen at once.
+      A fact's words break only between its .nb pieces, so a narrow card never leaves one word alone on a line. -- */
+.card .chead { padding: 12px 16px 0; }
+.card .pf { padding: 0 16px 14px; }
+.card .pf li > span:first-child { white-space: nowrap; }
+.card .pf li > span.wr { white-space: normal; }
+.card .pf li > span:first-child span { font: inherit; color: inherit; }
+.card .pf li > span:last-child { white-space: normal; text-align: right; }
+.card .pf .nb { white-space: nowrap; }
+@media (max-width: 760px) {
+  .cards3 { gap: 14px; }
+  .card { display: grid; grid-template-columns: clamp(114px, 26vw, 161px) minmax(0, 1fr); }
+  .card .stage { grid-column: 1; grid-row: 1; padding: 8px 8px 0; border-right: 2px solid var(--ink); }
+  .card .chead { grid-column: 2; grid-row: 1; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 4px 12px; padding: 6px 12px 7px; border-bottom: 2px solid var(--ink); }
+  .card .ck { grid-column: 1 / -1; font-size: 10.5px; line-height: 1.25; }
+  .card h4 { font-size: 34px; margin: 0; }
+  .card h4:last-child { grid-column: 1 / -1; }
+  .card .meter { height: 10px; margin: 0; }
+  /* the facts: a column each, as wide as its words, spread across the card; the labels share one row and the values the next */
+  .card .pf { grid-column: 1 / -1; display: grid; grid-template-rows: auto auto; justify-content: space-between; gap: 2px 12px; padding: 7px 12px 9px; }
+  .card .pf2 { grid-template-columns: repeat(2, auto); }
+  .card .pf3 { grid-template-columns: repeat(3, auto); }
+  .card .pf li { display: grid; grid-row: span 2; grid-template-rows: subgrid; gap: 2px; padding: 0; border-top: 0; }
+  .card .pf li > span:first-child { font-family: var(--mono); font-size: 10px; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .card .pf li > span:last-child { font-size: 12px; line-height: 1.3; text-align: left; }
+  .card .pf li span span { font-size: inherit; }
+}
+@media (max-width: 350px) {
+  .card .ck { font-size: 9.5px; letter-spacing: .04em; }
+  .card h4 { font-size: 30px; }
+  .card .pf { column-gap: 8px; padding-inline: 10px; }
+  .card .pf li > span:first-child { font-size: 9px; letter-spacing: .02em; }
+  .card .pf li > span:last-child { font-size: 10.5px; }
+}
+/* end: the full plan */
+/* ==== round 6: food, workouts, steps and body fat in Data ==== */
+/* The head of the Data part carries Alex and the crab the way the head of Execution does: .part.has-duo, with the full plan's rules. */
+
+/* Food, Workouts and Steps each open with the most recent day there is for them (.recent; Body fat's is the
+   blackboard, with the last tape worked through it). The card is the Today tile's cousin: a tab on its corner names the
+   day, white where Today's is lit, and says "Yesterday" only when it was. Under it Alex and the crab, that day's
+   numbers, and what was written down, on a page of the crab's notepad. The card is whole without the notepad.
+   On a desk the card stands beside the section's title and story; on a phone it comes straight under the standfirst. */
+.day-head { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "top card" "story card" "quote card"; grid-template-rows: auto auto 1fr; gap: 0 40px; align-items: start; }
+.dh-top { grid-area: top; } .dh-story { grid-area: story; } .day-head > .recent { grid-area: card; }
+/* his line about bland food closes Food's story. On a day that came without a note the card is a short one, and the
+   line goes under it instead, so neither column ends long before the other. */
+.dh-quote { grid-area: quote; max-width: 33rem; margin: 18px 0 0; }
+.dh-quote::before, .dh-quote::after { display: none; }             /* no crab under it here for the bubble to belong to */
+@media (min-width: 1020px) {
+  .day-head:has(.dh-quote):has(.rc-body[hidden]) { grid-template-areas: "top card" "story card" "story quote"; grid-template-rows: auto auto auto; }
+  .day-head:has(.rc-body[hidden]) .dh-quote { max-width: none; margin-top: 24px; }
+}
+.recent { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 16px 20px 18px; background: var(--surface); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); container-type: inline-size; }
+.rc-k { color: var(--paper); background: var(--ink); }
+.rc-when { position: absolute; top: 10px; right: 18px; margin: 0; font-family: var(--mono); font-size: 11px; line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.rc-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px 24px; margin-top: 12px; }
+.rc-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; min-height: 37px; }
+.rc-head h4 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(24px, 8cqi, 36px); line-height: .82; letter-spacing: .02em; text-transform: uppercase; text-wrap: balance; }
+.rc-tag:empty { display: none; }
+.rc-side { min-width: 0; }
+/* the day's numbers: in a row under the scene on a phone, each over its unit, what it counts, and what it is set against */
+.rc-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; margin: 0; padding: 0; list-style: none; }
+.rc-facts.f2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rc-facts li { min-width: 0; }
+.rc-v { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(30px, 11.6cqi, 40px); line-height: .8; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.f2 .rc-v { font-size: clamp(38px, 13.5cqi, 52px); }
+.rc-facts .neg .rc-v { color: var(--crit); }
+.rc-u, .rc-c { display: block; font-family: var(--mono); font-size: clamp(9.5px, 3.1cqi, 11px); line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; }
+.rc-u { margin-top: 6px; color: var(--muted); }
+.rc-u i { display: block; font-style: normal; color: var(--ink-2); }
+.rc-c { margin-top: 5px; padding-top: 4px; border-top: 1px solid var(--rule); color: var(--muted); letter-spacing: .05em; }
+/* the session, movement by movement. A load (or, on the bar, a set) that is his best yet is lit in the crown's yellow */
+.rc-moves { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.3; }
+.rc-moves th, .rc-moves td { padding: 6px 0 5px; border: 0; border-top: 1px solid var(--rule); vertical-align: baseline; }
+.rc-moves tr:first-child th, .rc-moves tr:first-child td { border-top: 0; padding-top: 2px; }
+.rc-moves tbody tr:hover { background: none; }
+.rc-moves th { text-align: left; font-weight: 600; color: var(--ink); padding-right: 8px; }
+.rc-moves .nt td { padding: 0 0 6px; border: 0; font-family: var(--body); font-size: 12.5px; line-height: 1.3; text-align: left; white-space: normal; color: var(--muted); }
+.rc-moves .has-nt th, .rc-moves .has-nt td { padding-bottom: 1px; }
+.rc-moves td { padding-left: 10px; font-family: var(--mono); font-size: 12px; text-align: right; color: var(--ink-2); white-space: nowrap; }
+.rc-moves .is-best td { color: var(--warn); font-weight: 600; }
+.rc-key .gl { fill: var(--warn); }
+.rc-key { display: flex; align-items: center; justify-content: flex-end; gap: 7px; margin: 7px 0 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+/* what was written down that day: a page of the notepad the crab is holding */
+.rc-body { position: relative; margin-top: 14px; padding: 15px 14px 8px; background: var(--ink); color: var(--paper); box-shadow: 3px 3px 0 var(--muted); }
+.rc-body::before { content: ""; position: absolute; left: 13px; right: 13px; top: 5px; height: 4px; background: repeating-linear-gradient(90deg, var(--paper) 0 4px, transparent 4px 14px); opacity: .5; }   /* the holes along the top of the page */
+.pad-k { margin: 0 0 3px; font-family: var(--mono); font-size: 10.5px; font-weight: 600; line-height: 1.3; letter-spacing: .1em; text-transform: uppercase; opacity: .62; }
+.rc-body ul { margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; }
+.rc-body li { padding: 5px 0; }
+.rc-body li + li { border-top: 1px solid color-mix(in srgb, var(--paper) 20%, transparent); }   /* the page's ruled lines */
+/* a card with room: the scene on the left at four pixels a square, the numbers down its right, one to a line, with
+   every figure ending on the same edge and every caption starting on the next */
+@container (min-width: 500px) {
+  .rc-in { grid-template-columns: 272px minmax(0, 1fr); grid-template-areas: "head head" "stage side"; align-items: end; }
+  .rc-head { grid-area: head; } .rc-in > .stage { grid-area: stage; } .rc-side { grid-area: side; }
+  /* a list (the session's movements) is taller than the scene: it runs the card's height beside the title and the scene */
+  .rc-in.rc-list { grid-template-areas: "head side" "stage side"; grid-template-rows: auto 1fr; }
+  .rc-list .rc-head { align-self: start; }
+  .rc-facts, .rc-facts.f2 { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .rc-facts li { display: grid; grid-template-columns: minmax(5.3ch, max-content) minmax(0, 1fr); grid-template-areas: "v u" "v c"; align-items: center; gap: 0 14px; padding: 8px 0 7px; border-top: 2px solid var(--rule); font-family: var(--display); font-size: clamp(34px, 7.1cqi, 40px); }
+  .rc-facts.f2 li { grid-template-columns: minmax(5.4ch, max-content) minmax(0, 1fr); padding: 12px 0 11px; font-size: clamp(40px, 8.9cqi, 52px); }
+  .rc-facts li:first-child { border-top: 0; padding-top: 0; }
+  .rc-facts li:last-child { padding-bottom: 0; }
+  .rc-v, .f2 .rc-v { grid-area: v; font-size: 1em; text-align: right; }
+  .rc-u { grid-area: u; align-self: end; margin: 0; color: var(--ink-2); }
+  .rc-u i { display: inline; }
+  .rc-c { grid-area: c; align-self: start; margin: 2px 0 0; padding: 0; border: 0; }
+}
+@container (min-width: 500px) and (max-width: 555px) {             /* a card this wide gives the list the room: the scene at three pixels a square */
+  .rc-in.rc-list { grid-template-columns: 204px minmax(0, 1fr); }
+}
+/* the four machines on the gym floor, and the pairs of figures further down (bricks beside the same thing day by day) */
+.reel.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tiles.t2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Steps, under its head: the walk outside (what he hears on it), the two totals, and the wall of bricks. One under the
+   other on a phone; on a desk the scene and the wall stand side by side, which are the same height, with the totals
+   down the right-hand end from 1100 px. The days themselves run the full width under that. */
+.walk-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 22px; margin-bottom: 22px; }
+.walk-row > .fig, .walk-row > .tiles { margin-bottom: 0; }
+.walk-row > .ch-crab { order: 0; width: auto; }
+@media (min-width: 761px) {
+  .walk-row { grid-template-columns: 330px minmax(0, 1fr); grid-template-areas: "crab bricks" "tiles tiles"; }
+  .walk-row > .ch-crab { grid-area: crab; align-self: end; }
+  .walk-row > .hcard { grid-area: bricks; }
+  .walk-row > .tiles { grid-area: tiles; }
+}
+@media (min-width: 1100px) {
+  .walk-row { grid-template-columns: 330px minmax(0, 1fr) 232px; grid-template-areas: "crab bricks tiles"; }
+  .walk-row > .tiles { grid-template-columns: minmax(0, 1fr); }
+  .walk-row .tile { display: flex; flex-direction: column; justify-content: center; border-right: 0; }
+  .walk-row .tile + .tile { border-top: 1px solid var(--rule); }
+  .walk-row .tv { font-size: 46px; }
+}
+.sub-d { margin: -4px 0 14px; max-width: 40rem; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+.duet { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 22px; }
+.duet > .fig { display: flex; flex-direction: column; }
+.duet > .fig > .chart { margin-top: auto; }
+@media (max-width: 1019px) {                                       /* below this the card beside the text would be too narrow to set its scene beside its numbers, and would stand taller than the text */
+  .day-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "card" "story"; grid-template-rows: auto; gap: 18px; }
+  .dh-story { margin-top: 0; }
+  .dh-quote { grid-area: auto; margin-top: 0; }                  /* the next row down, where there is one */
+}
+@media (max-width: 899px) { .duet { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 374px) {                                        /* the pair at three pixels a square: four no longer fit between the legs */
+  .bf-wall { padding-bottom: 94px; }
+  .bf-wall::before, .bf-wall::after { height: 100px; }
+  .bf-crab { width: 204px; margin-left: -102px; }
+}
+@media (max-width: 560px) {
+  .recent { padding: 10px 14px 14px; box-shadow: 4px 4px 0 var(--ink); }
+  .rc-when { top: 6px; right: 12px; font-size: 10.5px; }
+  .rc-in { margin-top: 10px; }
+  .rc-head { min-height: 34px; }
+}
+@media (max-width: 374px) { .rc-when { font-size: 9.5px; letter-spacing: .04em; } }   /* the date still clears a nine-letter tab once the day count has three figures */
+/* end: data */
+/* ==== round 6: Alex and the crab together (scenes) ==== */
+/* Scenes with both of them in ("duo…" in crab.js), the crab dozing and the crab among cobwebs. Each is a handful of
+   drawings (.st) shown in turn on one loop, --cb-loop; the .<prefix>-<n> rule with opacity 1 is the drawing that
+   stands when nothing moves. A slot that takes turns through scenes changes scene when the clock comes round.
+   Over each set of keyframes is the timeline it was reckoned from: "2x3" is drawing 2 for three ticks (0 = nothing),
+   a tick being the loop divided by the number of ticks. Keep a loop a whole number of --cb-t, so that the two-frame
+   wiggles inside a drawing (.cb-f1, .cb-f2) stay in step with it. */
+.crab .st { opacity: 0; }
+.crab .cb-clock { fill: none; animation: cb-clock var(--cb-loop, 6s) linear infinite; }
+@keyframes cb-clock { to { transform: translateX(1px); } }
+/* the high five, 3.2 s: he waits (1), crouches as the hand goes up (2), jumps (3), their hands meet (4), down (5, 6), and both cheer (7) */
+.sc-duoFive { --cb-loop: 3.2s; --cb-t: .4s; }
+/* .fv-n, in 16 ticks: 1x3 2x1 3x1 4x3 5x1 6x1 7x6 */
+.sc-duoFive .fv-4 { opacity: 1; }
+@keyframes fv-1 { 0% { opacity: 1; } 18.75%, 100% { opacity: 0; } }
+@keyframes fv-2 { 0% { opacity: 0; } 18.75% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes fv-3 { 0% { opacity: 0; } 25% { opacity: 1; } 31.25%, 100% { opacity: 0; } }
+@keyframes fv-4 { 0% { opacity: 0; } 31.25% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes fv-5 { 0% { opacity: 0; } 50% { opacity: 1; } 56.25%, 100% { opacity: 0; } }
+@keyframes fv-6 { 0% { opacity: 0; } 56.25% { opacity: 1; } 62.5%, 100% { opacity: 0; } }
+@keyframes fv-7 { 0% { opacity: 0; } 62.5%, 100% { opacity: 1; } }
+.sc-duoFive .fv-1 { animation: fv-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoFive .fv-2 { animation: fv-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoFive .fv-3 { animation: fv-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoFive .fv-4 { animation: fv-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoFive .fv-5 { animation: fv-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoFive .fv-6 { animation: fv-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoFive .fv-7 { animation: fv-7 var(--cb-loop) steps(1, end) infinite; }
+/* the spot, 3.6 s: the bar at lockout (1), down (2) to the chest (3), up (4) until it stalls (5, 4, 5), the claw's nudge (6), and lockout (7) */
+.sc-duoSpot { --cb-loop: 3.6s; --cb-t: .4s; }
+/* .sp-n, in 18 ticks: 1x3 2x1 3x2 4x1 5x1 4x1 5x1 6x1 7x7 */
+.sc-duoSpot .sp-4 { opacity: 1; }
+@keyframes sp-1 { 0% { opacity: 1; } 16.667%, 100% { opacity: 0; } }
+@keyframes sp-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 22.222%, 100% { opacity: 0; } }
+@keyframes sp-3 { 0% { opacity: 0; } 22.222% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes sp-4 { 0% { opacity: 0; } 33.333% { opacity: 1; } 38.889% { opacity: 0; } 44.444% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes sp-5 { 0% { opacity: 0; } 38.889% { opacity: 1; } 44.444% { opacity: 0; } 50% { opacity: 1; } 55.556%, 100% { opacity: 0; } }
+@keyframes sp-6 { 0% { opacity: 0; } 55.556% { opacity: 1; } 61.111%, 100% { opacity: 0; } }
+@keyframes sp-7 { 0% { opacity: 0; } 61.111%, 100% { opacity: 1; } }
+.sc-duoSpot .sp-1 { animation: sp-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoSpot .sp-2 { animation: sp-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoSpot .sp-3 { animation: sp-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoSpot .sp-4 { animation: sp-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoSpot .sp-5 { animation: sp-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoSpot .sp-6 { animation: sp-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoSpot .sp-7 { animation: sp-7 var(--cb-loop) steps(1, end) infinite; }
+/* the tape, 4.4 s: the roll held up (1), across his front (2, 3) and round (4), snug (5), read out (6), and a flex (7) */
+.sc-duoTape { --cb-loop: 4.4s; --cb-t: .4s; }
+/* .tw-n, in 22 ticks: 1x4 2x1 3x1 4x1 5x2 6x8 7x5 */
+.sc-duoTape .tw-6 { opacity: 1; }
+@keyframes tw-1 { 0% { opacity: 1; } 18.182%, 100% { opacity: 0; } }
+@keyframes tw-2 { 0% { opacity: 0; } 18.182% { opacity: 1; } 22.727%, 100% { opacity: 0; } }
+@keyframes tw-3 { 0% { opacity: 0; } 22.727% { opacity: 1; } 27.273%, 100% { opacity: 0; } }
+@keyframes tw-4 { 0% { opacity: 0; } 27.273% { opacity: 1; } 31.818%, 100% { opacity: 0; } }
+@keyframes tw-5 { 0% { opacity: 0; } 31.818% { opacity: 1; } 40.909%, 100% { opacity: 0; } }
+@keyframes tw-6 { 0% { opacity: 0; } 40.909% { opacity: 1; } 77.273%, 100% { opacity: 0; } }
+@keyframes tw-7 { 0% { opacity: 0; } 77.273%, 100% { opacity: 1; } }
+.sc-duoTape .tw-1 { animation: tw-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoTape .tw-2 { animation: tw-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoTape .tw-3 { animation: tw-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoTape .tw-4 { animation: tw-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoTape .tw-5 { animation: tw-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoTape .tw-6 { animation: tw-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoTape .tw-7 { animation: tw-7 var(--cb-loop) steps(1, end) infinite; }
+/* the notes, 5.6 s. Alex (na): a bite (1, 3, 5), a chew (2, 4, 6), the clean bone (7), and a hand out for the next (8). The crab (nc): the
+   glass (1), a line on the pad (2, 3, 4), and done (5). The lines (nl, nm, nn) and the tick (no) stay once they are written. */
+.sc-duoNotes { --cb-loop: 5.6s; --cb-t: .4s; }
+.crab .lens { fill: #8cc4ff; opacity: .22; }
+/* .na-n, in 28 ticks: 1x2 2x4 3x2 4x4 5x2 6x4 7x7 8x3 */
+.sc-duoNotes .na-3 { opacity: 1; }
+@keyframes na-1 { 0% { opacity: 1; } 7.143%, 100% { opacity: 0; } }
+@keyframes na-2 { 0% { opacity: 0; } 7.143% { opacity: 1; } 21.429%, 100% { opacity: 0; } }
+@keyframes na-3 { 0% { opacity: 0; } 21.429% { opacity: 1; } 28.571%, 100% { opacity: 0; } }
+@keyframes na-4 { 0% { opacity: 0; } 28.571% { opacity: 1; } 42.857%, 100% { opacity: 0; } }
+@keyframes na-5 { 0% { opacity: 0; } 42.857% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes na-6 { 0% { opacity: 0; } 50% { opacity: 1; } 64.286%, 100% { opacity: 0; } }
+@keyframes na-7 { 0% { opacity: 0; } 64.286% { opacity: 1; } 89.286%, 100% { opacity: 0; } }
+@keyframes na-8 { 0% { opacity: 0; } 89.286%, 100% { opacity: 1; } }
+.sc-duoNotes .na-1 { animation: na-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .na-2 { animation: na-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .na-3 { animation: na-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .na-4 { animation: na-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .na-5 { animation: na-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .na-6 { animation: na-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .na-7 { animation: na-7 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .na-8 { animation: na-8 var(--cb-loop) steps(1, end) infinite; }
+/* .nc-n, in 28 ticks: 1x3 2x3 1x3 3x3 1x3 4x3 5x10 */
+.sc-duoNotes .nc-3 { opacity: 1; }
+@keyframes nc-1 { 0% { opacity: 1; } 10.714% { opacity: 0; } 21.429% { opacity: 1; } 32.143% { opacity: 0; } 42.857% { opacity: 1; } 53.571%, 100% { opacity: 0; } }
+@keyframes nc-2 { 0% { opacity: 0; } 10.714% { opacity: 1; } 21.429%, 100% { opacity: 0; } }
+@keyframes nc-3 { 0% { opacity: 0; } 32.143% { opacity: 1; } 42.857%, 100% { opacity: 0; } }
+@keyframes nc-4 { 0% { opacity: 0; } 53.571% { opacity: 1; } 64.286%, 100% { opacity: 0; } }
+@keyframes nc-5 { 0% { opacity: 0; } 64.286%, 100% { opacity: 1; } }
+.sc-duoNotes .nc-1 { animation: nc-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .nc-2 { animation: nc-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .nc-3 { animation: nc-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .nc-4 { animation: nc-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoNotes .nc-5 { animation: nc-5 var(--cb-loop) steps(1, end) infinite; }
+/* .nl-n, in 28 ticks: 0x5 1x23 */
+.sc-duoNotes .nl-1 { opacity: 1; }
+@keyframes nl-1 { 0% { opacity: 0; } 17.857%, 100% { opacity: 1; } }
+.sc-duoNotes .nl-1 { animation: nl-1 var(--cb-loop) steps(1, end) infinite; }
+/* .nm-n, in 28 ticks: 0x11 1x17 */
+.sc-duoNotes .nm-1 { opacity: 1; }
+@keyframes nm-1 { 0% { opacity: 0; } 39.286%, 100% { opacity: 1; } }
+.sc-duoNotes .nm-1 { animation: nm-1 var(--cb-loop) steps(1, end) infinite; }
+/* .nn-n, in 28 ticks: 0x17 1x11 */
+@keyframes nn-1 { 0% { opacity: 0; } 60.714%, 100% { opacity: 1; } }
+.sc-duoNotes .nn-1 { animation: nn-1 var(--cb-loop) steps(1, end) infinite; }
+/* .no-n, in 28 ticks: 0x20 1x8 */
+@keyframes no-1 { 0% { opacity: 0; } 71.429%, 100% { opacity: 1; } }
+.sc-duoNotes .no-1 { animation: no-1 var(--cb-loop) steps(1, end) infinite; }
+/* the walk, 4.4 s: five steps with the counter going up (1 to 5), ten thousand (6), and a jump (7) */
+.sc-duoWalk { --cb-loop: 4.4s; --cb-t: .4s; }
+/* .wk-n, in 11 ticks: 1x1 2x1 3x1 4x1 5x1 6x1 7x5 */
+.sc-duoWalk .wk-7 { opacity: 1; }
+@keyframes wk-1 { 0% { opacity: 1; } 9.091%, 100% { opacity: 0; } }
+@keyframes wk-2 { 0% { opacity: 0; } 9.091% { opacity: 1; } 18.182%, 100% { opacity: 0; } }
+@keyframes wk-3 { 0% { opacity: 0; } 18.182% { opacity: 1; } 27.273%, 100% { opacity: 0; } }
+@keyframes wk-4 { 0% { opacity: 0; } 27.273% { opacity: 1; } 36.364%, 100% { opacity: 0; } }
+@keyframes wk-5 { 0% { opacity: 0; } 36.364% { opacity: 1; } 45.455%, 100% { opacity: 0; } }
+@keyframes wk-6 { 0% { opacity: 0; } 45.455% { opacity: 1; } 54.545%, 100% { opacity: 0; } }
+@keyframes wk-7 { 0% { opacity: 0; } 54.545%, 100% { opacity: 1; } }
+.sc-duoWalk .wk-1 { animation: wk-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoWalk .wk-2 { animation: wk-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoWalk .wk-3 { animation: wk-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoWalk .wk-4 { animation: wk-4 var(--cb-loop) steps(1, end) infinite; } .sc-duoWalk .wk-5 { animation: wk-5 var(--cb-loop) steps(1, end) infinite; } .sc-duoWalk .wk-6 { animation: wk-6 var(--cb-loop) steps(1, end) infinite; } .sc-duoWalk .wk-7 { animation: wk-7 var(--cb-loop) steps(1, end) infinite; }
+/* the grade, 4.8 s: he looks Alex over (1), writes the top of the letter (2) and the rest (3), and it is an A (4) */
+.sc-duoGrade { --cb-loop: 4.8s; --cb-t: .4s; }
+/* .gr-n, in 12 ticks: 1x2 2x2 3x2 4x6 */
+.sc-duoGrade .gr-4 { opacity: 1; }
+@keyframes gr-1 { 0% { opacity: 1; } 16.667%, 100% { opacity: 0; } }
+@keyframes gr-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes gr-3 { 0% { opacity: 0; } 33.333% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes gr-4 { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+.sc-duoGrade .gr-1 { animation: gr-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoGrade .gr-2 { animation: gr-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoGrade .gr-3 { animation: gr-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoGrade .gr-4 { animation: gr-4 var(--cb-loop) steps(1, end) infinite; }
+/* the set, 4.8 s: the bar down (1) and up (2) three times, then on the floor and a flex (3). The crab's count (lc) is said on each rep */
+.sc-duoLift { --cb-loop: 4.8s; --cb-t: .4s; }
+/* .lf-n, in 12 ticks: 1x2 2x1 1x1 2x1 1x1 2x1 3x5 */
+.sc-duoLift .lf-3 { opacity: 1; }
+@keyframes lf-1 { 0% { opacity: 1; } 16.667% { opacity: 0; } 25% { opacity: 1; } 33.333% { opacity: 0; } 41.667% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes lf-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 25% { opacity: 0; } 33.333% { opacity: 1; } 41.667% { opacity: 0; } 50% { opacity: 1; } 58.333%, 100% { opacity: 0; } }
+@keyframes lf-3 { 0% { opacity: 0; } 58.333%, 100% { opacity: 1; } }
+.sc-duoLift .lf-1 { animation: lf-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoLift .lf-2 { animation: lf-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoLift .lf-3 { animation: lf-3 var(--cb-loop) steps(1, end) infinite; }
+/* .lc-n, in 12 ticks: 0x2 1x2 2x2 3x1 0x5 */
+@keyframes lc-1 { 0% { opacity: 0; } 16.667% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes lc-2 { 0% { opacity: 0; } 33.333% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes lc-3 { 0% { opacity: 0; } 50% { opacity: 1; } 58.333%, 100% { opacity: 0; } }
+.sc-duoLift .lc-1 { animation: lc-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoLift .lc-2 { animation: lc-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoLift .lc-3 { animation: lc-3 var(--cb-loop) steps(1, end) infinite; }
+/* the chart, 4.8 s: one weigh-in (1), two (2), three (3), and the fourth, the lowest (4) */
+.sc-duoChart { --cb-loop: 4.8s; --cb-t: .4s; }
+/* .dc-n, in 12 ticks: 1x2 2x2 3x2 4x6 */
+.sc-duoChart .dc-4 { opacity: 1; }
+@keyframes dc-1 { 0% { opacity: 1; } 16.667%, 100% { opacity: 0; } }
+@keyframes dc-2 { 0% { opacity: 0; } 16.667% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes dc-3 { 0% { opacity: 0; } 33.333% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes dc-4 { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+.sc-duoChart .dc-1 { animation: dc-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoChart .dc-2 { animation: dc-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoChart .dc-3 { animation: dc-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoChart .dc-4 { animation: dc-4 var(--cb-loop) steps(1, end) infinite; }
+/* dozing off on the scale, 6.4 s: heavy eyes (1), he sinks (2), asleep with one Z, two, three (3, 4, 5), and the jerk awake (6) */
+.sc-doze { --cb-loop: 6.4s; }
+/* .dz-n, in 16 ticks: 1x2 2x2 3x2 4x2 5x5 6x1 1x2 */
+.sc-doze .dz-5 { opacity: 1; }
+@keyframes dz-1 { 0% { opacity: 1; } 12.5% { opacity: 0; } 87.5%, 100% { opacity: 1; } }
+@keyframes dz-2 { 0% { opacity: 0; } 12.5% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes dz-3 { 0% { opacity: 0; } 25% { opacity: 1; } 37.5%, 100% { opacity: 0; } }
+@keyframes dz-4 { 0% { opacity: 0; } 37.5% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes dz-5 { 0% { opacity: 0; } 50% { opacity: 1; } 81.25%, 100% { opacity: 0; } }
+@keyframes dz-6 { 0% { opacity: 0; } 81.25% { opacity: 1; } 87.5%, 100% { opacity: 0; } }
+.sc-doze .dz-1 { animation: dz-1 var(--cb-loop) steps(1, end) infinite; } .sc-doze .dz-2 { animation: dz-2 var(--cb-loop) steps(1, end) infinite; } .sc-doze .dz-3 { animation: dz-3 var(--cb-loop) steps(1, end) infinite; } .sc-doze .dz-4 { animation: dz-4 var(--cb-loop) steps(1, end) infinite; } .sc-doze .dz-5 { animation: dz-5 var(--cb-loop) steps(1, end) infinite; } .sc-doze .dz-6 { animation: dz-6 var(--cb-loop) steps(1, end) infinite; }
+/* among the cobwebs, 3.2 s: over one shoulder (1), over the other (2), and a gulp (3). The spider goes up and down its thread */
+.sc-cobweb { --cb-loop: 3.2s; --cb-t: 1.6s; }
+.crab .cw { fill: var(--ink-2); }
+/* .cw-n, in 16 ticks: 1x3 3x1 2x3 3x1 1x2 2x2 3x4 */
+.sc-cobweb .cw-1 { opacity: 1; }
+@keyframes cw-1 { 0% { opacity: 1; } 18.75% { opacity: 0; } 50% { opacity: 1; } 62.5%, 100% { opacity: 0; } }
+@keyframes cw-2 { 0% { opacity: 0; } 25% { opacity: 1; } 43.75% { opacity: 0; } 62.5% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes cw-3 { 0% { opacity: 0; } 18.75% { opacity: 1; } 25% { opacity: 0; } 43.75% { opacity: 1; } 50% { opacity: 0; } 75%, 100% { opacity: 1; } }
+.sc-cobweb .cw-1 { animation: cw-1 var(--cb-loop) steps(1, end) infinite; } .sc-cobweb .cw-2 { animation: cw-2 var(--cb-loop) steps(1, end) infinite; } .sc-cobweb .cw-3 { animation: cw-3 var(--cb-loop) steps(1, end) infinite; }
+/* the pair on the ruler stand still unless they are told to walk */
+.sc-miniDuo .md-walk { display: none; }
+.sc-miniDuo.is-walking .md-walk { display: inline; } .sc-miniDuo.is-walking .md-rest { display: none; }
+/* end: scenes */
