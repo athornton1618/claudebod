@@ -248,33 +248,37 @@
         <p class="cap"><b>Off the bar</b><span><span data-b="lost">24.0</span> lb so far</span></p>
       </div>
     </div>
-    <figure class="fig" id="lineFig">
+    <figure class="fig" id="lineFig" data-mode="p1">
       <div class="fig-head">
-        <div><h4 id="lineTitle">Weigh-ins against the plan</h4><p id="lineNote">Morning weight, pounds.</p></div>
+        <div class="lf-swap">
+          <div data-view="plan"><h4>Weigh-ins against the plan</h4><p>Morning weight, pounds.</p></div>
+          <div data-view="hs" aria-hidden="true"><h4>Every reading on file</h4><p>Pounds since 2011, on the BMI scale for 5′10″.</p></div>
+        </div>
         <div class="seg" id="lineSeg" role="group" aria-label="Chart range">
           <button type="button" data-mode="p1" aria-pressed="true">Phase&nbsp;1</button>
           <button type="button" data-mode="full" aria-pressed="false">All three phases</button>
           <button type="button" data-mode="hs" aria-pressed="false">Since high school</button>
         </div>
       </div>
-      <div class="facts" data-view="plan">
-        <span>So far <b><span data-b="pace">2.2</span> lb a week</b></span>
+      <div class="lf-swap lf-keys">
+        <div class="lf-plan" data-view="plan">
+          <div class="facts"><span>So far <b><span data-b="pace">2.2</span> lb a week</b></span></div>
+          <ul class="legend">
+            <li><i class="key-dot"></i>Weigh-in</li>
+            <li><i class="key-line"></i>Plan</li>
+            <li id="lineKeyAvg"><i class="key-avg"></i>7-day average</li>
+          </ul>
+        </div>
+        <ul class="legend" data-view="hs" aria-hidden="true">
+          <li><i class="key-hist"></i>Home scale</li>
+          <li><i class="key-clinic"></i>Clinic visit</li>
+          <li><i class="key-avg"></i>Trend</li>
+          <li><i class="key-dot"></i>This log</li>
+          <li><i class="key-line"></i>The plan</li>
+        </ul>
       </div>
-      <ul class="legend" data-view="plan">
-        <li><i class="key-dot"></i>Weigh-in</li>
-        <li id="lineKeyAvg"><i class="key-avg"></i>7-day average</li>
-        <li><i class="key-line"></i>Plan</li>
-      </ul>
-      <ul class="legend" data-view="hs" hidden>
-        <li><i class="key-hist"></i>Home scale</li>
-        <li><i class="key-clinic"></i>Clinic visit</li>
-        <li><i class="key-avg"></i>Trend</li>
-        <li><i class="key-dot"></i>This log</li>
-        <li><i class="key-line"></i>The plan</li>
-      </ul>
-      <div class="chart" id="lineChart" data-view="plan"></div>
-      <div class="chart" id="histChart" data-view="hs" hidden></div>
-      <figcaption data-view="hs" hidden>The trend is dotted where months passed without a reading. Clinic weights are clothed, afternoon readings and run a few pounds high. BMI classes are the adult ones, at his adult height.</figcaption>
+      <div class="chart" id="lineChart"></div>
+      <figcaption id="lineCap" data-view="hs" aria-hidden="true">The trend is dotted where months passed without a reading. Clinic weights are clothed, afternoon readings and run a few pounds high. BMI classes are the adult ones, at his adult height.</figcaption>
     </figure>
 
     <h4 class="sub" id="milestones">Phase 1 timeline</h4>

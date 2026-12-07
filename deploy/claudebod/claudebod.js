@@ -275,19 +275,6 @@
     svg.appendChild(mk("clipPath", { id: id })).appendChild(mk("rect", { x: x, y: y, width: w, height: h }));
     return svg.appendChild(mk("g", { "clip-path": "url(#" + id + ")" }));
   }
-  // the BMI scale behind a weight chart: one tinted band per class, each named where `sides` says there is room.
-  // sides: { ob: "tr", ov: "l", ... }  l / r = under the band's top edge, tr = top right, bl = bottom left
-  function bmiBands(svg, Y, x0, x1, lo, hi, sides, phone) {
-    BMI.forEach(function (b) {
-      var a = Math.max(lo, b.lo), z = Math.min(hi, b.hi); if (z <= a) return;
-      svg.appendChild(mk("rect", { x: x0, y: Y(z), width: x1 - x0, height: Y(a) - Y(z), class: "bmi " + b.k }));
-      var s = sides[b.k]; if (!s) return;
-      var right = s.charAt(s.length - 1) === "r", y = s.charAt(0) === "b" ? Y(a) - 6 : Y(z) + 13;
-      if (Y(a) - Y(z) < 16) return;
-      svg.appendChild(mk("text", { x: right ? x1 - 6 : x0 + 6, y: y, class: "lbl-cap", "text-anchor": right ? "end" : "start" },
-        phone ? (b.k === "un" ? "Under" : b.name) : b.name + " · " + bmiRange(b)));
-    });
-  }
   // a monotone curve through knots [{x, y, gap}]: solid runs as one path each, and a dotted path across each gap
   function trendPaths(K) {
     var n = K.length, s = [], t = [], i, out = [], run = "";
@@ -314,179 +301,305 @@
   }
 
   // =====================================================================
-  // 1 · every reading on file, since 2011, on the BMI scale. It is the "Since high school" view of the
-  //     Phase 1 figure (section 2 switches between the two), so it is drawn the first time it is shown
+  // 1 + 2 · the Phase 1 figure: weigh-ins against the plan, on the BMI scale. One plot, three views of it:
+  //     p1    the phase, Day 1 to its finish line
+  //     full  all three phases, to the end of the plan
+  //     hs    every reading on file since 2011 ("Since high school")
+  //   A view is a window on the same plot (a range of days, a range of pounds) with its own labels. Going from one
+  //   to another is one motion: the window eases from the first range to the second, the marks stay where they
+  //   belong, the first view's labels leave and the next one's arrive. Nothing is hidden and shown, nothing is
+  //   drawn in afresh, and the figure keeps its height. Alex, Dec 6 2026: "There is a little jank switching between
+  //   the 3 tab views for that one, give it a makeover."
   // =====================================================================
-  var histApi = chart("histChart", function (Wd, api) {
-    var phone = Wd < 560, H = phone ? 340 : 480, m = { l: 34, r: phone ? 14 : 46, t: 10, b: 28 };
-    var R = ["2011-06-01", 105, 235, 20];
-    var d0 = dn(R[0]), d1 = dn("2028-04-30"), lo = R[1], hi = R[2], x1 = Wd - m.r;
-    var X = function (d) { return m.l + (d - d0) / (d1 - d0) * (x1 - m.l); };
-    var Y = function (v) { return m.t + (hi - v) / (hi - lo) * (H - m.t - m.b); };
-    var rows = OLD.filter(function (r) { return r.d >= d0; }).concat(W.map(function (w) { return { d: dn(w.date), iso: w.date, lb: w.lb, src: "b", n: w.n }; }));
-    var svg = mk("svg", { viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img",
-      "aria-label": "Every weight reading from " + fmt(OLD[0].iso, "my") + " to today: " + B.histLow + " lb at the lightest, " + B.peak + " at the peak in " + B.peakDate +
-        ", " + B.latest + " now. The plan line runs on to " + Math.round(M.goal2) + " lb in 2027 and " + Math.round(M.goal3) + " in 2028." });
-    svg.style.setProperty("--pop-step", "2.5ms");
-    bmiBands(svg, Y, m.l, x1, lo, hi, { ob: "l", ov: "l", ok: "l", un: "bl" }, phone);
-    yGrid(svg, Y, lo, hi, R[3], m.l, x1, function (v) { return v; });
-    var ppy = (x1 - m.l) / ((d1 - d0) / 365.25);
-    if (ppy > 110) monthAxis(svg, d0, d1, X, H - m.b, phone ? 6 : 3, true);
-    else {
-      var ax = svg.appendChild(mk("g", { class: "ax" })), every = ppy >= 34 ? 1 : ppy >= 15 ? 2 : 4, yr;
-      for (yr = 2011; yr <= 2028; yr++) {
-        var n = dn(yr + "-01-01"); if (n < d0 || n > d1) continue;
-        ax.appendChild(mk("line", { x1: X(n), x2: X(n), y1: H - m.b, y2: H - m.b + 4, class: "basel" }));
-        if (yr % every === 0) ax.appendChild(mk("text", { x: X(n), y: H - m.b + 17, "text-anchor": "middle" }, yr));
-      }
-    }
-    svg.appendChild(mk("line", { x1: m.l, x2: x1, y1: H - m.b, y2: H - m.b, class: "basel" }));
-    var g = clip(svg, "histClip", m.l, m.t - 6, x1 - m.l + 8, H - m.t - m.b + 6);
+  var MODES = ["p1", "full", "hs"];
+  var lineView = { mode: "p1", tw: null, now: null, cap: 0 };  // tw: { from: the state it left, k: 0..1 } while it moves
+  var HS0 = dn("2011-06-01"), HS1 = dn("2028-04-30");
+  var HSROWS = OLD.filter(function (r) { return r.d >= HS0; }).concat(W.map(function (w) { return { d: dn(w.date), iso: w.date, lb: w.lb, src: "b", n: w.n }; }));
+  function easeIO(k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2; }
+  function lineWin(mode, phone) {                             // a view's window, and the room it needs round the plot
+    var r = phone ? 46 : 60;
+    return mode === "hs" ? { d0: HS0, d1: HS1, lo: 105, hi: 235, mt: 10, mr: phone ? 14 : r, step: 20 }
+      : mode === "full" ? { d0: D0, d1: END, lo: 150, hi: 220, mt: 26, mr: r, step: 10 }
+      : { d0: D0, d1: Math.max(P1END, TODAY), lo: Math.floor((Math.min(M.goal1, S.low) - 1.5) / 5) * 5, hi: 220, mt: 10, mr: r, step: 5 };
+  }
+  // one range easing into another that holds it (or the other way round): a zoom about the point that stays put,
+  // at an even pace, so the small range does not vanish in the first frames
+  function zoom(a0, a1, b0, b1, k) {
+    var sa = a1 - a0, sb = b1 - b0, den = sb - sa;
+    if (Math.abs(den) < 1e-9 || (a0 - b0) * (b1 - a1) < 0) return [a0 + (b0 - a0) * k, a1 + (b1 - a1) * k];
+    var f = (a0 - b0) / den, c = a0 + sa * f, s = sa * Math.pow(sb / sa, k);
+    return [c - s * f, c + s * (1 - f)];
+  }
+  // what to draw now: the window, how much of each view's marks (w) and labels (a) shows, and how much of the two
+  // sets of words round the plot (v). Labels leave in the first part of the motion and arrive in the last
+  function lineState(phone) {
+    var V = lineView, win = lineWin(V.mode, phone), t = V.tw, to = { a: {}, w: {}, v: { plan: +(V.mode !== "hs"), hs: +(V.mode === "hs") } };
+    ["d0", "d1", "lo", "hi", "mt", "mr"].forEach(function (p) { to[p] = win[p]; });
+    to.cut = V.mode === "hs" ? V.cap : 0;                      // the room the caption takes from the foot of the plot
+    MODES.forEach(function (m) { to.a[m] = to.w[m] = +(m === V.mode); });
+    if (!t) return to;
+    var fr = t.from, k = t.k, e = easeIO(k), out = clamp(1 - k / .45, 0, 1), inn = clamp((k - .5) / .45, 0, 1), s = { a: {}, w: {}, v: {} };
+    var dz = zoom(fr.d0, fr.d1, to.d0, to.d1, e), wz = zoom(fr.lo, fr.hi, to.lo, to.hi, e);
+    s.d0 = dz[0]; s.d1 = dz[1]; s.lo = wz[0]; s.hi = wz[1];
+    ["mt", "mr", "cut"].forEach(function (p) { s[p] = fr[p] + (to[p] - fr[p]) * e; });
+    MODES.forEach(function (m) {
+      s.w[m] = fr.w[m] + (to.w[m] - fr.w[m]) * e;
+      s.a[m] = to.a[m] ? fr.a[m] + (1 - fr.a[m]) * inn : fr.a[m] * out;
+    });
+    ["plan", "hs"].forEach(function (x) { s.v[x] = to.v[x] ? fr.v[x] + (1 - fr.v[x]) * inn : fr.v[x] * out; });
+    return s;
+  }
+  function lineCapRoom() { var c = $("lineCap"); return c && c.offsetHeight ? c.offsetHeight + 10 : 0; }
+  var lineApi = chart("lineChart", function (Wd, api) {
+    var V = lineView, phone = Wd < 560, HF = phone ? 344 : 460, ml = 34, mb = 28;
+    if (!V.tw) V.cap = lineCapRoom();
+    var st = V.now = lineState(phone), H = Math.round(HF - st.cut);
+    var d0 = st.d0, d1 = st.d1, lo = st.lo, hi = st.hi, x0 = ml, x1 = Wd - st.mr, y0 = st.mt, y1 = H - mb;
+    var X = function (d) { return x0 + (d - d0) / (d1 - d0) * (x1 - x0); };
+    var Y = function (v) { return y0 + (hi - v) / (hi - lo) * (y1 - y0); };
+    function mix(f) { return MODES.reduce(function (n, m) { return n + st.w[m] * f(m); }, 0); }   // a size that belongs to the view
+    function layer(a, into) { return (into || svg).appendChild(mk("g", { opacity: a < .995 ? a.toFixed(3) : null })); }
+    var first = !V.tw && !api.box.classList.contains("in");    // only the arrival is drawn in; a switch never replays it
+    function ent(c, a) { return first ? c + " " + a : c; }
+    api.box.style.height = HF + "px";                          // one height for the three views: the caption sits in the foot of it
 
-    // the trend: monthly medians through every source, then this log's seven-day average
-    var K = PAST.trend.map(function (k) { return { x: X(dn(k[0])), y: Y(k[1]), gap: !!k[2] }; });
-    W.forEach(function (w, i) { if (w.avg7 != null && (w.n % 7 === 0 || i === W.length - 1)) K.push({ x: X(dn(w.date)), y: Y(w.avg7), gap: false }); });
-    trendPaths(K).forEach(function (p) { g.appendChild(mk("path", { d: p[0], class: "s-trend" + (p[1] ? " gap fade" : " draw"), pathLength: p[1] ? null : 1 })); });
-    // the plan, Day 1 to the end of Phase 3
-    var planPts = D.plan.p1.map(function (v, i) { return [D0 + i, v]; }).concat(D.plan.p2.map(function (v, j) { return [P2START + j, v]; }))
-      .filter(function (p, i, a) { return p[0] >= TODAY && (i % 3 === 0 || i === a.length - 1); });
-    line(g, "s-plan draw", [[TODAY, planAt(TODAY) || last.lb]].concat(planPts), X, Y);
-    rows.forEach(function (r, i) {
-      var c = r.src === "c" ? mk("circle", { cx: X(r.d), cy: Y(r.lb), r: phone ? 2.6 : 3.2, class: "s-clinic pop" })
-        : mk("circle", { cx: X(r.d), cy: Y(r.lb), r: r.src === "b" ? (phone ? 1.4 : 1.8) : (phone ? 1.3 : 1.7), class: (r.src === "b" ? "s-dot tiny" : "s-hist") + " pop" });
-      g.appendChild(stagger(c, i));
+    var svg = mk("svg", { viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img", "aria-label": V.mode === "hs"
+      ? "Every weight reading from " + fmt(OLD[0].iso, "my") + " to today: " + B.histLow + " lb at the lightest, " + B.peak + " at the peak in " + B.peakDate +
+        ", " + B.latest + " now. The plan line runs on to " + Math.round(M.goal2) + " lb in 2027 and " + Math.round(M.goal3) + " in 2028."
+      : "Morning weigh-ins from " + f1(M.startLb) + " lb on Day 1 to " + f1(last.lb) + " lb on day " + S.day + ", against the plan line. The plan line was redrawn once, at a re-planning session on " + fmt(isoOf(D0 + M.reanchor), "md") + "." });
+    svg.style.setProperty("--pop-step", V.mode === "hs" ? "2.5ms" : "9ms");
+
+    // the BMI classes behind everything; each view names them where it has room (l / r under the band's top edge, bl bottom left)
+    BMI.forEach(function (b) {
+      var a = Math.max(lo, b.lo), z = Math.min(hi, b.hi);
+      if (z > a) svg.appendChild(mk("rect", { x: x0, y: Y(z), width: x1 - x0, height: Y(a) - Y(z), class: "bmi " + b.k }));
+    });
+    var SIDES = { p1: { ob: "r", ov: "bl" }, full: { ob: "r", ov: "r", ok: "l" }, hs: { ob: "l", ov: "l", ok: "l", un: "bl" } };
+    MODES.forEach(function (mode) {
+      if (st.a[mode] < .01) return;
+      var g = layer(st.a[mode]);
+      BMI.forEach(function (b) {
+        var a = Math.max(lo, b.lo), z = Math.min(hi, b.hi), s = SIDES[mode][b.k]; if (!s || z <= a || Y(a) - Y(z) < 16) return;
+        var right = s.charAt(s.length - 1) === "r";
+        g.appendChild(mk("text", { x: right ? x1 - 6 : x0 + 6, y: s.charAt(0) === "b" ? Y(a) - 6 : Y(z) + 13, class: "lbl-cap", "text-anchor": right ? "end" : "start" },
+          phone ? (b.k === "un" ? "Under" : b.name) : b.name + " · " + bmiRange(b)));
+      });
     });
 
-    // direct labels: the lightest, the peak, today, and where the plan lands
-    function mark(d, lb, text, dx, dy, anchor, sub) {
-      svg.appendChild(mk("circle", { cx: X(d), cy: Y(lb), r: 4.2, class: "s-ring" }));
-      if (text) label(svg, X(d) + dx, Y(lb) + dy, text, "lbl", anchor);
-      if (sub) label(svg, X(d) + dx, Y(lb) + dy + 14, sub, "lbl2", anchor);
-    }
-    var pk = dn(M.peak[0]), nearL = X(pk) - m.l < 120;
-    if (lowPast.d >= d0) mark(lowPast.d, lowPast.lb, f1(lowPast.lb) + " · " + fmt(lowPast.iso, "my"), 9, 4);
-    mark(pk, M.peak[1], f1(M.peak[1]) + (phone ? " peak" : " · the peak, " + fmt(M.peak[0], "my")), nearL ? 2 : 6, -9, nearL ? "start" : "end");
-    mark(P2LOW, M.goal2, Math.round(M.goal2) + (phone ? "" : " · 10% body fat"), -7, 17, "end");
-    mark(END, M.goal3, phone ? "" : String(Math.round(M.goal3)), 9, 4, "start", phone ? "" : "2028");
-    svg.appendChild(mk("circle", { cx: X(TODAY), cy: Y(last.lb), r: 5, class: "s-dot big" }));
-    label(svg, X(TODAY) - 8, Y(last.lb) + 17, f1(last.lb) + " today", "lbl", "end");
+    // pounds: each view's round numbers. One that two views share stays put; the others fade out or in
+    var tk = {};
+    MODES.forEach(function (mode) {
+      if (st.w[mode] < .005) return;
+      var w = lineWin(mode, phone), v;
+      for (v = Math.ceil(w.lo / w.step) * w.step; v <= w.hi + 1e-9; v += w.step) tk[v] = (tk[v] || 0) + st.w[mode];
+    });
+    Object.keys(tk).forEach(function (s) {
+      var y = Y(+s); if (y < y0 - .5 || y > y1 + .5) return;
+      var g = layer(Math.min(1, tk[s]));
+      g.appendChild(mk("line", { x1: x0, x2: x1, y1: y, y2: y, class: "gridl" }));
+      g.appendChild(mk("g", { class: "ax" })).appendChild(mk("text", { x: x0 - 7, y: y + 3.5, "text-anchor": "end" }, s));
+    });
+    // days: months in the two plan views, years since 2011. A view's ticks cover its own window only, so they close up as it shrinks
+    MODES.forEach(function (mode) {
+      if (st.a[mode] < .01) return;
+      var w = lineWin(mode, phone), g = layer(st.a[mode]), a = Math.max(d0, w.d0), b = Math.min(d1, w.d1);
+      if (mode !== "hs") return monthAxis(g, a, b, X, y1, mode === "full" ? (phone ? 6 : 3) : 1, mode === "full");
+      var ax = g.appendChild(mk("g", { class: "ax" })), ppy = (Wd - ml - w.mr) / ((w.d1 - w.d0) / 365.25), every = ppy >= 34 ? 1 : ppy >= 15 ? 2 : 4, yr, n;
+      for (yr = 2011; yr <= 2028; yr++) {
+        n = dn(yr + "-01-01"); if (n < a || n > b) continue;
+        ax.appendChild(mk("line", { x1: X(n), x2: X(n), y1: y1, y2: y1 + 4, class: "basel" }));
+        if (yr % every === 0) ax.appendChild(mk("text", { x: X(n), y: y1 + 17, "text-anchor": "middle" }, yr));
+      }
+    });
+    svg.appendChild(mk("line", { x1: x0, x2: x1, y1: y1, y2: y1, class: "basel" }));
 
-    var cross = svg.appendChild(mk("line", { class: "cross", y1: m.t, y2: H - m.b, visibility: "hidden" }));
-    var ring = svg.appendChild(mk("circle", { r: 6, class: "s-ring", "fill-opacity": 0, visibility: "hidden" }));
+    // the marks, kept inside the plot: what lies outside the window slides in from its edge as the window opens
+    var g = clip(svg, "lineClip", x0 - 5, y0 - 7, x1 - x0 + 6, y1 - y0 + 8), p1 = D.plan.p1, p2 = D.plan.p2, ra = M.reanchor, hsW = st.w.hs;
+    if (hsW > .005) {                                          // before this log: the trend through every source
+      var K = PAST.trend.map(function (q) { return { x: X(dn(q[0])), y: Y(q[1]), gap: !!q[2] }; }), tg = layer(hsW, g);
+      W.forEach(function (w, i) { if (w.avg7 != null && (w.n % 7 === 0 || i === W.length - 1)) K.push({ x: X(dn(w.date)), y: Y(w.avg7), gap: false }); });
+      trendPaths(K).forEach(function (p) { tg.appendChild(mk("path", { d: p[0], class: p[1] ? ent("s-trend gap", "fade") : ent("s-trend", "draw"), pathLength: first && !p[1] ? 1 : null })); });
+    }
+    // the plan: two segments in Phase 1 (re-anchored on Day 65) with a dotted step where the line was redrawn, then Phases 2 and 3
+    var thin = V.tw || hsW > .005 ? 3 : 1;
+    line(g, ent("s-plan", "draw"), p1.slice(0, ra).map(function (q, i) { return [D0 + i, q]; }), X, Y);
+    line(g, ent("s-plan", "draw"), p1.slice(ra).map(function (q, i) { return [D0 + ra + i, q]; }), X, Y);
+    line(g, ent("s-plan", "draw"), [[P1END, p1[p1.length - 1]]].concat(p2.map(function (q, j) { return [P2START + j, q]; }).filter(function (q, j, a) { return j % thin === 0 || j === a.length - 1; })), X, Y);
+    var rx0 = X(D0 + ra - 1), ry0 = Y(p1[ra - 1]), rx1 = X(D0 + ra), ry1 = Y(p1[ra]);
+    g.appendChild(mk("line", { x1: rx0, y1: ry0, x2: rx1, y2: ry1, class: "s-replan" }));
+    if (hsW > .005) {                                          // clinic visits and the home scale
+      var og = layer(hsW, g);
+      OLD.forEach(function (r, i) {
+        og.appendChild(stagger(r.src === "c" ? mk("circle", { cx: X(r.d), cy: Y(r.lb), r: phone ? 2.6 : 3.2, class: ent("s-clinic", "pop") })
+          : mk("circle", { cx: X(r.d), cy: Y(r.lb), r: phone ? 1.3 : 1.7, class: ent("s-hist", "pop") }), i));
+      });
+    }
+    // weigh-ins, and their seven-day average in the view that has room for it
+    if (st.w.p1 > .005) line(g, ent("s-avg", "draw"), W.filter(function (w) { return w.avg7 != null; }).map(function (w) { return [dn(w.date), w.avg7]; }), X, Y).setAttribute("opacity", st.w.p1.toFixed(3));
+    var dr = mix(function (m) { return m === "p1" ? (phone ? 2.3 : 3.3) : m === "full" ? (phone ? 1.4 : 1.9) : (phone ? 1.4 : 1.8); });
+    W.forEach(function (w, i) { g.appendChild(stagger(mk("circle", { cx: X(dn(w.date)), cy: Y(w.lb), r: dr.toFixed(2), class: ent("s-dot", "pop"), "stroke-opacity": st.w.p1 < .995 ? st.w.p1.toFixed(2) : null }), i + (hsW > .5 ? OLD.length : 0))); });
+    var lx = X(TODAY), ly = Y(last.lb);
+    svg.appendChild(mk("circle", { cx: lx, cy: ly, r: mix(function (m) { return m === "p1" ? 5.5 : m === "full" ? 4 : 5; }).toFixed(2), class: "s-dot big" }));
+
+    // each view's own labels
+    function ring(q, d, lb, r) { q.appendChild(mk("circle", { cx: X(d), cy: Y(lb), r: r || 4.5, class: "s-ring" })); }
+    function pin(q, d, lb) {                                   // a group for what hangs on one point: it fades as the point leaves the plot, so no label flies across the page while the window moves
+      var x = X(d), y = lb == null ? y0 : Y(lb), a = clamp(1 - Math.max(x0 - x, x - x1, y0 - y, y - y1, 0) / 24, 0, 1);
+      return a > .995 ? q : layer(a, q);
+    }
+    var q, n;
+    if (st.a.p1 > .01) {
+      q = layer(st.a.p1);
+      label(pin(q, D0, M.startLb), X(D0) + 9, Y(M.startLb) - 9, f1(M.startLb) + " · Day 1");
+      // where the line was redrawn (his words: "Re-planning session"): a ring on the new line's first day, and its name
+      // on a staff above it, in the empty part of the plot over the line and clear of every weigh-in under it
+      var rt = x1 - rx1 > 150 ? ["Re-planning session", fmt(isoOf(D0 + ra), "md") + " · the line is redrawn"] : ["Re-planning", "session", fmt(isoOf(D0 + ra), "md")];
+      var rw = rt.reduce(function (n, s) { return Math.max(n, s.length * 6.7); }, 0), rtop = Math.min(ry0, ry1);
+      W.forEach(function (w) { var x = X(dn(w.date)); if (x > rx1 - 4 && x < rx1 + 12 + rw) rtop = Math.min(rtop, Y(w.lb), w.avg7 != null ? Y(w.avg7) : 1e9); });
+      rtop = Math.max(y0 + 14 * rt.length + 22, rtop - 12);    // the last line's baseline
+      n = pin(q, D0 + ra, p1[ra]);
+      n.appendChild(mk("line", { x1: rx1, x2: rx1, y1: ry1 - 5, y2: rtop - 14 * rt.length + 3, class: "s-ref over" }));
+      n.appendChild(mk("circle", { cx: rx1, cy: ry1, r: 3, class: "s-pring" }));
+      rt.forEach(function (s, i) { label(n, rx1 + 6, rtop - 14 * (rt.length - 1 - i), s, i === rt.length - 1 ? "lbl2" : "lbl"); });
+      label(pin(q, TODAY, last.lb), lx - 7, ly + 21, f1(last.lb) + " · " + fmt(last.date, "md"), "lbl", "end");
+      n = pin(q, P1END, M.goal1); ring(n, P1END, M.goal1);
+      label(n, X(P1END) + 9, Y(M.goal1) + 4, f1(M.goal1));
+      label(n, X(P1END) + 9, Y(M.goal1) + 18, "Jan 1", "lbl2");
+    }
+    if (st.a.full > .01) {
+      q = layer(st.a.full);
+      [[D0, "Phase 1", "P1"], [P2START, "Phase 2", "P2"], [P2LOW, "Phase 3 · the build", "P3 · build"]].forEach(function (b, i) {
+        n = pin(q, b[0]);
+        if (i) n.appendChild(mk("line", { x1: X(b[0]), x2: X(b[0]), y1: y0 - 14, y2: y1, class: "s-ref over", "stroke-dasharray": "2 4" }));
+        n.appendChild(mk("text", { x: X(b[0]) + (i ? 5 : 0), y: y0 - 8, class: "lbl-cap" }, phone ? b[2] : b[1]));
+      });
+      // "now" rides above the Phase 1 finish line's own label, however close the two weights come
+      label(pin(q, TODAY, last.lb), lx + 9, Math.min(ly - 8, Y(M.goal1) - 23), f1(last.lb) + " now");
+      [[P1END, M.goal1, f1(M.goal1), 8, -8, "start"], [P2LOW, M.goal2, Math.round(M.goal2) + " · 10% body fat", 0, 21, "middle", fmt(M.p2Low, "mdy")], [END, M.goal3, String(Math.round(M.goal3)), 9, 4, "start", phone ? "2028" : "Mar 2028"]].forEach(function (b) {
+        n = pin(q, b[0], b[1]); ring(n, b[0], b[1]); label(n, X(b[0]) + b[3], Y(b[1]) + b[4], b[2], "lbl", b[5]);
+        if (b[6]) label(n, X(b[0]) + b[3], Y(b[1]) + b[4] + 14, b[6], "lbl2", b[5]);
+      });
+    }
+    if (st.a.hs > .01) {
+      q = layer(st.a.hs);
+      var mark = function (d, lb, text, dx, dy, anchor, sub) {
+        var n = pin(q, d, lb); ring(n, d, lb, 4.2);
+        if (text) label(n, X(d) + dx, Y(lb) + dy, text, "lbl", anchor);
+        if (sub) label(n, X(d) + dx, Y(lb) + dy + 14, sub, "lbl2", anchor);
+      };
+      var pk = dn(M.peak[0]), nearL = X(pk) - x0 < 120;
+      if (lowPast.d >= HS0) mark(lowPast.d, lowPast.lb, f1(lowPast.lb) + " · " + fmt(lowPast.iso, "my"), 9, 4);
+      mark(pk, M.peak[1], f1(M.peak[1]) + (phone ? " peak" : " · the peak, " + fmt(M.peak[0], "my")), nearL ? 2 : 6, -9, nearL ? "start" : "end");
+      mark(P2LOW, M.goal2, Math.round(M.goal2) + (phone ? "" : " · 10% body fat"), -7, 17, "end");
+      mark(END, M.goal3, phone ? "" : String(Math.round(M.goal3)), 9, 4, "start", phone ? "" : "2028");
+      label(pin(q, TODAY, last.lb), lx - 8, ly + 17, f1(last.lb) + " today", "lbl", "end");
+    }
+    if (V.tw) return svg;                                      // in motion: nothing to read off it yet
+
+    // reading a day off the plot: a hairline, the weigh-in ringed, and where the plan stood that day
+    var cross = svg.appendChild(mk("line", { class: "cross", y1: y0, y2: y1, visibility: "hidden" }));
+    var pdot = svg.appendChild(mk("circle", { r: 3.5, class: "s-pring", visibility: "hidden" }));
+    var hring = svg.appendChild(mk("circle", { r: V.mode === "p1" ? 6.5 : 5.5, class: "s-ring", "fill-opacity": 0, visibility: "hidden" }));
+    function at(el, x, y) { if (y == null) return el.setAttribute("visibility", "hidden"); el.setAttribute("cx", x); el.setAttribute("cy", y); el.setAttribute("visibility", "visible"); }
+    function hair(x) { cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("visibility", "visible"); }
+    function leave() { cross.setAttribute("visibility", "hidden"); at(hring); at(pdot); api.hide(); }
     hover(svg, function (ev) {
-      var p = px(svg, ev, Wd); if (p[0] < m.l - 4 || p[0] > x1 + 4) return leave();
-      var d = Math.round(d0 + (p[0] - m.l) / (x1 - m.l) * (d1 - d0)), best = null, i;
-      if (d > TODAY + 4) {                                   // the future: read the plan
-        var pl = planAt(clamp(d, D0, END)); if (pl == null) return leave();
-        d = clamp(d, D0, END); ring.setAttribute("visibility", "hidden");
-        cross.setAttribute("x1", X(d)); cross.setAttribute("x2", X(d)); cross.setAttribute("visibility", "visible");
+      var p = px(svg, ev, Wd); if (p[0] < x0 - 6 || p[0] > x1 + 6) return leave();
+      var d = clamp(Math.round(d0 + (p[0] - x0) / (x1 - x0) * (d1 - d0)), d0, d1), pl, best = null, i;
+      if (V.mode !== "hs") {
+        var iso = isoOf(d), w = wBy[iso]; pl = planAt(d);
+        hair(X(d)); at(pdot, X(d), pl != null ? Y(pl) : null); at(hring, X(d), w ? Y(w.lb) : null);
+        return api.show(tipHtml(fmt(iso, "long") + " · Day " + (d - D0 + 1), [
+          w ? ["Weigh-in", f1(w.lb) + " lb", "o"] : null,
+          pl != null ? ["Plan line", f1(pl) + " lb", "p"] : null,
+          w && w.vs != null ? ["Against the line", signed(w.vs, 1) + " lb"] : null,
+          w && w.avg7 != null ? ["7-day average", f1(w.avg7) + " lb", "k"] : null,
+          w ? ["BMI", f1(bmiOf(w.lb)) + " · " + bmiClass(w.lb).name.toLowerCase()] : null
+        ], d === D0 + ra ? "Re-planning session: the plan line is redrawn from here." : !w && d <= TODAY ? "No weigh-in logged." : ""), X(d), w ? Y(w.lb) : pl != null ? Y(pl) : y0 + 40);
+      }
+      if (d > TODAY + 4) {                                     // the future: read the plan
+        d = clamp(d, D0, END); pl = planAt(d); if (pl == null) return leave();
+        hair(X(d)); at(hring); at(pdot, X(d), Y(pl));
         return api.show(tipHtml(fmt(isoOf(d), "mdy"), [["Plan line", f1(pl) + " lb", "p"], ["BMI", f1(bmiOf(pl)) + " · " + bmiClass(pl).name.toLowerCase()]]), X(d), Y(pl));
       }
-      for (i = 0; i < rows.length; i++) if (!best || Math.abs(X(rows[i].d) - p[0]) < Math.abs(X(best.d) - p[0])) best = rows[i];
+      for (i = 0; i < HSROWS.length; i++) if (!best || Math.abs(X(HSROWS[i].d) - p[0]) < Math.abs(X(best.d) - p[0])) best = HSROWS[i];
       if (!best) return leave();
-      cross.setAttribute("x1", X(best.d)); cross.setAttribute("x2", X(best.d)); cross.setAttribute("visibility", "visible");
-      ring.setAttribute("cx", X(best.d)); ring.setAttribute("cy", Y(best.lb)); ring.setAttribute("visibility", "visible");
+      hair(X(best.d)); at(pdot); at(hring, X(best.d), Y(best.lb));
       api.show(tipHtml(fmt(best.iso, "long"), [["Reading", f1(best.lb) + " lb", best.src === "b" ? "o" : ""], ["BMI", f1(bmiOf(best.lb)) + " · " + bmiClass(best.lb).name.toLowerCase()],
         ["Source", best.src === "c" ? "clinic visit" : best.src === "b" ? "this log, day " + best.n : "home scale"]]), X(best.d), Y(best.lb));
     }, leave);
-    function leave() { cross.setAttribute("visibility", "hidden"); ring.setAttribute("visibility", "hidden"); api.hide(); }
     return svg;
   });
-
-  // =====================================================================
-  // 2 · the line: weigh-ins against the plan
-  // =====================================================================
-  var lineMode = "p1";
-  var lineApi = chart("lineChart", function (Wd, api) {
-    var full = lineMode === "full", phone = Wd < 560;
-    var H = phone ? 330 : 450, m = { l: 34, r: phone ? 46 : 60, t: full ? 26 : 10, b: 28 };
-    var d0 = D0, d1 = full ? END : Math.max(P1END, TODAY), x1 = Wd - m.r;
-    var lo = full ? 155 : Math.floor((Math.min(M.goal1, S.low) - 1.5) / 5) * 5, hi = 220, step = full ? 10 : 5;
-    var X = function (d) { return m.l + (d - d0) / (d1 - d0) * (x1 - m.l); };
-    var Y = function (v) { return m.t + (hi - v) / (hi - lo) * (H - m.t - m.b); };
-    var svg = mk("svg", { viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img",
-      "aria-label": "Morning weigh-ins from " + f1(M.startLb) + " lb on Day 1 to " + f1(last.lb) + " lb on day " + S.day + ", against the plan line. The plan line was redrawn once, at a re-planning session on " + fmt(isoOf(D0 + M.reanchor), "md") + "." });
-
-    bmiBands(svg, Y, m.l, x1, lo, hi, full ? { ob: "r", ov: "r", ok: "l" } : { ob: "r", ov: "bl" }, phone);
-    if (full) {
-      [[d0, "Phase 1", "P1"], [P2START, "Phase 2", "P2"], [P2LOW, "Phase 3 · the build", "P3 · build"]].forEach(function (b, i) {
-        if (i) svg.appendChild(mk("line", { x1: X(b[0]), x2: X(b[0]), y1: m.t - 14, y2: H - m.b, class: "s-ref over", "stroke-dasharray": "2 4" }));
-        svg.appendChild(mk("text", { x: X(b[0]) + (i ? 5 : 0), y: m.t - 8, class: "lbl-cap" }, phone ? b[2] : b[1]));
+  // the three views on one control. The pressed look is a thumb: a second copy of the three names, dark on light,
+  // cut down to the pressed button's box, which slides to the next one while the plot moves. The same clock fades
+  // the words round the plot (title, key, caption), which share their cells so nothing under them is pushed about
+  (function () {
+    var fig = $("lineFig"), box = $("lineSeg"); if (!fig || !box || !lineApi) return;
+    var V = lineView, DUR = 420, raf = 0, guard = 0, th = null, bs = [].slice.call(box.querySelectorAll("button"));
+    var tick = window.requestAnimationFrame ? function (f) { return window.requestAnimationFrame(f); } : function (f) { return setTimeout(f, 16); };
+    var untick = window.cancelAnimationFrame ? function (id) { window.cancelAnimationFrame(id); } : clearTimeout;
+    var thumb = document.createElement("div"); thumb.className = "seg-thumb"; thumb.setAttribute("aria-hidden", "true");
+    bs.forEach(function (b) { thumb.appendChild(document.createElement("span")).innerHTML = b.innerHTML; });
+    box.insertBefore(thumb, box.firstChild);                   // first, so the last button is still the last child; it is positioned, so it still paints over them
+    function edges(mode) { var b = box.querySelector('[data-mode="' + mode + '"]'); return [b.offsetLeft, b.offsetLeft + b.offsetWidth]; }
+    function paint() {                                         // the thumb and the words, from the state the plot was just drawn in
+      var s = V.now, t = V.tw, e = t ? easeIO(t.k) : 1, to = edges(V.mode), fr = t && t.th ? t.th : to;
+      th = [fr[0] + (to[0] - fr[0]) * e, fr[1] + (to[1] - fr[1]) * e];
+      thumb.style.webkitClipPath = thumb.style.clipPath = "inset(0 " + Math.max(0, box.clientWidth - th[1]).toFixed(1) + "px 0 " + th[0].toFixed(1) + "px)";
+      each("#lineFig [data-view], #lineKeyAvg", function (el) {
+        if (!t || !s) { el.style.opacity = el.style.visibility = ""; return; }
+        var view = el.getAttribute("data-view"), a = el.id === "lineCap" ? (V.cap ? clamp((s.cut / V.cap - .9) / .1, 0, 1) : s.v.hs)
+          : view ? s.v[view] : s.v.plan > .01 ? clamp(s.a.p1 / s.v.plan, 0, 1) : +(V.mode === "p1");
+        el.style.opacity = a.toFixed(3); el.style.visibility = a > .004 ? "visible" : "hidden";
       });
     }
-    yGrid(svg, Y, lo, hi, step, m.l, x1, function (v) { return v; });
-    monthAxis(svg, d0, d1, X, H - m.b, full ? (phone ? 6 : 3) : 1, full);
-    svg.appendChild(mk("line", { x1: m.l, x2: x1, y1: H - m.b, y2: H - m.b, class: "basel" }));
-
-    // the plan: two segments in Phase 1 (re-anchored on Day 65), then Phases 2 and 3
-    var p1 = D.plan.p1, p2 = D.plan.p2, ra = M.reanchor;
-    line(svg, "s-plan draw", p1.slice(0, ra).map(function (v, i) { return [d0 + i, v]; }), X, Y);
-    line(svg, "s-plan draw", p1.slice(ra).map(function (v, i) { return [d0 + ra + i, v]; }), X, Y);
-    if (full) line(svg, "s-plan draw", [[P1END, p1[p1.length - 1]]].concat(p2.map(function (v, j) { return [P2START + j, v]; })), X, Y);
-    // where the line was redrawn: a dotted step joins the two segments, and in the Phase 1 view it is named (his
-    // words: "Re-planning session") in the empty part of the chart under it
-    var rx0 = X(d0 + ra - 1), ry0 = Y(p1[ra - 1]), rx1 = X(d0 + ra), ry1 = Y(p1[ra]);
-    svg.appendChild(mk("line", { x1: rx0, y1: ry0, x2: rx1, y2: ry1, class: "s-replan" }));
-    if (!full) {
-      var rbx = ry0 > ry1 ? rx0 : rx1, rby = Math.max(ry0, ry1), rty = rby + (phone ? 34 : 42);
-      svg.appendChild(mk("line", { x1: rbx, x2: rbx, y1: rby + 5, y2: rty - 13, class: "s-ref over", "stroke-dasharray": "2 3" }));
-      label(svg, rbx + 3, rty, "Re-planning session", "lbl", "end");
-      label(svg, rbx + 3, rty + 14, fmt(isoOf(d0 + ra), "md") + (phone ? "" : " \u00b7 the line is redrawn"), "lbl2", "end");
+    function lay() {                                           // the copy's names sit exactly on the buttons'
+      if (!box.clientWidth) return;
+      bs.forEach(function (b, i) { var s = thumb.children[i]; s.style.left = b.offsetLeft + "px"; s.style.width = b.offsetWidth + "px"; });
+      box.classList.add("is-live"); paint();
     }
-
-    // weigh-ins and their seven-day average
-    var r = full ? (phone ? 1.4 : 1.9) : (phone ? 2.4 : 3.3);
-    if (!full) line(svg, "s-avg draw", W.filter(function (w) { return w.avg7 != null; }).map(function (w) { return [dn(w.date), w.avg7]; }), X, Y);
-    W.forEach(function (w, i) { svg.appendChild(stagger(mk("circle", { cx: X(dn(w.date)), cy: Y(w.lb), r: r, class: "pop s-dot" + (full ? " tiny" : "") }), i)); });
-
-    // direct labels: the start, the latest, the targets
-    var lx = X(TODAY), ly = Y(last.lb);
-    svg.appendChild(mk("circle", { cx: lx, cy: ly, r: full ? 4 : 5.5, class: "s-dot big" }));
-    if (full) {
-      label(svg, lx + 9, ly - 8, f1(last.lb) + " now");
-      [[P1END, M.goal1, f1(M.goal1), 8, -8, "start"], [P2LOW, M.goal2, Math.round(M.goal2) + " · 10% body fat", 0, 21, "middle"], [END, M.goal3, String(Math.round(M.goal3)), 9, 4, "start"]].forEach(function (t) {
-        svg.appendChild(mk("circle", { cx: X(t[0]), cy: Y(t[1]), r: 4.5, class: "s-ring" }));
-        label(svg, X(t[0]) + t[3], Y(t[1]) + t[4], t[2], "lbl", t[5]);
-      });
-      label(svg, X(P2LOW), Y(M.goal2) + 35, fmt(M.p2Low, "mdy"), "lbl2", "middle");
-      label(svg, X(END) + 9, Y(M.goal3) + 18, phone ? "2028" : "Mar 2028", "lbl2");
-    } else {
-      label(svg, X(d0) + 9, Y(M.startLb) - 9, f1(M.startLb) + " · Day 1");
-      label(svg, lx - 7, ly + 21, f1(last.lb) + " · " + fmt(last.date, "md"), "lbl", "end");
-      svg.appendChild(mk("circle", { cx: X(P1END), cy: Y(M.goal1), r: 4.5, class: "s-ring" }));
-      label(svg, X(P1END) + 9, Y(M.goal1) + 4, f1(M.goal1));
-      label(svg, X(P1END) + 9, Y(M.goal1) + 18, "Jan 1", "lbl2");
+    function words(mode) {
+      fig.setAttribute("data-mode", mode);
+      each("#lineFig [data-view]", function (el) { if (el.getAttribute("data-view") === (mode === "hs" ? "hs" : "plan")) el.removeAttribute("aria-hidden"); else el.setAttribute("aria-hidden", "true"); });
     }
-
-    var cross = svg.appendChild(mk("line", { class: "cross", y1: m.t, y2: H - m.b, visibility: "hidden" }));
-    var ring = svg.appendChild(mk("circle", { r: 6.5, class: "s-ring", "fill-opacity": 0, visibility: "hidden" }));
-    hover(svg, function (ev) {
-      var p = px(svg, ev, Wd); if (p[0] < m.l - 6 || p[0] > x1 + 6) return leave();
-      var d = clamp(Math.round(d0 + (p[0] - m.l) / (x1 - m.l) * (d1 - d0)), d0, d1), iso = isoOf(d), w = wBy[iso], pl = planAt(d);
-      cross.setAttribute("x1", X(d)); cross.setAttribute("x2", X(d)); cross.setAttribute("visibility", "visible");
-      if (w) { ring.setAttribute("cx", X(d)); ring.setAttribute("cy", Y(w.lb)); ring.setAttribute("visibility", "visible"); } else ring.setAttribute("visibility", "hidden");
-      api.show(tipHtml(fmt(iso, "long") + " · Day " + (d - d0 + 1), [
-        w ? ["Weigh-in", f1(w.lb) + " lb", "o"] : null,
-        pl != null ? ["Plan line", f1(pl) + " lb", "p"] : null,
-        w && w.vs != null ? ["Against the line", signed(w.vs, 1) + " lb"] : null,
-        w && w.avg7 != null ? ["7-day average", f1(w.avg7) + " lb", "k"] : null,
-        w ? ["BMI", f1(bmiOf(w.lb)) + " · " + bmiClass(w.lb).name.toLowerCase()] : null
-      ], d === d0 + ra ? "Re-planning session: the plan line is redrawn from here." : !w && d <= TODAY ? "No weigh-in logged." : ""), X(d), w ? Y(w.lb) : pl != null ? Y(pl) : m.t + 40);
-    }, leave);
-    function leave() { cross.setAttribute("visibility", "hidden"); ring.setAttribute("visibility", "hidden"); api.hide(); }
-    return svg;
-  });
-  var lineHead = { plan: [($("lineTitle") || {}).textContent, ($("lineNote") || {}).innerHTML], hs: ["Every reading on file", "Pounds since 2011, on the BMI scale for 5\u203210\u2033."] };
-  seg("lineSeg", function (b) {
-    var mode = b.getAttribute("data-mode"), view = mode === "hs" ? "hs" : "plan";
-    each("#lineFig [data-view]", function (el) { el.hidden = el.getAttribute("data-view") !== view; });
-    if ($("lineTitle")) $("lineTitle").textContent = lineHead[view][0];
-    if ($("lineNote")) $("lineNote").innerHTML = lineHead[view][1];
-    if (view === "hs") { if (histApi) histApi.fit(); arrivals(); return; }
-    lineMode = mode;
-    var k = $("lineKeyAvg"); if (k) k.hidden = lineMode === "full";
-    if (lineApi) { lineApi.fit(); lineApi.redraw(); }
-  });
+    function frame() { lineApi.redraw(); paint(); }
+    function halt() { untick(raf); clearTimeout(guard); raf = guard = 0; }
+    function go(mode) {
+      if (mode === V.mode && !V.tw) return;
+      halt();
+      var from = V.now, was = th;                              // a press in mid-motion carries on from wherever the plot has got to
+      V.mode = mode; V.cap = lineCapRoom(); words(mode); lineApi.box.classList.add("in");
+      if (CALM || !from) { V.tw = null; return frame(); }      // reduced motion: the new view is simply there
+      V.tw = { from: from, th: was, k: 0 };
+      var t0 = Date.now();
+      (function step() {
+        var k = Math.min(1, (Date.now() - t0) / DUR);
+        if (k >= 1) V.tw = null; else V.tw.k = k;
+        frame(); if (V.tw) raf = tick(step);
+      })();
+      guard = setTimeout(function () { if (V.tw) { halt(); V.tw = null; frame(); } }, DUR + 300);   // a tab in the background gets no frames: it still ends on the view
+    }
+    seg("lineSeg", function (b) { go(b.getAttribute("data-mode")); });
+    box.addEventListener("keydown", function (ev) {            // the arrow keys walk the three, as they would a row of radio buttons
+      var i = bs.indexOf(document.activeElement), k = ev.key, n = k === "ArrowRight" || k === "ArrowDown" ? i + 1 : k === "ArrowLeft" || k === "ArrowUp" ? i - 1 : k === "Home" ? 0 : k === "End" ? bs.length - 1 : -2;
+      if (i < 0 || n === -2) return;
+      ev.preventDefault(); n = (n + bs.length) % bs.length; bs[n].focus(); bs[n].click();
+    });
+    function refit() { lay(); if (!V.tw && V.mode === "hs" && lineCapRoom() !== V.cap) lineApi.redraw(); }   // a late font can reflow the names and the caption
+    if ("ResizeObserver" in window) new ResizeObserver(lay).observe(box); else window.addEventListener("resize", lay);
+    window.addEventListener("load", refit);
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(refit);
+    words(V.mode); lay();
+    // for checking the drawing (CSS and frame clocks stand still in a headless browser): the figure held k of the way
+    // from one view to another, e.g. lineFig.__at("p1", "hs", .5); with k = 1, or one view, it is set on that view
+    fig.__at = function (from, to, k) {
+      to = to || from; halt(); V.tw = null; V.mode = from; V.cap = lineCapRoom(); words(from); frame();
+      var f = V.now, was = th;
+      V.mode = to; words(to); bs.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-mode") === to ? "true" : "false"); });
+      if (from !== to && k < 1) V.tw = { from: f, th: was, k: k || 0 };
+      lineApi.box.classList.add("in"); frame(); return to;
+    };
+  })();
 
   // =====================================================================
   // 3 · the full plan: the ruler from 216 to 162 on the BMI scale, at the head of Execution. Alex and the crab walk

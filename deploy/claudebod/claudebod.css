@@ -329,6 +329,43 @@ h1 .bod { color: var(--crab); }
 .facts { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 10px; font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); }
 .facts b { color: var(--ink); font-weight: 600; font-size: 14px; white-space: nowrap; }
 
+/* ============ THE PHASE 1 FIGURE (#lineFig): one plot, three views, one height ============
+   The plan views and "Since high school" each have their own title, key and caption. The two sets share their cells
+   (.lf-swap), so each cell is as tall as the taller set and nothing under it moves when the view changes; the
+   caption shares the plot's cell and sits in the foot of it, where that view's plot is drawn shorter to make the
+   room. At rest the view comes from data-mode on the figure; in motion claudebod.js sets each set's opacity on
+   the same clock as the plot (section 1 + 2 there), so there is no transition here to fall out of step with it. */
+#lineFig { display: grid; grid-template-columns: minmax(0, 1fr); }
+#lineFig .lf-swap { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+#lineFig .lf-swap > * { grid-area: 1 / 1; min-width: 0; }
+#lineFig .fig-head > .lf-swap { flex: 1 1 15em; min-width: 0; }
+#lineFig .fig-head p { text-wrap: balance; }                 /* the longer note breaks in the middle, not one word from its end */
+#lineFig[data-mode="hs"] [data-view="plan"], #lineFig:not([data-mode="hs"]) [data-view="hs"], #lineFig:not([data-mode="p1"]) #lineKeyAvg { opacity: 0; visibility: hidden; }
+#lineFig .lf-keys { margin: 0 0 8px; }
+#lineFig .lf-plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; }
+#lineFig .facts, #lineFig .legend { margin: 0; }
+#lineFig .facts { order: 2; margin-left: auto; }              /* a desk: the key, then the pace at the right */
+#lineChart, #lineCap { grid-area: 3 / 1; }
+#lineCap { align-self: end; margin: 0; }
+.s-pring { fill: var(--surface); stroke: var(--plan); stroke-width: 2; }   /* a day on the plan line: the one under the hairline, and the day the line was redrawn */
+/* the three views as one control: the frame, the three names, and a thumb that slides to the pressed one. The thumb
+   is a second copy of the names, dark on light, cut down to one button's box (clip-path, set by the script) */
+#lineSeg { position: relative; }
+#lineSeg button, #lineSeg .seg-thumb span { font-family: var(--mono); font-size: 12px; line-height: 1.2; letter-spacing: .05em; text-transform: uppercase; padding: 0 12px; white-space: nowrap; }
+#lineSeg button { min-height: 36px; }
+#lineSeg.is-live button[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
+#lineSeg.is-live button:hover { background: color-mix(in srgb, var(--crab) 22%, var(--surface)); }
+#lineSeg .seg-thumb { position: absolute; inset: 0; pointer-events: none; background: var(--ink); color: var(--paper); clip-path: inset(0 100% 0 0); }
+#lineSeg .seg-thumb span { position: absolute; top: 0; bottom: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; border-right: 2px solid transparent; }
+#lineSeg .seg-thumb span:last-child { border-right: 0; }
+@media (max-width: 560px) {
+  #lineFig .facts { order: 0; margin-left: 0; flex-basis: 100%; }                 /* a phone: the pace first, on its own line */
+  #lineSeg button, #lineSeg .seg-thumb span { font-size: 11.5px; letter-spacing: .02em; padding: 3px 6px; white-space: normal; }
+  #lineSeg button { min-height: 44px; }                       /* a thumb's width of target */
+}
+@media print { #lineSeg .seg-thumb { display: none; } }
+/* ============ end of the Phase 1 figure ============ */
+
 /* chart ink */
 .ax text { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
 .gridl { stroke: var(--ink); stroke-opacity: .09; stroke-width: 1; }
@@ -1401,8 +1438,8 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 /* the walk's thought bubble (stroll in crab.js). One loop, cut into ticks of .4 s; each of its scenes has the bubble for
    a stretch of it, and every moving thing in a scene is a row of drawings shown in turn (the timelines below count in
    ticks of that scene). Drawing 1 of the fight stands when nothing moves. */
-/* stroll: 90 ticks of .4s. fight 0 to 27 · trains 27 to 43 · bomb 43 to 58 · bubbles 58 to 74 · plane 74 to 90 */
-.sc-stroll { --cb-loop: 36s; }
+/* stroll: 94 ticks of .4s. fight 0 to 27 · trains 27 to 43 · bomb 43 to 58 · bubbles 58 to 74 · club 74 to 94 */
+.sc-stroll { --cb-loop: 37.6s; }
 /* there are a hundred-odd drawings in this bubble, so they are switched with visibility and not with opacity as the other
    scenes' are: an opacity animation is run by the compositor in some browsers, each on a layer of its own, and that many
    layers is memory a phone may not have. Visibility steps the same way and stays on the main thread */
@@ -1412,50 +1449,50 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 /* the fight. fa the dungeon · fl what comes at the cat (a slime, a bat, an eye: there, hit, gone) · fr what comes at the
    man (the horned thing; a spider, halfway down and down; an ogre that takes two) · fm the man (waiting, a punch, the
    pose at the end) · fc the cat (waiting, its lasers level, its lasers up) · fx two more, for the still picture only */
-/* .fa-n, in 90 ticks: 1x27 0x63 */
+/* .fa-n, in 94 ticks: 1x27 0x67 */
 .sc-stroll .fa-1 { visibility: visible; }
-@keyframes fa-1 { 0% { visibility: visible; } 30%, 100% { visibility: hidden; } }
+@keyframes fa-1 { 0% { visibility: visible; } 28.723%, 100% { visibility: hidden; } }
 .sc-stroll .fa-1 { animation: fa-1 var(--cb-loop) steps(1, end) infinite; }
-/* .fl-n, in 90 ticks: 1x2 2x2 3x1 0x2 4x2 5x2 6x1 0x2 7x2 8x2 9x1 0x8 0x63 */
+/* .fl-n, in 94 ticks: 1x2 2x2 3x1 0x2 4x2 5x2 6x1 0x2 7x2 8x2 9x1 0x8 0x67 */
 .sc-stroll .fl-1 { visibility: visible; }
-@keyframes fl-1 { 0% { visibility: visible; } 2.222%, 100% { visibility: hidden; } }
-@keyframes fl-2 { 0% { visibility: hidden; } 2.222% { visibility: visible; } 4.444%, 100% { visibility: hidden; } }
-@keyframes fl-3 { 0% { visibility: hidden; } 4.444% { visibility: visible; } 5.556%, 100% { visibility: hidden; } }
-@keyframes fl-4 { 0% { visibility: hidden; } 7.778% { visibility: visible; } 10%, 100% { visibility: hidden; } }
-@keyframes fl-5 { 0% { visibility: hidden; } 10% { visibility: visible; } 12.222%, 100% { visibility: hidden; } }
-@keyframes fl-6 { 0% { visibility: hidden; } 12.222% { visibility: visible; } 13.333%, 100% { visibility: hidden; } }
-@keyframes fl-7 { 0% { visibility: hidden; } 15.556% { visibility: visible; } 17.778%, 100% { visibility: hidden; } }
-@keyframes fl-8 { 0% { visibility: hidden; } 17.778% { visibility: visible; } 20%, 100% { visibility: hidden; } }
-@keyframes fl-9 { 0% { visibility: hidden; } 20% { visibility: visible; } 21.111%, 100% { visibility: hidden; } }
+@keyframes fl-1 { 0% { visibility: visible; } 2.128%, 100% { visibility: hidden; } }
+@keyframes fl-2 { 0% { visibility: hidden; } 2.128% { visibility: visible; } 4.255%, 100% { visibility: hidden; } }
+@keyframes fl-3 { 0% { visibility: hidden; } 4.255% { visibility: visible; } 5.319%, 100% { visibility: hidden; } }
+@keyframes fl-4 { 0% { visibility: hidden; } 7.447% { visibility: visible; } 9.574%, 100% { visibility: hidden; } }
+@keyframes fl-5 { 0% { visibility: hidden; } 9.574% { visibility: visible; } 11.702%, 100% { visibility: hidden; } }
+@keyframes fl-6 { 0% { visibility: hidden; } 11.702% { visibility: visible; } 12.766%, 100% { visibility: hidden; } }
+@keyframes fl-7 { 0% { visibility: hidden; } 14.894% { visibility: visible; } 17.021%, 100% { visibility: hidden; } }
+@keyframes fl-8 { 0% { visibility: hidden; } 17.021% { visibility: visible; } 19.149%, 100% { visibility: hidden; } }
+@keyframes fl-9 { 0% { visibility: hidden; } 19.149% { visibility: visible; } 20.213%, 100% { visibility: hidden; } }
 .sc-stroll .fl-1 { animation: fl-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-2 { animation: fl-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-3 { animation: fl-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-4 { animation: fl-4 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-5 { animation: fl-5 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-6 { animation: fl-6 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-7 { animation: fl-7 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-8 { animation: fl-8 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fl-9 { animation: fl-9 var(--cb-loop) steps(1, end) infinite; }
-/* .fr-n, in 90 ticks: 1x5 2x1 3x1 0x1 4x1 5x3 6x1 7x1 8x5 9x1 10x1 11x1 12x1 0x4 0x63 */
+/* .fr-n, in 94 ticks: 1x5 2x1 3x1 0x1 4x1 5x3 6x1 7x1 8x5 9x1 10x1 11x1 12x1 0x4 0x67 */
 .sc-stroll .fr-1 { visibility: visible; }
-@keyframes fr-1 { 0% { visibility: visible; } 5.556%, 100% { visibility: hidden; } }
-@keyframes fr-2 { 0% { visibility: hidden; } 5.556% { visibility: visible; } 6.667%, 100% { visibility: hidden; } }
-@keyframes fr-3 { 0% { visibility: hidden; } 6.667% { visibility: visible; } 7.778%, 100% { visibility: hidden; } }
-@keyframes fr-4 { 0% { visibility: hidden; } 8.889% { visibility: visible; } 10%, 100% { visibility: hidden; } }
-@keyframes fr-5 { 0% { visibility: hidden; } 10% { visibility: visible; } 13.333%, 100% { visibility: hidden; } }
-@keyframes fr-6 { 0% { visibility: hidden; } 13.333% { visibility: visible; } 14.444%, 100% { visibility: hidden; } }
-@keyframes fr-7 { 0% { visibility: hidden; } 14.444% { visibility: visible; } 15.556%, 100% { visibility: hidden; } }
-@keyframes fr-8 { 0% { visibility: hidden; } 15.556% { visibility: visible; } 21.111%, 100% { visibility: hidden; } }
-@keyframes fr-9 { 0% { visibility: hidden; } 21.111% { visibility: visible; } 22.222%, 100% { visibility: hidden; } }
-@keyframes fr-10 { 0% { visibility: hidden; } 22.222% { visibility: visible; } 23.333%, 100% { visibility: hidden; } }
-@keyframes fr-11 { 0% { visibility: hidden; } 23.333% { visibility: visible; } 24.444%, 100% { visibility: hidden; } }
-@keyframes fr-12 { 0% { visibility: hidden; } 24.444% { visibility: visible; } 25.556%, 100% { visibility: hidden; } }
+@keyframes fr-1 { 0% { visibility: visible; } 5.319%, 100% { visibility: hidden; } }
+@keyframes fr-2 { 0% { visibility: hidden; } 5.319% { visibility: visible; } 6.383%, 100% { visibility: hidden; } }
+@keyframes fr-3 { 0% { visibility: hidden; } 6.383% { visibility: visible; } 7.447%, 100% { visibility: hidden; } }
+@keyframes fr-4 { 0% { visibility: hidden; } 8.511% { visibility: visible; } 9.574%, 100% { visibility: hidden; } }
+@keyframes fr-5 { 0% { visibility: hidden; } 9.574% { visibility: visible; } 12.766%, 100% { visibility: hidden; } }
+@keyframes fr-6 { 0% { visibility: hidden; } 12.766% { visibility: visible; } 13.83%, 100% { visibility: hidden; } }
+@keyframes fr-7 { 0% { visibility: hidden; } 13.83% { visibility: visible; } 14.894%, 100% { visibility: hidden; } }
+@keyframes fr-8 { 0% { visibility: hidden; } 14.894% { visibility: visible; } 20.213%, 100% { visibility: hidden; } }
+@keyframes fr-9 { 0% { visibility: hidden; } 20.213% { visibility: visible; } 21.277%, 100% { visibility: hidden; } }
+@keyframes fr-10 { 0% { visibility: hidden; } 21.277% { visibility: visible; } 22.34%, 100% { visibility: hidden; } }
+@keyframes fr-11 { 0% { visibility: hidden; } 22.34% { visibility: visible; } 23.404%, 100% { visibility: hidden; } }
+@keyframes fr-12 { 0% { visibility: hidden; } 23.404% { visibility: visible; } 24.468%, 100% { visibility: hidden; } }
 .sc-stroll .fr-1 { animation: fr-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-2 { animation: fr-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-3 { animation: fr-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-4 { animation: fr-4 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-5 { animation: fr-5 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-6 { animation: fr-6 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-7 { animation: fr-7 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-8 { animation: fr-8 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-9 { animation: fr-9 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-10 { animation: fr-10 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-11 { animation: fr-11 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fr-12 { animation: fr-12 var(--cb-loop) steps(1, end) infinite; }
-/* .fm-n, in 90 ticks: 1x5 2x1 1x6 2x1 1x6 2x1 1x1 2x1 1x1 3x4 0x63 */
+/* .fm-n, in 94 ticks: 1x5 2x1 1x6 2x1 1x6 2x1 1x1 2x1 1x1 3x4 0x67 */
 .sc-stroll .fm-1 { visibility: visible; }
-@keyframes fm-1 { 0% { visibility: visible; } 5.556% { visibility: hidden; } 6.667% { visibility: visible; } 13.333% { visibility: hidden; } 14.444% { visibility: visible; } 21.111% { visibility: hidden; } 22.222% { visibility: visible; } 23.333% { visibility: hidden; } 24.444% { visibility: visible; } 25.556%, 100% { visibility: hidden; } }
-@keyframes fm-2 { 0% { visibility: hidden; } 5.556% { visibility: visible; } 6.667% { visibility: hidden; } 13.333% { visibility: visible; } 14.444% { visibility: hidden; } 21.111% { visibility: visible; } 22.222% { visibility: hidden; } 23.333% { visibility: visible; } 24.444%, 100% { visibility: hidden; } }
-@keyframes fm-3 { 0% { visibility: hidden; } 25.556% { visibility: visible; } 30%, 100% { visibility: hidden; } }
+@keyframes fm-1 { 0% { visibility: visible; } 5.319% { visibility: hidden; } 6.383% { visibility: visible; } 12.766% { visibility: hidden; } 13.83% { visibility: visible; } 20.213% { visibility: hidden; } 21.277% { visibility: visible; } 22.34% { visibility: hidden; } 23.404% { visibility: visible; } 24.468%, 100% { visibility: hidden; } }
+@keyframes fm-2 { 0% { visibility: hidden; } 5.319% { visibility: visible; } 6.383% { visibility: hidden; } 12.766% { visibility: visible; } 13.83% { visibility: hidden; } 20.213% { visibility: visible; } 21.277% { visibility: hidden; } 22.34% { visibility: visible; } 23.404%, 100% { visibility: hidden; } }
+@keyframes fm-3 { 0% { visibility: hidden; } 24.468% { visibility: visible; } 28.723%, 100% { visibility: hidden; } }
 .sc-stroll .fm-1 { animation: fm-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fm-2 { animation: fm-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fm-3 { animation: fm-3 var(--cb-loop) steps(1, end) infinite; }
-/* .fc-n, in 90 ticks: 1x2 2x2 1x5 3x2 1x5 2x2 1x9 0x63 */
+/* .fc-n, in 94 ticks: 1x2 2x2 1x5 3x2 1x5 2x2 1x9 0x67 */
 .sc-stroll .fc-1 { visibility: visible; }
-@keyframes fc-1 { 0% { visibility: visible; } 2.222% { visibility: hidden; } 4.444% { visibility: visible; } 10% { visibility: hidden; } 12.222% { visibility: visible; } 17.778% { visibility: hidden; } 20% { visibility: visible; } 30%, 100% { visibility: hidden; } }
-@keyframes fc-2 { 0% { visibility: hidden; } 2.222% { visibility: visible; } 4.444% { visibility: hidden; } 17.778% { visibility: visible; } 20%, 100% { visibility: hidden; } }
-@keyframes fc-3 { 0% { visibility: hidden; } 10% { visibility: visible; } 12.222%, 100% { visibility: hidden; } }
+@keyframes fc-1 { 0% { visibility: visible; } 2.128% { visibility: hidden; } 4.255% { visibility: visible; } 9.574% { visibility: hidden; } 11.702% { visibility: visible; } 17.021% { visibility: hidden; } 19.149% { visibility: visible; } 28.723%, 100% { visibility: hidden; } }
+@keyframes fc-2 { 0% { visibility: hidden; } 2.128% { visibility: visible; } 4.255% { visibility: hidden; } 17.021% { visibility: visible; } 19.149%, 100% { visibility: hidden; } }
+@keyframes fc-3 { 0% { visibility: hidden; } 9.574% { visibility: visible; } 11.702%, 100% { visibility: hidden; } }
 .sc-stroll .fc-1 { animation: fc-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fc-2 { animation: fc-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .fc-3 { animation: fc-3 var(--cb-loop) steps(1, end) infinite; }
-/* .fx-n, in 90 ticks: 0x27 0x63 */
+/* .fx-n, in 94 ticks: 0x27 0x67 */
 .sc-stroll .fx-1 { visibility: visible; }
 @keyframes fx-1 { 0%, 100% { visibility: hidden; } }
 .sc-stroll .fx-1 { animation: fx-1 var(--cb-loop) steps(1, end) infinite; }
@@ -1464,82 +1501,103 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
    tr-gird a low girder that comes through at the speed of the sleepers: the man ducks, the cat need not */
 .sc-stroll .tr-far { opacity: .75; animation: tr-far 6.4s steps(32, end) infinite; } @keyframes tr-far { to { transform: translateX(-32px); } }
 .sc-stroll .tr-ties { animation: tr-ties .4s steps(4, end) infinite; } @keyframes tr-ties { to { transform: translateX(-8px); } }
-/* .ta-n, in 90 ticks: 0x27 1x16 0x47 */
-@keyframes ta-1 { 0% { visibility: hidden; } 30% { visibility: visible; } 47.778%, 100% { visibility: hidden; } }
+/* .ta-n, in 94 ticks: 0x27 1x16 0x51 */
+@keyframes ta-1 { 0% { visibility: hidden; } 28.723% { visibility: visible; } 45.745%, 100% { visibility: hidden; } }
 .sc-stroll .ta-1 { animation: ta-1 var(--cb-loop) steps(1, end) infinite; }
-/* .tg-n, in 90 ticks: 0x27 1x16 0x47 */
-@keyframes tg-1 { 0% { visibility: hidden; } 30% { visibility: visible; } 47.778%, 100% { visibility: hidden; } }
+/* .tg-n, in 94 ticks: 0x27 1x16 0x51 */
+@keyframes tg-1 { 0% { visibility: hidden; } 28.723% { visibility: visible; } 45.745%, 100% { visibility: hidden; } }
 .sc-stroll .tg-1 { animation: tg-1 var(--cb-loop) steps(1, end) infinite; }
-/* .tm-n, in 90 ticks: 0x27 1x6 3x1 2x3 1x6 0x47 */
-@keyframes tm-1 { 0% { visibility: hidden; } 30% { visibility: visible; } 36.667% { visibility: hidden; } 41.111% { visibility: visible; } 47.778%, 100% { visibility: hidden; } }
-@keyframes tm-2 { 0% { visibility: hidden; } 37.778% { visibility: visible; } 41.111%, 100% { visibility: hidden; } }
-@keyframes tm-3 { 0% { visibility: hidden; } 36.667% { visibility: visible; } 37.778%, 100% { visibility: hidden; } }
+/* .tm-n, in 94 ticks: 0x27 1x6 3x1 2x3 1x6 0x51 */
+@keyframes tm-1 { 0% { visibility: hidden; } 28.723% { visibility: visible; } 35.106% { visibility: hidden; } 39.362% { visibility: visible; } 45.745%, 100% { visibility: hidden; } }
+@keyframes tm-2 { 0% { visibility: hidden; } 36.17% { visibility: visible; } 39.362%, 100% { visibility: hidden; } }
+@keyframes tm-3 { 0% { visibility: hidden; } 35.106% { visibility: visible; } 36.17%, 100% { visibility: hidden; } }
 .sc-stroll .tm-1 { animation: tm-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .tm-2 { animation: tm-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .tm-3 { animation: tm-3 var(--cb-loop) steps(1, end) infinite; }
-/* .tz-n, in 90 ticks: 0x27 1x4 0x8 1x4 0x47 */
-@keyframes tz-1 { 0% { visibility: hidden; } 30% { visibility: visible; } 34.444% { visibility: hidden; } 43.333% { visibility: visible; } 47.778%, 100% { visibility: hidden; } }
+/* .tz-n, in 94 ticks: 0x27 1x4 0x8 1x4 0x51 */
+@keyframes tz-1 { 0% { visibility: hidden; } 28.723% { visibility: visible; } 32.979% { visibility: hidden; } 41.489% { visibility: visible; } 45.745%, 100% { visibility: hidden; } }
 .sc-stroll .tz-1 { animation: tz-1 var(--cb-loop) steps(1, end) infinite; }
-@keyframes tr-gird { 0%, 34.444% { transform: translateX(0); } 43.333%, 100% { transform: translateX(-64px); } }
+@keyframes tr-gird { 0%, 32.979% { transform: translateX(0); } 41.489%, 100% { transform: translateX(-64px); } }
 .sc-stroll .tr-gird { animation: tr-gird var(--cb-loop) steps(32, end) infinite; }
 /* the bomb out of the cookbook. ba the dungeon and the cat · bs three slimes in a heap · bm the man (reading, the bomb lit
    on his fist, his arm out after the throw, the pose) · bo the bomb in the air, three places · bx the blast (small, big,
    big again) and what is left of the heap */
-/* .ba-n, in 90 ticks: 0x43 1x15 0x32 */
-@keyframes ba-1 { 0% { visibility: hidden; } 47.778% { visibility: visible; } 64.444%, 100% { visibility: hidden; } }
+/* .ba-n, in 94 ticks: 0x43 1x15 0x36 */
+@keyframes ba-1 { 0% { visibility: hidden; } 45.745% { visibility: visible; } 61.702%, 100% { visibility: hidden; } }
 .sc-stroll .ba-1 { animation: ba-1 var(--cb-loop) steps(1, end) infinite; }
-/* .bs-n, in 90 ticks: 0x43 1x8 0x7 0x32 */
-@keyframes bs-1 { 0% { visibility: hidden; } 47.778% { visibility: visible; } 56.667%, 100% { visibility: hidden; } }
+/* .bs-n, in 94 ticks: 0x43 1x8 0x7 0x36 */
+@keyframes bs-1 { 0% { visibility: hidden; } 45.745% { visibility: visible; } 54.255%, 100% { visibility: hidden; } }
 .sc-stroll .bs-1 { animation: bs-1 var(--cb-loop) steps(1, end) infinite; }
-/* .bm-n, in 90 ticks: 0x43 1x3 2x2 3x6 4x4 0x32 */
-@keyframes bm-1 { 0% { visibility: hidden; } 47.778% { visibility: visible; } 51.111%, 100% { visibility: hidden; } }
-@keyframes bm-2 { 0% { visibility: hidden; } 51.111% { visibility: visible; } 53.333%, 100% { visibility: hidden; } }
-@keyframes bm-3 { 0% { visibility: hidden; } 53.333% { visibility: visible; } 60%, 100% { visibility: hidden; } }
-@keyframes bm-4 { 0% { visibility: hidden; } 60% { visibility: visible; } 64.444%, 100% { visibility: hidden; } }
+/* .bm-n, in 94 ticks: 0x43 1x3 2x2 3x6 4x4 0x36 */
+@keyframes bm-1 { 0% { visibility: hidden; } 45.745% { visibility: visible; } 48.936%, 100% { visibility: hidden; } }
+@keyframes bm-2 { 0% { visibility: hidden; } 48.936% { visibility: visible; } 51.064%, 100% { visibility: hidden; } }
+@keyframes bm-3 { 0% { visibility: hidden; } 51.064% { visibility: visible; } 57.447%, 100% { visibility: hidden; } }
+@keyframes bm-4 { 0% { visibility: hidden; } 57.447% { visibility: visible; } 61.702%, 100% { visibility: hidden; } }
 .sc-stroll .bm-1 { animation: bm-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bm-2 { animation: bm-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bm-3 { animation: bm-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bm-4 { animation: bm-4 var(--cb-loop) steps(1, end) infinite; }
-/* .bo-n, in 90 ticks: 0x43 0x5 1x1 2x1 3x1 0x7 0x32 */
-@keyframes bo-1 { 0% { visibility: hidden; } 53.333% { visibility: visible; } 54.444%, 100% { visibility: hidden; } }
-@keyframes bo-2 { 0% { visibility: hidden; } 54.444% { visibility: visible; } 55.556%, 100% { visibility: hidden; } }
-@keyframes bo-3 { 0% { visibility: hidden; } 55.556% { visibility: visible; } 56.667%, 100% { visibility: hidden; } }
+/* .bo-n, in 94 ticks: 0x43 0x5 1x1 2x1 3x1 0x7 0x36 */
+@keyframes bo-1 { 0% { visibility: hidden; } 51.064% { visibility: visible; } 52.128%, 100% { visibility: hidden; } }
+@keyframes bo-2 { 0% { visibility: hidden; } 52.128% { visibility: visible; } 53.191%, 100% { visibility: hidden; } }
+@keyframes bo-3 { 0% { visibility: hidden; } 53.191% { visibility: visible; } 54.255%, 100% { visibility: hidden; } }
 .sc-stroll .bo-1 { animation: bo-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bo-2 { animation: bo-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bo-3 { animation: bo-3 var(--cb-loop) steps(1, end) infinite; }
-/* .bx-n, in 90 ticks: 0x43 0x8 1x1 2x1 3x1 4x4 0x32 */
-@keyframes bx-1 { 0% { visibility: hidden; } 56.667% { visibility: visible; } 57.778%, 100% { visibility: hidden; } }
-@keyframes bx-2 { 0% { visibility: hidden; } 57.778% { visibility: visible; } 58.889%, 100% { visibility: hidden; } }
-@keyframes bx-3 { 0% { visibility: hidden; } 58.889% { visibility: visible; } 60%, 100% { visibility: hidden; } }
-@keyframes bx-4 { 0% { visibility: hidden; } 60% { visibility: visible; } 64.444%, 100% { visibility: hidden; } }
+/* .bx-n, in 94 ticks: 0x43 0x8 1x1 2x1 3x1 4x4 0x36 */
+@keyframes bx-1 { 0% { visibility: hidden; } 54.255% { visibility: visible; } 55.319%, 100% { visibility: hidden; } }
+@keyframes bx-2 { 0% { visibility: hidden; } 55.319% { visibility: visible; } 56.383%, 100% { visibility: hidden; } }
+@keyframes bx-3 { 0% { visibility: hidden; } 56.383% { visibility: visible; } 57.447%, 100% { visibility: hidden; } }
+@keyframes bx-4 { 0% { visibility: hidden; } 57.447% { visibility: visible; } 61.702%, 100% { visibility: hidden; } }
 .sc-stroll .bx-1 { animation: bx-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bx-2 { animation: bx-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bx-3 { animation: bx-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .bx-4 { animation: bx-4 var(--cb-loop) steps(1, end) infinite; }
 /* the bubbles. ua the sky, the big bubble with its patch of sand and the cat, and the other bubbles bobbing · um the man
    inside it (standing, a step to the wall, a punch, sat down where it threw him) · uw the wall (pushed out by the punch,
    ringing afterwards) */
 .crab .sy { fill: #46597f; } .crab .ub2 { fill: #c9f1ff; } .crab .uf { fill: #cfeaff; opacity: .14; } .crab .sd { fill: #d9b56b; } .crab .sd2 { fill: #b08a45; }
-/* .ua-n, in 90 ticks: 0x58 1x16 0x16 */
-@keyframes ua-1 { 0% { visibility: hidden; } 64.444% { visibility: visible; } 82.222%, 100% { visibility: hidden; } }
+/* .ua-n, in 94 ticks: 0x58 1x16 0x20 */
+@keyframes ua-1 { 0% { visibility: hidden; } 61.702% { visibility: visible; } 78.723%, 100% { visibility: hidden; } }
 .sc-stroll .ua-1 { animation: ua-1 var(--cb-loop) steps(1, end) infinite; }
-/* .um-n, in 90 ticks: 0x58 1x4 2x1 3x1 4x6 1x4 0x16 */
-@keyframes um-1 { 0% { visibility: hidden; } 64.444% { visibility: visible; } 68.889% { visibility: hidden; } 77.778% { visibility: visible; } 82.222%, 100% { visibility: hidden; } }
-@keyframes um-2 { 0% { visibility: hidden; } 68.889% { visibility: visible; } 70%, 100% { visibility: hidden; } }
-@keyframes um-3 { 0% { visibility: hidden; } 70% { visibility: visible; } 71.111%, 100% { visibility: hidden; } }
-@keyframes um-4 { 0% { visibility: hidden; } 71.111% { visibility: visible; } 77.778%, 100% { visibility: hidden; } }
+/* .um-n, in 94 ticks: 0x58 1x4 2x1 3x1 4x6 1x4 0x20 */
+@keyframes um-1 { 0% { visibility: hidden; } 61.702% { visibility: visible; } 65.957% { visibility: hidden; } 74.468% { visibility: visible; } 78.723%, 100% { visibility: hidden; } }
+@keyframes um-2 { 0% { visibility: hidden; } 65.957% { visibility: visible; } 67.021%, 100% { visibility: hidden; } }
+@keyframes um-3 { 0% { visibility: hidden; } 67.021% { visibility: visible; } 68.085%, 100% { visibility: hidden; } }
+@keyframes um-4 { 0% { visibility: hidden; } 68.085% { visibility: visible; } 74.468%, 100% { visibility: hidden; } }
 .sc-stroll .um-1 { animation: um-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .um-2 { animation: um-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .um-3 { animation: um-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .um-4 { animation: um-4 var(--cb-loop) steps(1, end) infinite; }
-/* .uw-n, in 90 ticks: 0x58 0x5 1x1 2x1 0x9 0x16 */
-@keyframes uw-1 { 0% { visibility: hidden; } 70% { visibility: visible; } 71.111%, 100% { visibility: hidden; } }
-@keyframes uw-2 { 0% { visibility: hidden; } 71.111% { visibility: visible; } 72.222%, 100% { visibility: hidden; } }
+/* .uw-n, in 94 ticks: 0x58 0x5 1x1 2x1 0x9 0x20 */
+@keyframes uw-1 { 0% { visibility: hidden; } 67.021% { visibility: visible; } 68.085%, 100% { visibility: hidden; } }
+@keyframes uw-2 { 0% { visibility: hidden; } 68.085% { visibility: visible; } 69.149%, 100% { visibility: hidden; } }
 .sc-stroll .uw-1 { animation: uw-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .uw-2 { animation: uw-2 var(--cb-loop) steps(1, end) infinite; }
-/* the biplane. pa the sky, its clouds sliding by (pl-sky) · pg the burning giant behind them (far, near, reaching, and its
-   hand white under the cat's lasers) · pp the plane with the two in it (riding the air, and pulled up out of reach) */
-.crab .sy2 { fill: #6f86b5; }
-.sc-stroll .pl-sky { animation: pl-sky 1.6s steps(16, end) infinite; } @keyframes pl-sky { to { transform: translateX(-32px); } }
-/* .pa-n, in 90 ticks: 0x74 1x16 */
-@keyframes pa-1 { 0% { visibility: hidden; } 82.222%, 100% { visibility: visible; } }
-.sc-stroll .pa-1 { animation: pa-1 var(--cb-loop) steps(1, end) infinite; }
-/* .pg-n, in 90 ticks: 0x74 1x3 2x2 3x2 4x2 2x3 1x4 */
-@keyframes pg-1 { 0% { visibility: hidden; } 82.222% { visibility: visible; } 85.556% { visibility: hidden; } 95.556%, 100% { visibility: visible; } }
-@keyframes pg-2 { 0% { visibility: hidden; } 85.556% { visibility: visible; } 87.778% { visibility: hidden; } 92.222% { visibility: visible; } 95.556%, 100% { visibility: hidden; } }
-@keyframes pg-3 { 0% { visibility: hidden; } 87.778% { visibility: visible; } 90%, 100% { visibility: hidden; } }
-@keyframes pg-4 { 0% { visibility: hidden; } 90% { visibility: visible; } 92.222%, 100% { visibility: hidden; } }
-.sc-stroll .pg-1 { animation: pg-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .pg-2 { animation: pg-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .pg-3 { animation: pg-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .pg-4 { animation: pg-4 var(--cb-loop) steps(1, end) infinite; }
-/* .pp-n, in 90 ticks: 0x74 1x5 2x5 1x6 */
-@keyframes pp-1 { 0% { visibility: hidden; } 82.222% { visibility: visible; } 87.778% { visibility: hidden; } 93.333%, 100% { visibility: visible; } }
-@keyframes pp-2 { 0% { visibility: hidden; } 87.778% { visibility: visible; } 93.333%, 100% { visibility: hidden; } }
-.sc-stroll .pp-1 { animation: pp-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .pp-2 { animation: pp-2 var(--cb-loop) steps(1, end) infinite; }
+/* the club. ja the room (lit; dark once the ball is on its way down) · jf the sign and the bar · jm the man at the far end (still; nodding) · jg the
+   glass (full, a sip gone, nearly empty) · jc the cat (sitting, at the straw, looking up; then on its hind legs: paws up, pointing one way, pointing
+   the other, and a jump) · jb the mirror ball (two places on the way down, and hanging) · jl the lights and the notes (three places, round and round) */
+/* .ja-n, in 94 ticks: 0x74 1x6 2x14 */
+@keyframes ja-1 { 0% { visibility: hidden; } 78.723% { visibility: visible; } 85.106%, 100% { visibility: hidden; } }
+@keyframes ja-2 { 0% { visibility: hidden; } 85.106%, 100% { visibility: visible; } }
+.sc-stroll .ja-1 { animation: ja-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .ja-2 { animation: ja-2 var(--cb-loop) steps(1, end) infinite; }
+/* .jf-n, in 94 ticks: 0x74 1x20 */
+@keyframes jf-1 { 0% { visibility: hidden; } 78.723%, 100% { visibility: visible; } }
+.sc-stroll .jf-1 { animation: jf-1 var(--cb-loop) steps(1, end) infinite; }
+/* .jm-n, in 94 ticks: 0x74 1x8 2x1 1x1 2x1 1x1 2x1 1x1 2x1 1x1 2x1 1x1 2x1 1x1 */
+@keyframes jm-1 { 0% { visibility: hidden; } 78.723% { visibility: visible; } 87.234% { visibility: hidden; } 88.298% { visibility: visible; } 89.362% { visibility: hidden; } 90.426% { visibility: visible; } 91.489% { visibility: hidden; } 92.553% { visibility: visible; } 93.617% { visibility: hidden; } 94.681% { visibility: visible; } 95.745% { visibility: hidden; } 96.809% { visibility: visible; } 97.872% { visibility: hidden; } 98.936%, 100% { visibility: visible; } }
+@keyframes jm-2 { 0% { visibility: hidden; } 87.234% { visibility: visible; } 88.298% { visibility: hidden; } 89.362% { visibility: visible; } 90.426% { visibility: hidden; } 91.489% { visibility: visible; } 92.553% { visibility: hidden; } 93.617% { visibility: visible; } 94.681% { visibility: hidden; } 95.745% { visibility: visible; } 96.809% { visibility: hidden; } 97.872% { visibility: visible; } 98.936%, 100% { visibility: hidden; } }
+.sc-stroll .jm-1 { animation: jm-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jm-2 { animation: jm-2 var(--cb-loop) steps(1, end) infinite; }
+/* .jg-n, in 94 ticks: 0x74 1x2 2x3 3x15 */
+@keyframes jg-1 { 0% { visibility: hidden; } 78.723% { visibility: visible; } 80.851%, 100% { visibility: hidden; } }
+@keyframes jg-2 { 0% { visibility: hidden; } 80.851% { visibility: visible; } 84.043%, 100% { visibility: hidden; } }
+@keyframes jg-3 { 0% { visibility: hidden; } 84.043%, 100% { visibility: visible; } }
+.sc-stroll .jg-1 { animation: jg-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jg-2 { animation: jg-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jg-3 { animation: jg-3 var(--cb-loop) steps(1, end) infinite; }
+/* .jc-n, in 94 ticks: 0x74 1x1 2x2 1x1 2x2 3x2 5x1 4x1 6x1 4x1 5x1 4x1 6x1 4x1 5x1 6x1 7x2 */
+@keyframes jc-1 { 0% { visibility: hidden; } 78.723% { visibility: visible; } 79.787% { visibility: hidden; } 81.915% { visibility: visible; } 82.979%, 100% { visibility: hidden; } }
+@keyframes jc-2 { 0% { visibility: hidden; } 79.787% { visibility: visible; } 81.915% { visibility: hidden; } 82.979% { visibility: visible; } 85.106%, 100% { visibility: hidden; } }
+@keyframes jc-3 { 0% { visibility: hidden; } 85.106% { visibility: visible; } 87.234%, 100% { visibility: hidden; } }
+@keyframes jc-4 { 0% { visibility: hidden; } 88.298% { visibility: visible; } 89.362% { visibility: hidden; } 90.426% { visibility: visible; } 91.489% { visibility: hidden; } 92.553% { visibility: visible; } 93.617% { visibility: hidden; } 94.681% { visibility: visible; } 95.745%, 100% { visibility: hidden; } }
+@keyframes jc-5 { 0% { visibility: hidden; } 87.234% { visibility: visible; } 88.298% { visibility: hidden; } 91.489% { visibility: visible; } 92.553% { visibility: hidden; } 95.745% { visibility: visible; } 96.809%, 100% { visibility: hidden; } }
+@keyframes jc-6 { 0% { visibility: hidden; } 89.362% { visibility: visible; } 90.426% { visibility: hidden; } 93.617% { visibility: visible; } 94.681% { visibility: hidden; } 96.809% { visibility: visible; } 97.872%, 100% { visibility: hidden; } }
+@keyframes jc-7 { 0% { visibility: hidden; } 97.872%, 100% { visibility: visible; } }
+.sc-stroll .jc-1 { animation: jc-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-2 { animation: jc-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-3 { animation: jc-3 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-4 { animation: jc-4 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-5 { animation: jc-5 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-6 { animation: jc-6 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jc-7 { animation: jc-7 var(--cb-loop) steps(1, end) infinite; }
+/* .jb-n, in 94 ticks: 0x74 0x6 1x1 2x1 3x12 */
+@keyframes jb-1 { 0% { visibility: hidden; } 85.106% { visibility: visible; } 86.17%, 100% { visibility: hidden; } }
+@keyframes jb-2 { 0% { visibility: hidden; } 86.17% { visibility: visible; } 87.234%, 100% { visibility: hidden; } }
+@keyframes jb-3 { 0% { visibility: hidden; } 87.234%, 100% { visibility: visible; } }
+.sc-stroll .jb-1 { animation: jb-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jb-2 { animation: jb-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jb-3 { animation: jb-3 var(--cb-loop) steps(1, end) infinite; }
+/* .jl-n, in 94 ticks: 0x74 0x8 1x1 2x1 3x1 1x1 2x1 3x1 1x1 2x1 3x1 1x1 2x1 3x1 */
+@keyframes jl-1 { 0% { visibility: hidden; } 87.234% { visibility: visible; } 88.298% { visibility: hidden; } 90.426% { visibility: visible; } 91.489% { visibility: hidden; } 93.617% { visibility: visible; } 94.681% { visibility: hidden; } 96.809% { visibility: visible; } 97.872%, 100% { visibility: hidden; } }
+@keyframes jl-2 { 0% { visibility: hidden; } 88.298% { visibility: visible; } 89.362% { visibility: hidden; } 91.489% { visibility: visible; } 92.553% { visibility: hidden; } 94.681% { visibility: visible; } 95.745% { visibility: hidden; } 97.872% { visibility: visible; } 98.936%, 100% { visibility: hidden; } }
+@keyframes jl-3 { 0% { visibility: hidden; } 89.362% { visibility: visible; } 90.426% { visibility: hidden; } 92.553% { visibility: visible; } 93.617% { visibility: hidden; } 95.745% { visibility: visible; } 96.809% { visibility: hidden; } 98.936%, 100% { visibility: visible; } }
+.sc-stroll .jl-1 { animation: jl-1 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jl-2 { animation: jl-2 var(--cb-loop) steps(1, end) infinite; } .sc-stroll .jl-3 { animation: jl-3 var(--cb-loop) steps(1, end) infinite; }
 /* the high five, 3.2 s: he waits (1), crouches as the hand goes up (2), jumps (3), their hands meet (4), down (5, 6), and both cheer (7) */
 .sc-duoFive { --cb-loop: 3.2s; --cb-t: .4s; }
 /* .fv-n, in 16 ticks: 1x3 2x1 3x1 4x3 5x1 6x1 7x6 */
