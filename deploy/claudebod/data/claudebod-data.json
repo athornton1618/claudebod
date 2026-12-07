@@ -1,5 +1,5 @@
 {
- "built": "2026-12-07T02:32:06Z",
+ "built": "2026-12-07T04:30:39Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2100,17 +2100,17 @@
    "n": 84,
    "intake": 1650,
    "protein": 175,
-   "burn": 179,
+   "burn": 381,
    "base": 2190,
-   "deficit": 719,
+   "deficit": 921,
    "plan": 1175,
-   "grade": "C",
-   "sub": "deficit C, protein A",
-   "steps": 8979,
+   "grade": "B",
+   "sub": "deficit B, protein A",
+   "steps": 13457,
    "kj": null,
    "kind": "Walk",
    "assumed": false,
-   "note": "Rest day. 8,979 steps so far. Three Fairlife shakes, a salmon fillet, a side of mac and cheese, the Kit Kat and a pack of caffeinated jelly beans. The third shake fixed protein ahead of Monday's lift."
+   "note": "Rest day, saved with an evening walk to 13,457 steps. Three Fairlife shakes, a salmon fillet, a side of mac and cheese, the Kit Kat and a pack of caffeinated jelly beans."
   }
  ],
  "exercise_log": [
