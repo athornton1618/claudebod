@@ -116,12 +116,12 @@
   function bmiClass(lb) { for (var i = 0; i < BMI.length; i++) if (lb >= BMI[i].lo) return BMI[i]; return BMI[3]; }
   function bmiRange(b) { return b.k === "ob" ? "over " + Math.round(b.lo) : b.k === "un" ? "under " + Math.round(b.hi) : Math.round(b.lo) + "–" + Math.round(b.hi); }
 
-  // body fat: the weekly table, then day by day past its last row (the build re-anchors at every tape since), then the forecast
+  // body fat: the weekly table, then day by day past its last row (the ledger's line; a tape since then nudges its rate and does not reset it), then the forecast
   function bfRow(r) { return { d: dn(r[0]), iso: r[0], lb: r[1], fat: r[2], bf: r[3] }; }
   var BFW = D.bf.actual.map(bfRow), BFD = (D.bfDaily || []).map(bfRow);
   var EST = BFW.concat(BFD.filter(function (r) { return r.d > BFW[BFW.length - 1].d; }));
   var bfNow = EST[EST.length - 1];
-  // The forecast was drawn from the table's last row, and a tape since then moves today's estimate off it. So the forecast
+  // The forecast was drawn from the table's last row, and the days logged since move today's estimate off it. So the forecast
   // is eased onto today: all of today's gap at today, none of it by the forecast's last row, which is the plan's finish.
   var FC = (function () {
     var rows = [BFW[BFW.length - 1]].concat(D.bf.forecast.map(bfRow)), end = rows[rows.length - 1], i = 1;

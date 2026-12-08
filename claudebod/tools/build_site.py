@@ -351,41 +351,36 @@ def build():
             gaps.append({"from": d0, "to": d1, "days": n, "lb0": w0, "lb1": w1, "delta": round(w1 - w0, 1)})
     latest = weights[-1]
 
-    # ---- body fat day by day, past the last row of the coaching table. The anchors are that row and every tape
-    #      taken after it. Between two anchors the fat lost is shared out in step with the logged deficits, so the
-    #      line lands on the tape (the table itself is built that way). After the last anchor it is the coaching
-    #      rule: fat = fat at the anchor − the logged deficits since / 3,500 (a pound of fat for every 3,500 kcal; the
-    #      85% cushion was dropped on 2026-12-05). Always over the seven-day
-    #      average weight. Without this a new tape left the page quoting the table's last row as "today".
+    # ---- body fat day by day, past the last row of the coaching table. The line is the ledger's: fat at that row
+    #      minus the logged deficits since, a pound for every 3,500 kcal, over the seven-day average weight. A tape
+    #      taken since does not move the line onto itself (until 2026-12-08 it did, and one reading half an inch
+    #      off bent the line and its margin by 1.7 points in three days). One tape is good to about TAPE_SD points,
+    #      and the ledger's rate to about LEDGER_SD of itself, so every tape since the table gets a vote on the
+    #      rate, weighted by how far the ledger had moved by then: least squares, with the ledger's own rate as the
+    #      prior. The line stays smooth, starts where the table ends, and the tapes stand round it as readings.
+    TAPE_SD, LEDGER_SD = 1.7, 0.15
     avg_by = {w["date"]: (w["avg7"] if w["avg7"] is not None else w["lb"]) for w in weights}
     def_by = {r["date"]: (r["deficit"] or 0) for r in food}
-    bf_daily = []
+    bf_daily, bf_rate = [], None
     if bf["actual"]:
         row = bf["actual"][-1]
-        anchors = [(row[0], row[1], row[2], row[3])]
+        gone, burned, day = {}, 0.0, dt.date.fromisoformat(row[0])
+        while iso(day) <= latest["date"]:                      # pounds of fat the ledger says had gone by each morning
+            gone[iso(day)] = burned / 3500
+            burned += def_by.get(iso(day), 0)
+            day += dt.timedelta(days=1)
+        num = den = 1 / LEDGER_SD ** 2
         for t in tp:
-            if t["date"] > row[0] and t["date"] in avg_by:
-                w = round(avg_by[t["date"]], 1)
-                anchors.append((t["date"], w, round(t["bf"] / 100 * w, 1), t["bf"]))
-        for i, (a_date, _, a_fat, _) in enumerate(anchors):
-            nxt = anchors[i + 1] if i + 1 < len(anchors) else None
-            first, stop = dt.date.fromisoformat(a_date), (nxt[0] if nxt else latest["date"])
-            span = (dt.date.fromisoformat(stop) - first).days
-            total = sum(def_by.get(iso(first + dt.timedelta(days=n)), 0) for n in range(max(span, 0)))
-            day, burned = first + dt.timedelta(days=1), def_by.get(a_date, 0)
-            while iso(day) <= stop:
-                k = iso(day)
-                if nxt and k == nxt[0]:
-                    bf_daily.append([k, nxt[1], nxt[2], nxt[3]])
-                elif k in avg_by:
-                    if nxt:
-                        share = burned / total if total > 0 else (day - first).days / span
-                        fat = a_fat + (nxt[2] - a_fat) * share
-                    else:
-                        fat = a_fat - burned / 3500
-                    bf_daily.append([k, round(avg_by[k], 1), round(fat, 1), round(fat / avg_by[k] * 100, 1)])
-                burned += def_by.get(k, 0)
-                day += dt.timedelta(days=1)
+            if t["date"] > row[0] and t["date"] in avg_by and t["date"] in gone:
+                w = avg_by[t["date"]]
+                sd, x, y = TAPE_SD / 100 * w, gone[t["date"]], row[2] - t["bf"] / 100 * w
+                num += x * y / sd ** 2
+                den += x * x / sd ** 2
+        bf_rate = num / den
+        for k in sorted(gone):
+            if k > row[0] and k in avg_by:
+                fat = row[2] - bf_rate * gone[k]
+                bf_daily.append([k, round(avg_by[k], 1), round(fat, 1), round(fat / avg_by[k] * 100, 1)])
 
     prior = [(d, w) for d, w in allr if d < latest["date"] and w <= latest["lb"] and d < iso(START)]
     lowest_since = prior[-1][0] if prior else None
