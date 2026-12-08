@@ -1,5 +1,5 @@
 {
- "built": "2026-12-07T10:34:07Z",
+ "built": "2026-12-08T03:45:21Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2119,6 +2119,23 @@
    "kind": "Walk",
    "assumed": false,
    "note": "Rest day, saved with an evening walk to 13,457 steps. Three Fairlife shakes, a salmon fillet, a side of mac and cheese, the Kit Kat and a pack of caffeinated jelly beans."
+  },
+  {
+   "date": "2026-12-07",
+   "n": 85,
+   "intake": 1580,
+   "protein": 200,
+   "burn": 590,
+   "base": 2190,
+   "deficit": 1200,
+   "plan": 1175,
+   "grade": "A",
+   "sub": "deficit A, protein A",
+   "steps": 13677,
+   "kj": null,
+   "kind": "Lift B",
+   "assumed": false,
+   "note": "Lift B, with pull-ups added back at his request: sets of 5 and nearly 3. Chest press 85 for 3×10, shoulder press 47.5 for 3×12, triceps 85 for 3×12, row 125 for 3×10, lateral raise 30 for 3×15. 13,677 steps. A full Chipotle bowl with double chicken, three Fairlife shakes and the Kit Kat."
   }
  ],
  "exercise_log": [
@@ -3666,6 +3683,56 @@
     }
    ],
    "note": "Row is off Lift C now; pulling runs two days a week."
+  },
+  {
+   "date": "2026-12-07",
+   "n": 85,
+   "session": "Lift B",
+   "moves": [
+    {
+     "m": "Pull-up",
+     "load": "BW",
+     "lb": 0.0,
+     "reps": "5/2.75",
+     "note": "nearly 3 on the second set; added back to Lift B"
+    },
+    {
+     "m": "Chest press",
+     "load": "85",
+     "lb": 85.0,
+     "reps": "3x10",
+     "note": "bar position 2, tough at the end"
+    },
+    {
+     "m": "Shoulder press",
+     "load": "47.5",
+     "lb": 47.5,
+     "reps": "3x12",
+     "note": "top of the range"
+    },
+    {
+     "m": "Triceps extension",
+     "load": "85",
+     "lb": 85.0,
+     "reps": "3x12",
+     "note": ""
+    },
+    {
+     "m": "Row",
+     "load": "125",
+     "lb": 125.0,
+     "reps": "3x10",
+     "note": ""
+    },
+    {
+     "m": "Lateral raise",
+     "load": "30",
+     "lb": 30.0,
+     "reps": "3x15",
+     "note": "machine"
+    }
+   ],
+   "note": ""
   }
  ],
  "tape": [
