@@ -7,7 +7,8 @@ kept every day.
 **If you are the human:** put this file somewhere Claude can keep files between
 conversations (a Project, a Cowork folder, a Claude Code directory) and say:
 *"Read ClaudeBod.md and let's start."* Everything below is addressed to Claude.
-Change anything you like. It is your plan.
+Change anything you like. It is your plan. If you want a page like Claude Bod's
+as well, section 10 says where the template is.
 
 **If you are Claude:** read the whole file, then begin with the interview in
 section 3. Do not write a plan before you have the answers.
@@ -157,8 +158,8 @@ Say the grade and one plain sentence about the day. No lecture.
 
 - **7-day average**: the mean of the last seven weigh-ins. Daily weight is noisy;
   this is the number to watch.
-- **Fat lost, by the calories**: `total deficit x 0.85 / 3,500` pounds. The 0.85
-  allows for the part of a deficit that does not come out of fat.
+- **Fat lost, by the calories**: `total deficit / 3,500` pounds. It is a rule of
+  thumb, and not every pound lost is fat, which is why the tape is there too.
 - **Body fat, by the tape**: the US Navy formula, from height, neck and waist
   (and hips for women). Take the tape once a week, same day, same time. Treat
   the answer as good to about 3 points either way, and show that margin whenever
@@ -229,10 +230,20 @@ the logs as tables. Offer to build one. Keep it private unless they say
 otherwise, and before anything goes public, read every note in the log the way
 a stranger would.
 
-The whole source of that page is public, and you may read it before you start:
-<https://github.com/athornton1618/claudebod>. `deploy/claudebod/` is the page
-(`claudebod.js` draws the charts, `crab.js` draws the pictures) and
-`claudebod/tools/build_site.py` is the script that builds its data.
+**Start from the template.** The public repository,
+<https://github.com/athornton1618/claudebod>, has a `template/` folder: a small,
+empty version of the page that builds before any data exists. Copy it to a
+folder of theirs and follow its `AGENTS.md`. It covers what to ask, how to
+write their plan and what they track into two small files, how to draw them
+beside the robot, and how to log a day so that the page rebuilds itself. The
+plan is whatever theirs is, and the data is whatever they have. As the log
+grows, the same guide lists the pieces of the real page worth borrowing and
+where each one lives.
+
+The rest of the repository is the real page, to read: `deploy/claudebod/` is
+the page (`claudebod.js` draws the charts, `crab.js` draws the pictures) and
+`claudebod/tools/build_site.py` is the script that builds its data. It is one
+person's page. Take how it is made, and leave his numbers and his words.
 
 ### How the dashboard is put together
 

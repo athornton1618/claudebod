@@ -4,7 +4,24 @@ The source of **[thehamletresort.com/claudebod](https://thehamletresort.com/clau
 and a log kept every day, drawn as a page. Alex reports the scale, the meals and the workouts. Claude keeps the
 numbers, plans the training and grades the day.
 
-This repository is the page itself, the pixel art on it, and the script that builds it from the log.
+This repository is the page itself, the pixel art on it, the script that builds it from the log, and a
+**template for building your own**.
+
+## Build your own
+
+Point an AI agent at this repository and say: *"Make me one of these."* It will find [`AGENTS.md`](AGENTS.md).
+
+Or do it by hand: copy [`template/`](template/) somewhere of your own, open it with an agent that can read and
+write files, and say *"Read AGENTS.md and let's start."* The agent asks what you are after and what you can
+report, sets up a plan with you, draws you beside the robot, and keeps the page current from what you tell it.
+The template starts empty: the plan is whatever yours is, the data is whatever you have, and the figure on the
+page looks like you. It runs on Python 3 and a browser, with nothing to install.
+
+```
+cd template
+python3 tools/build.py --demo                  # a full page of made-up data, to see what you get
+python3 -m http.server 8000 --directory site   # then open http://localhost:8000/
+```
 
 ## What is here
 
@@ -18,6 +35,12 @@ deploy/claudebod/            the page, exactly as it is served
   data/                      the same logs as CSV and JSON
   ClaudeBod.md               the method, written as a brief for a Claude agent of your own
   fonts/                     Jersey 10, IBM Plex Sans and Mono, one KaTeX face, with their licences
+
+template/                    the starting point for a page of your own (see above)
+  AGENTS.md                  the guide an agent follows: the interview, the plan, the daily loop, growing the page
+  profile.json  plan.json    who it is about and what the plan is: empty until you fill them in
+  tools/log.py  build.py     write a day into the log; turn the log into the page
+  site/                      a small version of the page: charts, the robot, and a figure drawn from your settings
 
 claudebod/tools/
   build_site.py              the private log in, data.js and the CSVs out; also the privacy gate
@@ -52,11 +75,11 @@ Then open <http://localhost:8000/>. There is nothing to install and nothing to c
 `deploy/claudebod/ClaudeBod.md` explains the method, and its last section explains how to build a dashboard and
 draw pictures like these.
 
-## Starting your own
+## The method
 
-Give [`ClaudeBod.md`](deploy/claudebod/ClaudeBod.md) to a Claude agent that can keep files between conversations
-and say: *"Read ClaudeBod.md and let's start."* It interviews you, writes a plan with you, and keeps the log. If
-you want a page as well, point it at this repository.
+[`ClaudeBod.md`](deploy/claudebod/ClaudeBod.md) is the method behind the original, written as a brief for an
+agent: the deal between the two of you, the interview, phases, the daily loop, the arithmetic, the weekly
+review. The template's guide covers the setup; this covers the coaching.
 
 ## This is a mirror
 

@@ -1,0 +1,19 @@
+{
+  "name": "",
+  "title": "",
+  "tagline": "",
+  "start": "",
+  "avatar": {
+    "skin": "#e8b88f",
+    "hair": "#4a3324",
+    "hairStyle": "short",
+    "beard": "none",
+    "glasses": false,
+    "top": "#3f7fd0",
+    "topStyle": "tee",
+    "bottom": "#27304d",
+    "bottomStyle": "pants",
+    "shoes": "#eef0f4",
+    "build": "medium"
+  }
+}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Draw yourself</title>
+<link rel="stylesheet" href="bod.css">
+<style>
+  /* the avatar maker: pick how you look, watch yourself beside the robot, copy the settings */
+  .mk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 18px; padding-bottom: 40px; }
+  .mk h1 { font: 400 clamp(40px, 12vw, 64px)/.9 var(--display); }
+  .mk-stage { position: sticky; top: 0; z-index: 2; background: var(--paper); padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .mk-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .mk-form label { display: block; font: 500 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .mk-form select, .mk-form input[type=color] { display: block; width: 100%; min-height: 44px; margin-top: 4px; background: var(--surface); color: var(--ink); border: 1px solid var(--axis); border-radius: 8px; font: 16px var(--sans); padding: 0 10px; }
+  .mk-form input[type=color] { padding: 4px; }
+  .sw { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .sw button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--axis); cursor: pointer; padding: 0; }
+  .chk { display: flex !important; align-items: center; gap: 10px; min-height: 44px; }
+  .chk input { width: 22px; height: 22px; }
+  .mk-out textarea { width: 100%; min-height: 250px; background: var(--surface); color: var(--ink); border: 1px solid var(--axis); border-radius: 8px; font: 13px/1.5 var(--mono); padding: 12px; resize: vertical; }
+  .mk-out .btn { margin-top: 8px; }
+  @media (min-width: 860px) {
+    .mk { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 34px; align-items: start; }
+    .mk h1, .mk > p { grid-column: 1 / -1; }
+    .mk-stage { top: 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 20px; }
+    .mk-out { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap mk">
+  <h1>Draw yourself</h1>
+  <p class="tag">Pick what looks like you. Then copy the settings and give them to your agent, or paste them into <code>profile.json</code> as its <code>"avatar"</code>.</p>
+  <div class="mk-stage"><span id="stage"></span></div>
+  <form class="mk-form" id="form" autocomplete="off"></form>
+  <div class="mk-out">
+    <label for="out" class="eyebrow">Your settings</label>
+    <textarea id="out" readonly spellcheck="false"></textarea>
+    <button class="btn" id="copy" type="button">Copy the settings</button>
+    <p class="small" style="margin-top:10px"><a href="index.html">Back to the page</a></p>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="pixel.js"></script>
+<script>
+(function () {
+  "use strict";
+  var cfg = {}, k, form = document.getElementById("form"), out = document.getElementById("out");
+  var saved = (window.BOD && BOD.profile && BOD.profile.avatar) || {};
+  for (k in Pixel.AVATAR) cfg[k] = saved[k] != null && saved[k] !== "" ? saved[k] : Pixel.AVATAR[k];
+  var TONES = {
+    skin: ["#f6d7bd", "#e8b88f", "#d39a70", "#b9794f", "#8d5a3b", "#5e3b28"],
+    hair: ["#17120f", "#4a3324", "#7a4a25", "#b5762f", "#e3c16f", "#c2452d", "#9aa0a8", "#f1efe8"]
+  };
+  var NAMES = { skin: "Skin", hair: "Hair colour", hairStyle: "Hair", beard: "Face", glasses: "Glasses", top: "Top colour", topStyle: "Top", bottom: "Bottoms colour", bottomStyle: "Bottoms", shoes: "Shoes", build: "Build" };
+  ["skin", "hair", "hairStyle", "beard", "glasses", "build", "topStyle", "top", "bottomStyle", "bottom", "shoes"].forEach(function (key) {
+    var box = document.createElement("div"), html;
+    if (key === "glasses") html = '<label class="chk"><input type="checkbox" id="f-glasses"' + (cfg.glasses ? " checked" : "") + "> Glasses</label>";
+    else if (Pixel.STYLES[key]) html = '<label for="f-' + key + '">' + NAMES[key] + '</label><select id="f-' + key + '">' + Pixel.STYLES[key].map(function (v) { return "<option" + (v === cfg[key] ? " selected" : "") + ">" + v + "</option>"; }).join("") + "</select>";
+    else html = '<label for="f-' + key + '">' + NAMES[key] + '</label><input type="color" id="f-' + key + '" value="' + cfg[key] + '">' +
+      (TONES[key] ? '<div class="sw">' + TONES[key].map(function (c) { return '<button type="button" data-k="' + key + '" data-c="' + c + '" style="background:' + c + '" aria-label="' + NAMES[key] + " " + c + '"></button>'; }).join("") + "</div>" : "");
+    box.innerHTML = html; form.appendChild(box);
+  });
+  function draw() {
+    Pixel.avatar(cfg);
+    Pixel.cycle("stage", ["duoFive", "duoLift", "duoWalk", "duoMeal"], { max: 6, plays: 1 });
+    out.value = '"avatar": ' + JSON.stringify(cfg, null, 2);
+  }
+  form.addEventListener("input", function (e) {
+    var key = e.target.id.slice(2);
+    cfg[key] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    draw();
+  });
+  form.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-k]"); if (!b) return;
+    cfg[b.dataset.k] = b.dataset.c; document.getElementById("f-" + b.dataset.k).value = b.dataset.c; draw();
+  });
+  document.getElementById("copy").addEventListener("click", function () {
+    var btn = this;
+    function done() { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy the settings"; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done, function () { out.select(); });
+    else { out.select(); document.execCommand("copy"); done(); }
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
