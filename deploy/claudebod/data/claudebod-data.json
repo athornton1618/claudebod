@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08T13:05:14Z",
+ "built": "2026-12-09T04:20:02Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2144,6 +2144,23 @@
    "kind": "Lift B",
    "assumed": false,
    "note": "Lift B, with pull-ups added back at his request: sets of 5 and nearly 3. Chest press 85 for 3×10, shoulder press 47.5 for 3×12, triceps 85 for 3×12, row 125 for 3×10, lateral raise 30 for 3×15. 13,677 steps. A full Chipotle bowl with double chicken, three Fairlife shakes and the Kit Kat."
+  },
+  {
+   "date": "2026-12-08",
+   "n": 86,
+   "intake": 1780,
+   "protein": 164,
+   "burn": 392,
+   "base": 2190,
+   "deficit": 802,
+   "plan": 1175,
+   "grade": "C",
+   "sub": "deficit C, protein B",
+   "steps": 13714,
+   "kj": null,
+   "kind": "Walk",
+   "assumed": false,
+   "note": "Cardio day without the ride: a late-evening walk to 13,714 steps. Two slices of pepperoni and sausage pizza, three Fairlife shakes, the Kit Kat, and Raisin Bran in the last shake for fiber."
   }
  ],
  "exercise_log": [
