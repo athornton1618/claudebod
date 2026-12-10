@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T12:50:09Z",
+ "built": "2026-12-10T02:43:21Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -3763,6 +3763,56 @@
      "lb": 30.0,
      "reps": "3x15",
      "note": "machine"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "date": "2026-12-09",
+   "n": 87,
+   "session": "Lift A",
+   "moves": [
+    {
+     "m": "Goblet squat",
+     "load": "65",
+     "lb": 65.0,
+     "reps": "3x12",
+     "note": "went to 12s"
+    },
+    {
+     "m": "Leg extension",
+     "load": "100",
+     "lb": 100.0,
+     "reps": "3x12",
+     "note": ""
+    },
+    {
+     "m": "Seated leg curl",
+     "load": "92.5",
+     "lb": 92.5,
+     "reps": "3x10",
+     "note": "seat 3, thigh bar 6, leg bar 1"
+    },
+    {
+     "m": "Back extension",
+     "load": "BW+10",
+     "lb": 10.0,
+     "reps": "3x12",
+     "note": ""
+    },
+    {
+     "m": "Abdominal",
+     "load": "70",
+     "lb": 70.0,
+     "reps": "3x12",
+     "note": ""
+    },
+    {
+     "m": "Standing calf raise",
+     "load": "BW",
+     "lb": 0.0,
+     "reps": "3x15",
+     "note": "very easy; balance more than strength"
     }
    ],
    "note": ""
