@@ -1,5 +1,5 @@
 {
- "built": "2026-12-10T02:43:21Z",
+ "built": "2026-12-10T04:31:11Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2169,6 +2169,23 @@
    "kind": "Walk",
    "assumed": false,
    "note": "Cardio day without the ride: a late-evening walk to 13,714 steps. Two slices of pepperoni and sausage pizza, three Fairlife shakes, the Kit Kat, and Raisin Bran in the last shake for fiber."
+  },
+  {
+   "date": "2026-12-09",
+   "n": 87,
+   "intake": 1500,
+   "protein": 186,
+   "burn": 567,
+   "base": 2190,
+   "deficit": 1257,
+   "plan": 1175,
+   "grade": "A",
+   "sub": "deficit A, protein A",
+   "steps": 13166,
+   "kj": null,
+   "kind": "Lift A",
+   "assumed": false,
+   "note": "Lift A, top of the range on every movement: goblet squat 65 for 3×12, leg extension 100 for 3×12, leg curl 92.5 for 3×10, back extension BW+10, abdominal 70 for 3×12, calf raises. 13,166 steps. A double-steak Chipotle bowl with most of the rice, three Fairlife shakes."
   }
  ],
  "exercise_log": [
