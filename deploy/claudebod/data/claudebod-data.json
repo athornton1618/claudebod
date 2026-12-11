@@ -1,5 +1,5 @@
 {
- "built": "2026-12-10T12:06:49Z",
+ "built": "2026-12-11T04:09:25Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2194,6 +2194,23 @@
    "kind": "Lift A",
    "assumed": false,
    "note": "Lift A, top of the range on every movement: goblet squat 65 for 3×12, leg extension 100 for 3×12, leg curl 92.5 for 3×10, back extension BW+10, abdominal 70 for 3×12, calf raises. 13,166 steps. A double-steak Chipotle bowl with most of the rice, three Fairlife shakes."
+  },
+  {
+   "date": "2026-12-10",
+   "n": 88,
+   "intake": 1540,
+   "protein": 169,
+   "burn": 533,
+   "base": 2190,
+   "deficit": 1183,
+   "plan": 1175,
+   "grade": "A",
+   "sub": "deficit A, protein A",
+   "steps": 16848,
+   "kj": null,
+   "kind": "Walk",
+   "assumed": false,
+   "note": "Walk day, 16,848 steps. A double-chicken Chipotle bowl with some of the rice left, two Fairlife shakes and the Kit Kat."
   }
  ],
  "exercise_log": [
