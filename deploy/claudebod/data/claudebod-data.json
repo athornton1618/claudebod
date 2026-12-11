@@ -1,5 +1,5 @@
 {
- "built": "2026-12-11T13:53:53Z",
+ "built": "2026-12-11T20:11:42Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -3863,6 +3863,56 @@
      "lb": 0.0,
      "reps": "3x15",
      "note": "very easy; balance more than strength"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "date": "2026-12-11",
+   "n": 89,
+   "session": "Lift C",
+   "moves": [
+    {
+     "m": "Pull-up",
+     "load": "BW",
+     "lb": 0.0,
+     "reps": "6/4",
+     "note": "neutral grip; best set yet"
+    },
+    {
+     "m": "Pull-up negatives",
+     "load": "BW",
+     "lb": 0.0,
+     "reps": "2x5s",
+     "note": "control fades at the end"
+    },
+    {
+     "m": "Glute",
+     "load": "115",
+     "lb": 115.0,
+     "reps": "3x10",
+     "note": "getting tough"
+    },
+    {
+     "m": "Incline DB press",
+     "load": "40s",
+     "lb": 40.0,
+     "reps": "10/8",
+     "note": "couldn't get the 45s up after the pulls"
+    },
+    {
+     "m": "Walking lunge",
+     "load": "30s",
+     "lb": 30.0,
+     "reps": "skipped",
+     "note": "arms gassed"
+    },
+    {
+     "m": "Abdominal",
+     "load": "80",
+     "lb": 80.0,
+     "reps": "3x12",
+     "note": "machine moves in 5s"
     }
    ],
    "note": ""
