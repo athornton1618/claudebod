@@ -1,5 +1,5 @@
 {
- "built": "2026-12-11T20:11:42Z",
+ "built": "2026-12-12T04:46:49Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2219,6 +2219,23 @@
    "kind": "Walk",
    "assumed": false,
    "note": "Walk day, 16,848 steps. A double-chicken Chipotle bowl with some of the rice left, two Fairlife shakes and the Kit Kat."
+  },
+  {
+   "date": "2026-12-11",
+   "n": 89,
+   "intake": 1940,
+   "protein": 174,
+   "burn": 859,
+   "base": 2190,
+   "deficit": 1109,
+   "plan": 1175,
+   "grade": "B",
+   "sub": "deficit B, protein A",
+   "steps": 19648,
+   "kj": null,
+   "kind": "Lift C",
+   "assumed": false,
+   "note": "Lift C, with a new best of 6 pull-ups. The open night was skipped to chase 185 by New Year's: two salmon fillets, two Fairlife shakes, Raisin Bran, a slice of pepperoni pizza and the Kit Kat. 19,648 steps."
   }
  ],
  "exercise_log": [
