@@ -1,5 +1,5 @@
 {
- "built": "2026-12-12T15:37:40Z",
+ "built": "2026-12-12T18:45:39Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -3999,6 +3999,14 @@
    "bf": 23.8,
    "lb": 190.4,
    "note": "Morning tape, measured the usual way"
+  },
+  {
+   "date": "2026-12-12",
+   "waist": 37.0,
+   "neck": 16.0,
+   "bf": 21.3,
+   "lb": 188.4,
+   "note": "Morning after a big scale drop; likely reads low, check against the next tape"
   }
  ],
  "history": [
