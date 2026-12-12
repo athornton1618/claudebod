@@ -5,8 +5,8 @@
    keyframes (claudebod.css, "THE CRAB") that move in whole squares.
 
    Two kinds of arm:
-   - lifting scenes keep the logo's arm, the one with the bicep
-   - everything else gets stick arms, one square thick
+   - lifting scenes keep the logo's arm, the one with the bicep, and its thin forearm up to the bar
+   - everything else gets stick arms, two squares thick like his legs (Alex's word, Dec 12 2026: one square read as too thin)
 
    Alex is on the same grid: 15 squares wide and 36 tall, brown hair, fitted tee
    (alexBody(), below). No glasses: at this size they read as sunglasses. He shares two scenes with the crab, "board"
@@ -62,7 +62,9 @@
   }
   // the logo's arm, with the bicep: lifting only
   function bicep(x, y) { return R(x - 6, y + 5, 6, 2, "o") + R(x - 4, y + 4, 3, 1, "o") + R(x + 23, y + 5, 6, 2, "o") + R(x + 24, y + 4, 3, 1, "o"); }
-  // a stick arm: squares [k, dy, w, h], k counted outward from the body's edge, dy down from its top
+  // a stick arm: squares [k, dy, w, h], k counted outward from the body's edge, dy down from its top. The poses are written
+  // one square thick and arm() draws them two thick, as thick as his legs: a bar that runs up and down gets a second
+  // column on its outer side, any other bar a second row under it, and a lone square (a step of a slanted arm) is 2 by 2
   var POSE = {
     down: [[0, 7, 2, 1], [1, 8, 1, 4]],
     low: [[0, 7], [1, 8], [2, 9], [3, 10]],
@@ -74,9 +76,10 @@
     pumpUp: [[0, 7, 3, 1], [2, 5, 1, 2]],
     pumpDn: [[0, 7, 3, 1], [2, 8, 1, 2]]
   };
+  function thick(w, h) { return w === 1 && h === 1 ? [2, 2] : h > w ? [w === 1 ? 2 : w, h] : [w, h === 1 ? 2 : h]; }
   function arm(side, x, y, pose) {
     return (POSE[pose] || pose).map(function (a) {
-      var w = a[2] || 1, h = a[3] || 1;
+      var d = thick(a[2] || 1, a[3] || 1), w = d[0], h = d[1];
       return R(side < 0 ? x - a[0] - w : x + 23 + a[0], y + a[1], w, h, "o");
     }).join("");
   }
@@ -220,6 +223,12 @@
   ALEX_ARM.curl = [[13, 15, 2, 5], [15, 14, 2, 6], [13, 13, 3, 2]];                     // the forearm folded up, the hand at the collarbone
   ALEX_ARM.apart = [[15, 13, 2, 3], [17, 16, 2, 4], [18, 20, 2, 3]];                    // held away from his sides, as for a tape measure
   // a row of squares from one square to another, a square at a time
+  // a slanted arm: the line from (x0, y0) to (x1, y1) drawn with a 2 by 2 square at every step, two squares thick as his legs are
+  function thick2(x0, y0, x1, y1, cls) {
+    var s = "", dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, e = dx - dy, e2;
+    for (;;) { s += R(x0, y0, 2, 2, cls); if (x0 === x1 && y0 === y1) break; e2 = 2 * e; if (e2 > -dy) { e -= dy; x0 += sx; } if (e2 < dx) { e += dx; y0 += sy; } }
+    return s;
+  }
   function thread(x0, y0, x1, y1, cls) {
     var s = "", dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, e = dx - dy, e2;
     for (;;) { s += R(x0, y0, 1, 1, cls); if (x0 === x1 && y0 === y1) break; e2 = 2 * e; if (e2 > -dy) { e -= dy; x0 += sx; } if (e2 < dx) { e += dx; y0 += sy; } }
@@ -561,7 +570,7 @@
       var y = 13, v = (o.value != null ? String(o.value) : "A").replace("−", "-");
       return { h: 30, html:
         G("cb-sign", R(5, 2, 37, 10, "k") + R(6, 3, 35, 8, "w") + '<text x="23.5" y="9.7" class="cb-read cb-grade" text-anchor="middle">' + v + "</text>") +
-        R(6, 12, 1, 8, "o cb-arm") + R(40, 12, 1, 8, "o cb-arm") + R(6, 20, 6, 1, "o") + R(35, 20, 6, 1, "o") +
+        R(6, 12, 2, 8, "o cb-arm") + R(39, 12, 2, 8, "o cb-arm") + R(6, 20, 6, 2, "o") + R(35, 20, 6, 2, "o") +
         legs(X, y) + torso(X, y) };
     },
     /* the treadmill, with headphones: where most of the deficit comes from */
@@ -1084,7 +1093,7 @@
       var cap = R(x + 3, y - 2, 17, 2, "b") + R(x + 6, y - 4, 12, 2, "b") + R(x + 10, y - 6, 9, 2, "b") + R(x + 17, y - 7, 5, 1, "b") + R(x + 21, y - 6, 2, 4, "b") + R(x + 21, y - 2, 2, 2, "y");
       return { h: 26, html: Z(33, 11, 3, "cb-z cb-z1") + Z(37, 6, 4, "cb-z cb-z2") + Z(41, 0, 5, "cb-z cb-z3") +
         G("cb-doze", R(x, y + 13, 2, 1, "o") + R(x + 3, y + 13, 2, 1, "o") + R(x + 18, y + 13, 2, 1, "o") + R(x + 21, y + 13, 2, 1, "o") +
-          torso(x, y, "closed") + cap + R(x - 4, y + 9, 4, 1, "o") + R(x + 23, y + 9, 4, 1, "o")) };
+          torso(x, y, "closed") + cap + R(x - 4, y + 9, 4, 2, "o") + R(x + 23, y + 9, 4, 2, "o")) };
     },
     /* Phase 2 has not started: jogging on the spot beside a sign that counts the days. o.value is the number */
     soon2: function (o) {
@@ -1300,10 +1309,10 @@
         var top = 15 + dy;
         return (top < 18 ? R(AX, top, 2, 18 - top, "sk") : "") + (top < 20 ? R(AX, Math.max(18, top), 2, 20 - Math.max(18, top), "te") : "") + plate(5 + dy);
       }
-      // the spotting arm: out from his side, up to the bar's height, and a claw three squares tall against the plate. It is one solid line, so it shows at two pixels a square
+      // the spotting arm: out from his side, up to the bar's height, and a claw three squares tall against the plate. Two squares thick, as every stick arm is
       function reach(dy, touch) {
         var hub = 9 + dy, ex = cx + 23, hx = AX - (touch ? 5 : 6);
-        return R(ex, cy + 7, hx - 1 - ex, 1, "o") + R(hx - 1, Math.min(hub, cy + 7), 1, Math.abs(cy + 7 - hub) + 1, "o") + R(hx, hub - 1, 1, 4, "o");
+        return R(ex, cy + 7, hx - 1 - ex, 2, "o") + R(hx - 2, Math.min(hub, cy + 7), 2, Math.abs(cy + 7 - hub) + 2, "o") + R(hx, hub - 1, 1, 4, "o");
       }
       function bot(face, l, dy, touch) { return shell(cx, cy) + face + arm(-1, cx, cy, l) + reach(dy, touch); }
       var sweat = R(31, 15, 1, 2, "b") + R(34, 13, 1, 2, "b"), wide = gaze(cx, cy, 1, -1, 4);
@@ -1918,7 +1927,7 @@
       function row(r, left) { var x = left ? 31 : 40, s = "", i; for (i = 0; i < 3; i++) s += R(x + 3 * i, r - 1, 2, 3, "r") + R(x + 3 * i + 2, r - 1, 1, 3, "cp2"); return s; }
       function beads(n) { return RODS.map(function (r, i) { return row(r, i < n); }).join(""); }      // the first n rows, from the bottom, are across at the crab's end
       function visor(cy) { return R(cx, cy, 23, 1, "gd2") + R(cx - 1, cy + 1, 25, 2, "gd"); }         // a band round his head and a brim over his eyes
-      function hook(cy, top, end) { return R(cx + 23, cy + 7, 6, 1, "o") + R(30, top, 1, end - top + 1, "o"); }   // his arm out into the frame, then up or down to a row of beads
+      function hook(cy, top, end) { return R(cx + 23, cy + 7, 6, 2, "o") + R(29, top, 2, end - top + 1, "o"); }   // his arm out into the frame, then up or down to a row of beads
       function bot(cy, face, r, n) { return legsN(cx, cy, n || 4) + shell(cx, cy) + face + visor(cy) + arm(-1, cx, cy, "down") + r; }
       function tiptoe(face) { return bot(T, face, frames(hook(T, 17, 24), hook(T, 18, 24)), 7) + R(26, T - 3, 1, 2, "b"); }
       var flick3 = [[15, 13, 3, 2], [18, 13, 3, 2], [21, 14, 2, 1]], flick4 = [[15, 12, 2, 2], [17, 10, 2, 3], [19, 8, 2, 3], [21, 7, 2, 1]];
@@ -2005,7 +2014,7 @@
         return legsN(x, y, 4) + R(x + 5, y + 13, 5, 1, C) + R(x + 6, y + 14, 3, 1, C) + R(x + 7, y + 15, 1, 1, C) + R(x + 13, y + 13, 5, 1, C) + R(x + 14, y + 14, 3, 1, C) + R(x + 15, y + 15, 1, 1, C) +
           shell(x, y) + eye + R(x + 8, y + 5, 3, 1, "pw") + R(x + 12, y + 5, 3, 1, "pw") + R(x + 7, y + 6, 2, 1, "pw") + R(x + 14, y + 6, 2, 1, "pw") +
           R(x, y + 9, 23, 4, C) + R(x + 7, y + 9, 9, 4, "pw") + pix(x + 9, y + 9, ["##.##", "#####", "##.##"], { "#": C }) +
-          R(x + 16, y + 10, 7, 1, "o") + R(x + 19, y + 10, 4, 5, "pw") + R(x + 19, y + 13, 4, 1, "cu") + arm(-1, x, y, l);
+          R(x + 16, y + 10, 7, 2, "o") + R(x + 19, y + 10, 4, 5, "pw") + R(x + 19, y + 13, 4, 1, "cu") + arm(-1, x, y, l);
       }
       var sweat = R(40, 19, 1, 2, "b") + R(25, 16, 1, 2, "b") + R(41, 24, 1, 2, "b");
       return { w: 68, h: 38, label: "In a cave with bats, Alex does push-ups while the crab, dressed as a butler, sets a tray with a tall drink on his back and then holds the glass for him to drink", html:
@@ -2308,7 +2317,7 @@
         st("zfga", 5, open(frames(gaze(cx, cy, -2, 0), gaze(cx, cy, 2, 0))) + man(B, 1, 0, face(B, 1, "r"), down, down)) +
         st("zfga", 6, open(gaze(cx, cy, -1, 0), offer) + man(B, 1, 0, R(B + 5, 7, 1, 2, "e") + R(B + 10, 7, 1, 2, "e") + frown(B, 1), down, down)) +
         st("zfga", 7, open(glad) + man(B, 1, 0, face(B, 1, "r", frown(B, 1)), down, hold) + pix(B + 15, 8, APPLE, AK)) +
-        st("zfga", 8, shut + frames(R(FX - 5, 28, 5, 1, "o") + R(FX - 5, 24, 1, 4, "o"), R(FX - 5, 28, 5, 1, "o") + R(FX - 6, 25, 1, 3, "o")) +
+        st("zfga", 8, shut + frames(R(FX - 5, 28, 5, 2, "o") + R(FX - 6, 24, 2, 4, "o"), R(FX - 5, 28, 5, 2, "o") + R(FX - 7, 25, 2, 3, "o")) +
           man(9, 1, 1, alexEyes(9, 1, "l") + frames(alexMouth(9, 1), R(9 + 6, 9, 2, 1, "mo") + R(9 + 10, 8, 1, 2, "sk2")), down, hold) + pix(9 + 15, 8, BIT, AK)) };
     },
     /* keeping up. Out walking, Alex in his headphones strides ahead and the crab, in a coach's sweatband, cannot keep
@@ -2339,7 +2348,7 @@
       // off the floor behind Alex, his top on row y: both claws on the belt (one line, two squares thick), his legs swept back
       function kite(x, y, face, k) {
         return [x, x + 3, x + 18, x + 21].map(function (lx) { return R(lx, y + 13, 2, 1, "o") + R(lx - 1, y + 14, 2, 1, "o") + R(lx - 2, y + 15, 2, 1, "o") + R(lx - 3, y + 16, 2, 1, "o"); }).join("") +
-          shell(x, y) + face + band(x, y, k) + thread(x + 23, y + 8, AX + 1, ay + 21, "o") + thread(x + 23, y + 9, AX + 1, ay + 22, "o") + R(AX + 2, ay + 20, 2, 4, "o");
+          shell(x, y) + face + band(x, y, k) + thick2(x + 23, y + 8, AX + 1, ay + 21, "o") + R(AX + 2, ay + 20, 2, 4, "o");
       }
       function wind(y, k) { return R(1 + k * 2, y + 7, 5, 1, "gt") + R(3 - k * 2, y + 11, 4, 1, "gt") + R(0 + k * 2, y + 16, 5, 1, "gt"); }
       function dashes(k) { return [8, 20, 32].map(function (x) { return R(x - k * 6, 35, 5, 1, "dz"); }).join(""); }
@@ -2447,7 +2456,7 @@
       function sat(face, l, r) { return alexHead(ax, S) + alexTorso(ax, S, "tee") + face + alexArm(-1, ax, S, l) + alexArm(1, ax, S, r); }
       var shut = R(ax + 4, S + 6, 2, 1, "e") + R(ax + 9, S + 6, 2, 1, "e"), ow = R(ax + 6, S + 7, 3, 3, "e");
       var wide = R(ax + 4, S + 4, 2, 3, "pw") + R(ax + 5, S + 5, 1, 1, "e") + R(ax + 9, S + 4, 2, 3, "pw") + R(ax + 9, S + 5, 1, 1, "e");
-      var towel = R(cx + 23, cy + 7, 3, 1, "o") + R(cx + 23, cy + 8, 3, 6, "pw") + R(cx + 23, cy + 12, 3, 1, "b");                // over the arm away from Alex
+      var towel = R(cx + 23, cy + 7, 3, 2, "o") + R(cx + 23, cy + 9, 3, 6, "pw") + R(cx + 23, cy + 13, 3, 1, "b");                // over the arm away from Alex
       var steady = [[0, 7, 2, 1], [1, -3, 1, 10], [0, -3, 1, 1]];                                                           // a claw up to the tub on his head
       function bot(face, l) { return legs(cx, cy) + shell(cx, cy) + face + (l ? arm(-1, cx, cy, l) : ""); }
       function laden(face, k) { return bot(face, steady) + towel + tub(cx, cy - 6) + (k ? R(cx + 3, cy - 8, 2, 1, "ub") + R(cx + 9, cy - 9, 1, 1, "ub") : R(cx + 8, cy - 8, 2, 1, "ub") + R(cx + 2, cy - 9, 1, 1, "ub")); }
@@ -3282,7 +3291,7 @@
       function bot(x, y, face, l, r, n) { return legsN(x, y, n || 4) + shell(x, y) + R(x, y + 1, 23, 2, "r") + face + arm(-1, x, y, l) + arm(1, x, y, r); }
       function air(x, y, n) { return R(x + 5, y + 17, 1, 2, "m") + R(x + 11, y + 18, 1, 2, "m") + (n ? "" : R(x + 17, y + 17, 1, 2, "m")); }   // he is off the floor: streaks under him
       function beat(x, y) { return gaze(x, y, 0, 1, 2); }                        // his eyes half shut
-      var half = R(7, F + 13, 2, 4, "o") + R(10, F + 13, 2, 4, "o") + R(0, F, 12, 13, "o") + R(0, F + 1, 12, 2, "r") + R(5, F + 5, 3, 2, "e") + R(12, F + 7, 2, 1, "o") + R(13, F + 8, 1, 4, "o");
+      var half = R(7, F + 13, 2, 4, "o") + R(10, F + 13, 2, 4, "o") + R(0, F, 12, 13, "o") + R(0, F + 1, 12, 2, "r") + R(5, F + 5, 3, 2, "e") + R(12, F + 7, 2, 2, "o") + R(13, F + 8, 2, 4, "o");
       var foot = R(64, 0, 4, 5, "pa") + R(63, 5, 5, 1, "o") + R(63, 6, 5, 1, "m");
       var dust = R(49, 30, 2, 1, "m") + R(55, 22, 2, 1, "m") + R(61, 14, 2, 1, "m");
       return { w: 68, h: 38, label: "Alex, in a grey sweatsuit, runs up a flight of stone steps, pulls the puffing crab onto the top, and both throw their arms up at sunrise", html:
@@ -3368,7 +3377,7 @@
       var pose = bot(PX, F, 4, glad(PX, F), "vee", "down") + sit("f", true) + hug(PX + 18);
       return { w: 68, h: 38, label: "The crab sets the timer on a camera on a tripod and races back to Alex, who sits down to be at his height for the photo", html:
         duoFloor() + tripod + camera +
-        st("ztpa", 1, dark + bot(16, F, 4, gaze(16, F, -2, -1), 0, "down") + thread(15, F + 6, 13, 15, "o") + stand) +
+        st("ztpa", 1, dark + bot(16, F, 4, gaze(16, F, -2, -1), 0, "down") + thick2(15, F + 6, 13, 15, "o") + stand) +
         st("ztpa", 2, lit + bot(20, F + 1, 3, gaze(20, F + 1, 2, 0), "low", "low") + R(15, F + 4, 3, 1, "m") + R(13, F + 8, 4, 1, "m") + R(16, F + 12, 2, 1, "m") + stand) +
         st("ztpa", 3, lit + bot(PX, F, 4, gaze(PX, F, 1, 0), "down", "down") + dust + sit("l", false) + hug(PX + 18)) +
         st("ztpa", 4, frames(lit + R(TX, 6, 1, 1, "r") + R(TX + 3, 6, 1, 1, "r"), dark) + pose) +
@@ -3635,9 +3644,9 @@
       function bot(y, n, face, l) { return legsN(cx, y, n) + shell(cx, y) + face(y) + (l ? arm(-1, cx, y, l) : "") + arm(1, cx, y, "down"); }
       function look(dx, dy) { return function (y) { return gaze(cx, y, dx, dy); }; }
       function glad(y) { return eyes(cx, y, "happy") + blush(cx, y); }
-      var reach = thread(42, F + 6, 40, 15, "o");          // his arm, up and out over the pillow
+      var reach = thick2(42, F + 6, 40, 15, "o");          // his arm, up and out over the pillow
       var SHOE = ["......WWW", "....WWWWW", ".WWWGWGWW", "WWWWWWWOO", "GGGGGGGGG"], SK = { W: "pw", G: "gt", O: "o" };
-      var shoes = pix(31, 3, SHOE, SK) + pix(30, 9, SHOE, SK) + thread(42, F + 6, 40, 15, "o") + R(38, 14, 3, 1, "o");   // the pair, one on the other, on his claw
+      var shoes = pix(31, 3, SHOE, SK) + pix(30, 9, SHOE, SK) + thick2(42, F + 6, 40, 15, "o") + R(38, 14, 4, 2, "o");   // the pair, one on the other, on his claw
       return { w: 68, h: 38, label: "The crab holds a ringing alarm clock over the sleeping Alex, who shoots bolt upright in bed, and then holds out his trainers", html:
         duoFloor() + bed +
         st("zwua", 1, win(false) + asleep + duvet(false) + breath + frames(
@@ -3653,9 +3662,9 @@
        square, and 22 tall so that it fits the desktop bar at two. */
     reps: function () {
       var x = 2, y = 5;
-      function bell(cx, top) { return R(cx - 3, top, 2, 3, "k") + R(cx + 2, top, 2, 3, "k") + R(cx - 1, top + 1, 3, 1, "k") + R(cx, top, 1, 3, "o"); }
+      function bell(cx, top) { return R(cx - 3, top, 2, 3, "k") + R(cx + 2, top, 2, 3, "k") + R(cx - 1, top + 1, 3, 1, "k") + R(cx, top, 2, 3, "o"); }
       function hold(by, l, r) {                           // a dumbbell over each shoulder; l, r: is that one pressed up
-        return [[x + 1, l], [x + 21, r]].map(function (s) { return s[1] ? bell(s[0], by - 5) + R(s[0], by - 2, 1, 2, "o") : bell(s[0], by - 3); }).join("");
+        return [[x + 1, l], [x + 21, r]].map(function (s) { return s[1] ? bell(s[0], by - 5) + R(s[0], by - 2, 2, 2, "o") : bell(s[0], by - 3); }).join("");
       }
       function stand(by, mode, spread) { return legs(x, by, spread) + torso(x, by, mode); }
       function stubs(by, which) {                         // legs two squares long: all four (a squat) or every other one (a stride)
@@ -3672,7 +3681,7 @@
         act(2, stand(y) + hold(y, 0, 0), stubs(y + 2) + torso(x, y + 2) + hold(y + 2, 0, 0)) +
         act(3, stand(y) + sweatband(x, y) + arms(x, y, "down"), stand(y - 2, "happy", true) + sweatband(x, y - 2) + arms(x, y - 2, up)) +
         act(4, stand(y) + arms(x, y, hands) + over, stand(y - 3, "happy") + arms(x, y - 3, hands) + under) +
-        act(5, rig + R(x + 1, 1, 1, 4, "o") + R(x + 21, 1, 1, 4, "o") + stand(y), rig + stand(1, "happy")) +
+        act(5, rig + R(x + 1, 1, 2, 4, "o") + R(x + 20, 1, 2, 4, "o") + stand(y), rig + stand(1, "happy")) +
         act(6, stubs(y, 1) + torso(x, y) + sweatband(x, y) + arms(x, y, pumpA, pumpB), stubs(y, 0) + torso(x, y) + sweatband(x, y) + arms(x, y, pumpB, pumpA)) };
     },
     /* the mark for charts and the footer: no gear. With cls "is-walking" he walks */
