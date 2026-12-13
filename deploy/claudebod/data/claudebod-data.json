@@ -1,5 +1,5 @@
 {
- "built": "2026-12-13T03:33:02Z",
+ "built": "2026-12-13T03:55:16Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2248,11 +2248,11 @@
   {
    "date": "2026-12-12",
    "n": 90,
-   "intake": 1710,
-   "protein": 195,
+   "intake": 1610,
+   "protein": 193,
    "burn": 693,
    "base": 2190,
-   "deficit": 1175,
+   "deficit": 1273,
    "plan": 1175,
    "grade": "A",
    "sub": "deficit A, protein A",
@@ -2260,7 +2260,7 @@
    "kj": null,
    "kind": "Walk",
    "assumed": false,
-   "note": "First morning in the 180s, and the first tape measured level: waist 37. No ride; 20,400 steps instead. A Chipotle bowl with double chicken, brown rice and extra corn, a side of chicken, two Fairlife shakes, half a bowl of cereal and the Kit Kat."
+   "note": "First morning in the 180s, and the first tape measured level: waist 37. No ride; 20,400 steps instead. A Chipotle bowl with double chicken, brown rice (some left) and extra corn, a side of chicken, two Fairlife shakes, half a bowl of cereal and the Kit Kat."
   }
  ],
  "exercise_log": [
