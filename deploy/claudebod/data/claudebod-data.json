@@ -1,5 +1,5 @@
 {
- "built": "2026-12-14T00:11:21Z",
+ "built": "2026-12-14T04:17:30Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2269,6 +2269,23 @@
    "kind": "Walk",
    "assumed": false,
    "note": "First morning in the 180s, and the first tape measured level: waist 37. No ride; 20,400 steps instead. A Chipotle bowl with double chicken, brown rice (some left) and extra corn, a side of chicken, two Fairlife shakes, half a bowl of cereal and the Kit Kat."
+  },
+  {
+   "date": "2026-12-13",
+   "n": 91,
+   "intake": 1805,
+   "protein": 181,
+   "burn": 831,
+   "base": 2190,
+   "deficit": 1216,
+   "plan": 1175,
+   "grade": "A",
+   "sub": "deficit A, protein A",
+   "steps": 19026,
+   "kj": null,
+   "kind": "Lift B",
+   "assumed": false,
+   "note": "Lift B: pull-ups for 5½ and 3½, shoulder press up to 55 (10, 10, 9), row 130 for 3×10, chest press 85 a rough 8/10/6 after the presses. 19,026 steps. Two salmon fillets with sauce, two and a half Fairlife shakes, Raisin Bran, coffee creamer and the Kit Kat."
   }
  ],
  "exercise_log": [
