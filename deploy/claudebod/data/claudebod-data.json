@@ -1,5 +1,5 @@
 {
- "built": "2026-12-13T13:02:21Z",
+ "built": "2026-12-14T00:11:21Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -3963,6 +3963,56 @@
      "lb": 80.0,
      "reps": "3x12",
      "note": "machine moves in 5s"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "date": "2026-12-13",
+   "n": 91,
+   "session": "Lift B",
+   "moves": [
+    {
+     "m": "Pull-up",
+     "load": "BW",
+     "lb": 0.0,
+     "reps": "5.5/3.5",
+     "note": "regular grip, two days after Friday's"
+    },
+    {
+     "m": "Shoulder press",
+     "load": "55",
+     "lb": 55.0,
+     "reps": "10/10/9",
+     "note": "so close"
+    },
+    {
+     "m": "Chest press",
+     "load": "85",
+     "lb": 85.0,
+     "reps": "8/10/6",
+     "note": "bar position 2, rough"
+    },
+    {
+     "m": "Triceps extension",
+     "load": "85",
+     "lb": 85.0,
+     "reps": "3x12",
+     "note": "tough but complete"
+    },
+    {
+     "m": "Row",
+     "load": "130",
+     "lb": 130.0,
+     "reps": "3x10",
+     "note": "solid"
+    },
+    {
+     "m": "Lateral raise",
+     "load": "30",
+     "lb": 30.0,
+     "reps": "3x15",
+     "note": "machine, probably too easy"
     }
    ],
    "note": ""
