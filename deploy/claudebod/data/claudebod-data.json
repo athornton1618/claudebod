@@ -1,5 +1,5 @@
 {
- "built": "2026-12-14T11:11:21Z",
+ "built": "2026-12-15T12:13:05Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -744,6 +744,14 @@
    "line": 191.3,
    "vs": -2.9,
    "avg7": 190.03
+  },
+  {
+   "date": "2026-12-15",
+   "n": 93,
+   "lb": 187.0,
+   "line": 191.1,
+   "vs": -4.1,
+   "avg7": 189.54
   }
  ],
  "food_log": [
@@ -2294,6 +2302,23 @@
    "kind": "Lift B",
    "assumed": false,
    "note": "Lift B: pull-ups for 5½ and 3½, shoulder press up to 55 (10, 10, 9), row 130 for 3×10, chest press 85 a rough 8/10/6 after the presses. 19,026 steps. Two salmon fillets with sauce, two and a half Fairlife shakes, Raisin Bran, coffee creamer and the Kit Kat."
+  },
+  {
+   "date": "2026-12-14",
+   "n": 92,
+   "intake": 1515,
+   "protein": 181,
+   "burn": 210,
+   "base": 2190,
+   "deficit": 885,
+   "plan": 500,
+   "grade": "A",
+   "sub": "deficit A, protein A",
+   "steps": null,
+   "kj": null,
+   "kind": "Walk",
+   "assumed": false,
+   "note": "A walking meeting got the steps to 9,663 before leaving. A Chipotle bowl with double chicken and brown rice, two and a half Fairlife shakes, mini pretzels and the Kit Kat."
   }
  ],
  "exercise_log": [
