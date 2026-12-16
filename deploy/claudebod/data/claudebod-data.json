@@ -1,5 +1,5 @@
 {
- "built": "2026-12-15T12:13:05Z",
+ "built": "2026-12-16T03:48:20Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2319,6 +2319,23 @@
    "kind": "Walk",
    "assumed": false,
    "note": "A walking meeting got the steps to 9,663 before leaving. A Chipotle bowl with double chicken and brown rice, two and a half Fairlife shakes, mini pretzels and the Kit Kat."
+  },
+  {
+   "date": "2026-12-15",
+   "n": 93,
+   "intake": 1980,
+   "protein": 169,
+   "burn": 363,
+   "base": 2190,
+   "deficit": 573,
+   "plan": 500,
+   "grade": "A",
+   "sub": "deficit A, protein A",
+   "steps": 11400,
+   "kj": null,
+   "kind": "Lift",
+   "assumed": false,
+   "note": "A grilled veal chop with mushroom demi-glace and a side of mushroom risotto, two Fairlife shakes, shortbread cookies and the Kit Kat. 11,400 steps."
   }
  ],
  "exercise_log": [
@@ -4063,6 +4080,28 @@
      "lb": 30.0,
      "reps": "3x15",
      "note": "machine, probably too easy"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "date": "2026-12-15",
+   "n": 93,
+   "session": "Lift",
+   "moves": [
+    {
+     "m": "Pull-up",
+     "load": "BW",
+     "lb": 0.0,
+     "reps": "6/2.5/4",
+     "note": "neutral grip; third set after the treadmill"
+    },
+    {
+     "m": "Incline DB press",
+     "load": "45s",
+     "lb": 45.0,
+     "reps": "10/10/9",
+     "note": "back to the 45s"
     }
    ],
    "note": ""
