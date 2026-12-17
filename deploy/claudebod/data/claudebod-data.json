@@ -1,5 +1,5 @@
 {
- "built": "2026-12-16T12:43:10Z",
+ "built": "2026-12-17T04:52:28Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2344,6 +2344,23 @@
    "kind": "Lift",
    "assumed": false,
    "note": "187.0 on the scale, seventeen days early. Then a work dinner in New Jersey: the right call on the grilled veal chop, the wrong one on the risotto he swore he'd skip. Two Fairlife shakes, shortbread cookies and the Kit Kat."
+  },
+  {
+   "date": "2026-12-16",
+   "n": 94,
+   "intake": 1790,
+   "protein": 172,
+   "burn": 0,
+   "base": 2190,
+   "deficit": 400,
+   "plan": 500,
+   "grade": "B",
+   "sub": "deficit B, protein A",
+   "steps": 3856,
+   "kj": null,
+   "kind": "Walk",
+   "assumed": false,
+   "note": "Two Fairlife shakes, pretzels and shortbread. Only 3,856 steps: he got in and fell asleep, with the A a 30-minute walk away."
   }
  ],
  "exercise_log": [
