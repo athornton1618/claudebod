@@ -1,5 +1,5 @@
 {
- "built": "2026-12-18T01:42:41Z",
+ "built": "2026-12-18T04:42:27Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2369,6 +2369,23 @@
    "kind": "Walk",
    "assumed": false,
    "note": "Two Fairlife shakes, pretzels and shortbread. Only 3,856 steps: he got in and fell asleep, with the A a 30-minute walk away."
+  },
+  {
+   "date": "2026-12-17",
+   "n": 95,
+   "intake": 1805,
+   "protein": 182,
+   "burn": 794,
+   "base": 2190,
+   "deficit": 1179,
+   "plan": 1175,
+   "grade": "A",
+   "sub": "deficit A, protein A",
+   "steps": 18202,
+   "kj": null,
+   "kind": "Lift A",
+   "assumed": false,
+   "note": "Back from Rochester in the morning, then Lift A with every load up from Dec 9: goblet squat 70 for 3×10, leg extension 107.5 for 3×12, leg curl 100 for 3×10 (just barely), back extension BW+15, abdominal 77.5 for 3×12, calf raises with a 30. 18,202 steps. 1,805 eaten, 182 g protein."
   }
  ],
  "exercise_log": [
