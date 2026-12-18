@@ -1,5 +1,5 @@
 {
- "built": "2026-12-17T17:40:49Z",
+ "built": "2026-12-18T01:42:41Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -4135,6 +4135,56 @@
      "lb": 45.0,
      "reps": "10/10/9",
      "note": "back to the 45s"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "date": "2026-12-17",
+   "n": 95,
+   "session": "Lift A",
+   "moves": [
+    {
+     "m": "Goblet squat",
+     "load": "70",
+     "lb": 70.0,
+     "reps": "3x10",
+     "note": ""
+    },
+    {
+     "m": "Leg extension",
+     "load": "107.5",
+     "lb": 107.5,
+     "reps": "3x12",
+     "note": ""
+    },
+    {
+     "m": "Seated leg curl",
+     "load": "100",
+     "lb": 100.0,
+     "reps": "3x10",
+     "note": "seat 3, thigh bar 6, leg bar 1; completed, just barely"
+    },
+    {
+     "m": "Back extension",
+     "load": "BW+15",
+     "lb": 15.0,
+     "reps": "3x12",
+     "note": ""
+    },
+    {
+     "m": "Abdominal",
+     "load": "77.5",
+     "lb": 77.5,
+     "reps": "3x12",
+     "note": ""
+    },
+    {
+     "m": "Standing calf raise",
+     "load": "30",
+     "lb": 30.0,
+     "reps": "3x15",
+     "note": "one 30-lb dumbbell, other hand on the rail; still easy, felt the last few"
     }
    ],
    "note": ""
