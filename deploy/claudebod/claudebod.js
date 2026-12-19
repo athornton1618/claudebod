@@ -58,6 +58,9 @@
   var lastDay = D.days[D.days.length - 1];
   var lastStep = D.days.filter(function (r) { return r.steps != null; }).pop() || null;     // the last day with a step count
   var D0 = dn(M.start), P1END = dn(M.p1End), P2START = dn(M.p2Start), P2LOW = dn(M.p2Low), END = dn(M.end), TODAY = dn(last.date);
+  // Phase 1 closes on Dec 31 and Phase 2 opens on Jan 1 (his call, Dec 17). The Phase 1 line runs on to P1END, the Jan 1
+  // weigh-in, which is Phase 1's final number against its finish line (goal1); the Phase 2 line starts at P2START
+  var P1CLOSE = dn(M.p1Close), P2OPEN = dn(M.p2Open);
   // "Today" is today where the log is kept, not where the reader is. The data file only changes when he logs, so the
   // reader's browser works out the date there and sets it against the last weigh-in. Three states:
   //   in    he has weighed in today: the weight, with the crab on the scale
@@ -137,7 +140,9 @@
   var bfEnd = FC.length ? FC[FC.length - 1] : bfNow;
 
   // ---------- numbers quoted on the page: <span data-b="key"> ----------
-  var daysLeft = P1END - TODAY, toGoal = Math.max(0, last.lb - M.goal1);
+  var daysLeft = P1CLOSE - TODAY, toGoal = Math.max(0, last.lb - M.goal1);
+  // Phase 1 is checked off (a green check on its card and its arrow) from the first weigh-in at its finish line or under
+  var p1Hit = W.filter(function (w) { return w.lb <= M.goal1 + 1e-9; })[0] || null;
   var tape0 = D.tape[0], tapeN = D.tape[D.tape.length - 1];
   var pulls = byMove["Pull-up"] || [], kjs = D.days.filter(function (r) { return r.kj; });
   var lowPast = OLD.reduce(function (a, b) { return b.lb < a.lb ? b : a; }, OLD[0] || { lb: last.lb, iso: last.date });
@@ -153,7 +158,7 @@
     avgIntake: int(S.avgIntake), avgProtein: S.avgProtein, avgSteps: int(S.avgSteps), totalSteps: int(S.totalSteps),
     sessions: S.sessions, kitkatDays: S.kitkatDays, pizzaDays: S.pizzaDays, fairlife: S.fairlife,
     gA: S.grades.A || 0, gB: S.grades.B || 0, gC: S.grades.C || 0, gD: (S.grades.D || 0) + (S.grades.F || 0),
-    graded: (S.grades.A || 0) + (S.grades.B || 0) + (S.grades.C || 0) + (S.grades.D || 0) + (S.grades.F || 0), toP2: Math.max(0, P2START - TODAY),
+    graded: (S.grades.A || 0) + (S.grades.B || 0) + (S.grades.C || 0) + (S.grades.D || 0) + (S.grades.F || 0), toP2: Math.max(0, P2OPEN - TODAY), p2Low: fmt(M.p2Low, "md"),
     goal2: Math.round(M.goal2), goal3: Math.round(M.goal3), stepDays: S.stepDays, avg7: f1(bfNow.lb),
     gaps: S.gaps, gapsHeavier: S.gapsHeavier, longGap: D.gaps.length ? Math.max.apply(null, D.gaps.map(function (g) { return g.days; })) : 0,
     histLow: f1(lowPast.lb), histLowDate: fmt(lowPast.iso, "my"), peak: f1(M.peak[1]), peakDate: fmt(M.peak[0], "my"),
@@ -167,6 +172,10 @@
   B.rowsAll = int(D.weights.length + D.days.length + nMoves + OLD.length);
   each("[data-b]", function (n) { var k = n.getAttribute("data-b"); if (B[k] != null) n.textContent = B[k]; });
   var meter = $("p1meter"); if (meter) meter.style.width = B.pctP1 + "%";
+  if (p1Hit) {                                                  // the finish line is reached: check Phase 1 off
+    each(".p1ok", function (n) { n.hidden = false; n.setAttribute("title", "Reached " + fmt(p1Hit.date, "md")); });
+    if (meter) meter.parentNode.classList.add("done");
+  }
   // Phase 2's sign counts the days down; once it has started there is nothing to count
   (function () {
     var wrap = $("toP2wrap"), sign = document.querySelector('[data-crab="soon2"]');
@@ -296,6 +305,8 @@
   }
   function points(pts, X, Y) { return pts.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" "); }
   function line(svg, cls, pts, X, Y) { return svg.appendChild(mk("polyline", { class: cls, pathLength: /\bdraw\b/.test(cls) ? 1 : null, points: points(pts, X, Y) })); }
+  // the check that marks a phase done: a green box of 10 squares and a tick two squares thick (the card in The plan has the same in its markup)
+  var TICK = '<rect class="ok-bg" width="10" height="10"/><path class="ok-tk" d="M8 2h1v1h-1zM7 3h2v1h-2zM6 4h2v1h-2zM1 5h1v1h-1zM5 5h2v1h-2zM1 6h2v1h-2zM4 6h2v1h-2zM2 7h3v1h-3zM3 8h1v1h-1z"/>';
   function label(svg, x, y, text, cls, anchor) { return svg.appendChild(mk("text", { x: x, y: y, class: (cls || "lbl") + " halo", "text-anchor": anchor || "start" }, text)); }
   function clip(svg, id, x, y, w, h) {
     svg.appendChild(mk("clipPath", { id: id })).appendChild(mk("rect", { x: x, y: y, width: w, height: h }));
@@ -392,7 +403,8 @@
     var svg = mk("svg", { viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img", "aria-label": V.mode === "hs"
       ? "Every weight reading from " + fmt(OLD[0].iso, "my") + " to today: " + B.histLow + " lb at the lightest, " + B.peak + " at the peak in " + B.peakDate +
         ", " + B.latest + " now. The plan line runs on to " + Math.round(M.goal2) + " lb in 2027 and " + Math.round(M.goal3) + " in 2028."
-      : "Morning weigh-ins from " + f1(M.startLb) + " lb on Day 1 to " + f1(last.lb) + " lb on day " + S.day + ", against the plan line. The plan line was redrawn once, at a re-planning session on " + fmt(isoOf(D0 + M.reanchor), "md") + "." });
+      : "Morning weigh-ins from " + f1(M.startLb) + " lb on Day 1 to " + f1(last.lb) + " lb on day " + S.day + ", against the plan line. The plan line was redrawn once in Phase 1, at a re-planning session on " + fmt(isoOf(D0 + M.reanchor), "md") +
+        ". Phase 2's line, drawn at a second re-planning session on " + fmt(M.p2Replan, "md") + ", starts lower, on New Year's Day." });
     svg.style.setProperty("--pop-step", V.mode === "hs" ? "2.5ms" : "9ms");
 
     // the BMI classes behind everything; each view names them where it has room (l / r under the band's top edge, bl bottom left)
@@ -446,13 +458,17 @@
       W.forEach(function (w, i) { if (w.avg7 != null && (w.n % 7 === 0 || i === W.length - 1)) K.push({ x: X(dn(w.date)), y: Y(w.avg7), gap: false }); });
       trendPaths(K).forEach(function (p) { tg.appendChild(mk("path", { d: p[0], class: p[1] ? ent("s-trend gap", "fade") : ent("s-trend", "draw"), pathLength: first && !p[1] ? 1 : null })); });
     }
-    // the plan: two segments in Phase 1 (re-anchored on Day 65) with a dotted step where the line was redrawn, then Phases 2 and 3
+    // the plan: two segments in Phase 1 (re-anchored on Day 65) with a dotted step where the line was redrawn, then Phases
+    // 2 and 3 on a line of their own. That one was drawn at a second re-planning session (Dec 18) and starts below Phase 1's
+    // finish line, so the drop from the one to the other is dotted too, at New Year (his call: Phase 1 keeps its line to 187)
     var thin = V.tw || hsW > .005 ? 3 : 1;
     line(g, ent("s-plan", "draw"), p1.slice(0, ra).map(function (q, i) { return [D0 + i, q]; }), X, Y);
     line(g, ent("s-plan", "draw"), p1.slice(ra).map(function (q, i) { return [D0 + ra + i, q]; }), X, Y);
-    line(g, ent("s-plan", "draw"), [[P1END, p1[p1.length - 1]]].concat(p2.map(function (q, j) { return [P2START + j, q]; }).filter(function (q, j, a) { return j % thin === 0 || j === a.length - 1; })), X, Y);
+    line(g, ent("s-plan", "draw"), p2.map(function (q, j) { return [P2START + j, q]; }).filter(function (q, j, a) { return j % thin === 0 || j === a.length - 1; }), X, Y);
     var rx0 = X(D0 + ra - 1), ry0 = Y(p1[ra - 1]), rx1 = X(D0 + ra), ry1 = Y(p1[ra]);
     g.appendChild(mk("line", { x1: rx0, y1: ry0, x2: rx1, y2: ry1, class: "s-replan" }));
+    var nx0 = X(P1END), ny0 = Y(p1[p1.length - 1]), nx1 = X(P2START), ny1 = Y(p2[0]);
+    g.appendChild(mk("line", { x1: nx0, y1: ny0, x2: nx1, y2: ny1, class: "s-replan" }));
     if (hsW > .005) {                                          // clinic visits and the home scale
       var og = layer(hsW, g);
       OLD.forEach(function (r, i) {
@@ -501,10 +517,22 @@
       });
       // "now" rides above the Phase 1 finish line's own label, however close the two weights come
       label(pin(q, TODAY, last.lb), lx + 9, Math.min(ly - 8, Y(M.goal1) - 23), f1(last.lb) + " now");
-      [[P1END, M.goal1, f1(M.goal1), 8, -8, "start"], [P2LOW, M.goal2, Math.round(M.goal2) + " · 10% body fat", 0, 21, "middle", fmt(M.p2Low, "mdy")], [END, M.goal3, String(Math.round(M.goal3)), 9, 4, "start", phone ? "2028" : "Mar 2028"]].forEach(function (b) {
+      [[P1END, M.goal1, f1(M.goal1), 8, -8, "start"], [P2LOW, M.goal2, String(Math.round(M.goal2)), 0, 21, "middle", fmt(M.p2Low, "mdy")], [END, M.goal3, String(Math.round(M.goal3)), 9, 4, "start", phone ? "2028" : "Mar 2028"]].forEach(function (b) {
         n = pin(q, b[0], b[1]); ring(n, b[0], b[1]); label(n, X(b[0]) + b[3], Y(b[1]) + b[4], b[2], "lbl", b[5]);
         if (b[6]) label(n, X(b[0]) + b[3], Y(b[1]) + b[4] + 14, b[6], "lbl2", b[5]);
       });
+      // the drop at New Year: Phase 2's own line (the second re-planning session drew it) starts below Phase 1's finish
+      // line. A small ring where it starts, and its name under the drop, right of the line where it falls past the words
+      n = pin(q, P2START, p2[0]);
+      n.appendChild(mk("circle", { cx: nx1, cy: ny1, r: 3, class: "s-pring" }));
+      var nd = fmt(M.p2Replan, "md"), nb = ny1 + 17, nj = 0, nlx, nt;
+      while (nj < p2.length - 1 && Y(p2[nj]) < nb + 18) nj++;
+      nlx = Math.max(nx1 + 10, X(P2START + nj) + 8);
+      // the longest form that fits before the figure's edge (about 6.8 px a letter at either size)
+      nt = [["Re-planning session", nd + " · Phase 2 starts lower"], ["Re-planning session", nd + " · starts lower"], ["Re-planning", "session, " + nd]].filter(function (f, i, all) {
+        return i === all.length - 1 || nlx + 6.8 * Math.max(f[0].length, f[1].length) <= Wd - 4;
+      })[0];
+      nt.forEach(function (s, i) { label(n, nlx, nb + 14 * i, s, i ? "lbl2" : "lbl"); });
     }
     if (st.a.hs > .01) {
       q = layer(st.a.hs);
@@ -516,7 +544,7 @@
       var pk = dn(M.peak[0]), nearL = X(pk) - x0 < 120;
       if (lowPast.d >= HS0) mark(lowPast.d, lowPast.lb, f1(lowPast.lb) + " · " + fmt(lowPast.iso, "my"), 9, 4);
       mark(pk, M.peak[1], f1(M.peak[1]) + (phone ? " peak" : " · the peak, " + fmt(M.peak[0], "my")), nearL ? 2 : 6, -9, nearL ? "start" : "end");
-      mark(P2LOW, M.goal2, Math.round(M.goal2) + (phone ? "" : " · 10% body fat"), -7, 17, "end");
+      mark(P2LOW, M.goal2, Math.round(M.goal2) + (phone ? "" : " · Phase 2's finish"), -7, 17, "end");
       mark(END, M.goal3, phone ? "" : String(Math.round(M.goal3)), 9, 4, "start", phone ? "" : "2028");
       label(pin(q, TODAY, last.lb), lx - 8, ly + 17, f1(last.lb) + " today", "lbl", "end");
     }
@@ -541,7 +569,8 @@
           w && w.vs != null ? ["Against the line", signed(w.vs, 1) + " lb"] : null,
           w && w.avg7 != null ? ["7-day average", f1(w.avg7) + " lb", "k"] : null,
           w ? ["BMI", f1(bmiOf(w.lb)) + " · " + bmiClass(w.lb).name.toLowerCase()] : null
-        ], d === D0 + ra ? "Re-planning session: the plan line is redrawn from here." : !w && d <= TODAY ? "No weigh-in logged." : ""), X(d), w ? Y(w.lb) : pl != null ? Y(pl) : y0 + 40);
+        ], d === D0 + ra ? "Re-planning session: the plan line is redrawn from here." : d === P1END ? "Phase 1's finish line. Phase 2's line, from the re-planning session on " +
+          fmt(M.p2Replan, "md") + ", starts lower." : !w && d <= TODAY ? "No weigh-in logged." : ""), X(d), w ? Y(w.lb) : pl != null ? Y(pl) : y0 + 40);
       }
       if (d > TODAY + 4) {                                     // the future: read the plan
         d = clamp(d, D0, END); pl = planAt(d); if (pl == null) return leave();
@@ -609,7 +638,7 @@
   })();
 
   // =====================================================================
-  // 3 · the full plan: the ruler from 216 to 162 on the BMI scale, at the head of Execution. The crab walks
+  // 3 · the full plan: the ruler from 216 to 160 on the BMI scale, at the head of Execution. The crab walks
   //     it from Day 1 to today, then the three phases arrive as arrows under it, each ending on its finish line
   // =====================================================================
   (function () {
@@ -623,8 +652,8 @@
     var g1 = f1(M.goal1).replace(/\.0$/, ""), g2 = Math.round(M.goal2), g3 = Math.round(M.goal3), p1Day = fmt(M.p1End, "md");
     // what each arrow says, longest first: the drawing takes the first that fits
     var PH = [
-      { a: M.startLb, b: M.goal1, says: [toGoal > 0 ? "down to " + g1 + " by " + p1Day + " · " + f1(toGoal) + " lb to go" : "", "down to " + g1 + " by " + p1Day, g1 + " by " + p1Day, "to " + g1, ""] },
-      { a: M.goal1, b: M.goal2, says: ["down to " + g2 + ", ten percent body fat", "down to " + g2 + ", 10% body fat", g2 + ", 10% body fat", "to " + g2, ""] },
+      { a: M.startLb, b: M.goal1, says: [toGoal > 0 && !p1Hit ? "down to " + g1 + " by " + p1Day + " · " + f1(toGoal) + " lb to go" : "", "down to " + g1 + " by " + p1Day, g1 + " by " + p1Day, "to " + g1, ""] },
+      { a: M.goal1, b: M.goal2, says: ["down to " + g2 + ", or ten percent body fat", "down to " + g2 + ", or 10% body fat", "down to " + g2, "to " + g2, ""] },
       { a: M.goal2, b: M.goal3, says: ["back up to " + g3 + ", adding muscle", "back up to " + g3, "to " + g3, ""] }
     ];
     // The walk, replayed: where the crab stands on each logged morning. A five-day mean of the weigh-ins (the two ends
@@ -656,7 +685,7 @@
       var svg = mk("svg", { class: "rule", viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img",
         "aria-label": "The full plan on a ruler from " + hiW + " lb to " + loW + " lb, coloured by BMI class. " + f1(S.lost) + " lb covered so far, " + B.pctTotal + "% of the way; " + f1(last.lb) +
           " lb now, day " + last.n + ". Three arrows under it, each ending at a finish line marked on the ruler: Phase 1 from " + hiW + " down to " + g1 + " by " + p1Day + ", Phase 2 from " + g1 + " down to " + g2 +
-          " at ten percent body fat, and Phase 3 back up to " + g3 + "." });
+          ", or ten percent body fat if the tape reads it first, and Phase 3 back up to " + g3 + "." + (p1Hit ? " Phase 1 is checked off: " + g1 + " was reached on " + fmt(p1Hit.date, "md") + "." : "") });
       // a finish line is a chequered strip across the scale, a little taller than it; it stays inside the scale at the far end
       var FW = cell * 3, finAt = function (lb) { return clamp(Math.round(X(lb) - FW / 2), x0, x1 - FW); }, fin = PH.map(function (p) { return finAt(p.b); });
       svg.appendChild(mk("rect", { x: x0, y: top, width: x1 - x0, height: bedH, class: "tape-bg" }));
@@ -709,20 +738,26 @@
             say = t; if (ok((name.length + (t ? t.length + 3 : 0)) * CH)) return;
           }
         };
-        var lo = Math.min(xa, xb), hi = Math.max(xa, xb), tx;
+        // Phase 1 checked off: the green square with a tick follows its words (okW: the room it takes after them)
+        var lo = Math.min(xa, xb), hi = Math.max(xa, xb), tx, ok = i === 0 && p1Hit, okS = phone ? 12 : 14, okW = ok ? okS + 6 : 0;
         if (phone) {
           // over the arrow: from the arrow's start to the right edge if they fit there, otherwise from the left edge to its far end
           var start = true;
-          pick(function (w) { start = lo - 2 + w <= Wd - 2; return start || hi + 2 - w >= 2; });
-          tx = mk("text", { x: start ? lo - 2 : hi + 2, y: y - sh / 2 - 9, class: "ph-t halo", "text-anchor": start ? "start" : "end", style: "font-size:" + fs + "px" });
+          pick(function (w) { w += okW; start = lo - 2 + w <= Wd - 2; return start || hi + 2 - w >= 2; });
+          tx = mk("text", { x: start ? lo - 2 : hi + 2 - okW, y: y - sh / 2 - 9, class: "ph-t halo", "text-anchor": start ? "start" : "end", style: "font-size:" + fs + "px" });
         } else {
           // beside the arrow, in the empty half of its row: after the first arrow's head, before the start of the other two
           var after = i === 0;
-          pick(function (w) { return w <= (after ? Wd - 2 - (xb + 12) : lo - 12 - 2); });
-          tx = mk("text", { x: after ? xb + 12 : lo - 12, y: y + fs / 3, class: "ph-t halo", "text-anchor": after ? "start" : "end", style: "font-size:" + fs + "px" });
+          pick(function (w) { return w + okW <= (after ? Wd - 2 - (xb + 12) : lo - 12 - 2); });
+          tx = mk("text", { x: after ? xb + 12 : lo - 12 - okW, y: y + fs / 3, class: "ph-t halo", "text-anchor": after ? "start" : "end", style: "font-size:" + fs + "px" });
         }
         tx.appendChild(mk("tspan", { class: "ph-n" }, name));
         if (say) tx.appendChild(mk("tspan", null, " · " + say));
+        if (ok) {                                                  // the words are monospaced: the name 0.64 em a letter (its letter-spacing), the rest 0.6
+          var tw = name.length * fs * 0.64 + (say ? (say.length + 3) * fs * 0.6 : 0), tx0 = +tx.getAttribute("x");
+          var cx = tx.getAttribute("text-anchor") === "start" ? tx0 + tw + 6 : tx0 + 6, cy = +tx.getAttribute("y") - fs * 0.36 - okS / 2;
+          grp.appendChild(mk("g", { class: "ph-t ph-ok", transform: "translate(" + Math.round(cx) + " " + Math.round(cy) + ") scale(" + (okS / 10) + ")" })).innerHTML = TICK;
+        }
         grp.appendChild(tx);
         return grp;
       });
@@ -1236,8 +1271,8 @@
       .map(function (e) { return row("t-" + esc(e.tag), e.date, esc(e.title), esc(e.text)); });
     if (TODAY < P1END) {
       rows.push(row("tl-now", last.date, "Today: " + f1(last.lb) + " lb", B.lost + " lb down. " + B.toGoal + " to go, " + B.daysLeft + " days left.", '<span id="tlCrab"></span>'));
-      rows.push(row("tl-end", M.p1End, "Phase 1 ends", "The finish line: " + f1(M.goal1) + " lb."));
-    } else rows.push(row("tl-end is-done", M.p1End, "Phase 1 ends", "The finish line: " + f1(M.goal1) + " lb."));
+      rows.push(row("tl-end", M.p1Close, "Phase 1 ends", "The finish line: " + f1(M.goal1) + " lb, read on the scale on New Year's morning."));
+    } else rows.push(row("tl-end is-done", M.p1Close, "Phase 1 ends", "The finish line: " + f1(M.goal1) + " lb, read on the scale on New Year's morning."));
     box.innerHTML = rows.join("");
     each(".tl-key li", function (li) { var k = li.querySelector("i"); li.hidden = !k || !box.querySelector("." + k.className.replace("k-", "t-")); });   // the key lists only what is on the line
     if (window.Crab && $("tlCrab")) window.Crab.mount($("tlCrab"), "dot", { happy: true, label: "The crab, standing at today" });

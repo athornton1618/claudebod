@@ -312,7 +312,7 @@
         at(17, R(49, 21, 2, 1, "chb") + dots(50, 23, 27)) +
         at(20, R(51, 22, 1, 1, "chb") + R(52, 23, 1, 1, "chb")) +
         at(23, R(53, 24, 2, 1, "chb") + R(55, 25, 1, 1, "chb")) +
-        at(26, R(56, 26, 1, 1, "chb") + chalk(53.4, 33.4, 3.8, "162")) +
+        at(26, R(56, 26, 1, 1, "chb") + chalk(53.4, 33.4, 3.8, "160")) +
         at(29, R(57, 25, 2, 1, "chb")) + at(31, R(59, 24, 2, 1, "chb")) + at(33, R(61, 23, 2, 1, "chb")) +
         at(43, tick(67, 16)) + at(45, words(72, 17, 4, 4)) +
         at(48, tick(67, 20)) + at(50, words(72, 21, 3, 6)) +
@@ -366,7 +366,7 @@
       // what they say to each other, one exchange per board, in the wall's own coordinates
       function ask(text, w) { return G("bb-emote bb-ask", bubble(25 - Math.round(w / 2), 17, w, text, 24)); }
       function idea(text, w) { return G("bb-emote bb-idea", bubble(Math.min(117 - w, 101 - Math.round(w / 2)), 25, w, text, 99)); }
-      var say = seg(1, ask("162?", 16) + idea("DEAL!", 18)) + seg(2, ask("ABS?", 16) + idea("AT 10%", 21)) + seg(3, ask("PIZZA?", 22) + idea("COUNTED!", 27));
+      var say = seg(1, ask("160?", 16) + idea("DEAL!", 18)) + seg(2, ask("ABS?", 16) + idea("AT 10%", 21)) + seg(3, ask("PIZZA?", 22) + idea("COUNTED!", 27));
       return { w: 118, h: 65, html: pennant + poster + framed +
         '<g transform="translate(0 8)">' + bell + stand + seg(1, plan) + seg(2, work) + seg(3, fuel) + stars + crate + man + bot + "</g>" + say };
     },

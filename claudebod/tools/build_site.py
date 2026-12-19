@@ -48,6 +48,11 @@ OUT = ROOT.parent / "deploy" / "claudebod"
 
 START = dt.date(2026, 9, 14)       # Day 1
 P2_START = dt.date(2027, 1, 2)     # first day of data/p2.json
+P1_CLOSE = dt.date(2026, 12, 31)   # Phase 1's last day (Alex, Dec 17). data/p1.json runs one day past it, to the Jan 1
+                                   # weigh-in: that morning is Phase 1's final number, judged against p1[-1] (goal1)
+P2_OPEN = dt.date(2027, 1, 1)      # Phase 2's first day, the day the page counts down to
+P2_REPLAN = dt.date(2026, 12, 18)  # the re-planning session that drew data/p2.json. The page draws the drop from
+                                   # the Phase 1 line's end to p2[0] dotted, at New Year (Alex, Dec 18)
 HEIGHT_IN = 70
 PEAK = ["2025-11-01", 227.0]
 
@@ -425,7 +430,7 @@ def build():
         "meta": {"start": iso(START), "p1End": iso(START + dt.timedelta(days=len(p1) - 1)), "p2Start": iso(P2_START),
                  "p2Low": iso(P2_START + dt.timedelta(days=p2.index(min(p2)))), "end": iso(P2_START + dt.timedelta(days=len(p2) - 1)),
                  "startLb": 216.0, "goal1": p1[-1], "goal2": min(p2), "goal3": p2[-1], "heightIn": HEIGHT_IN, "peak": PEAK,
-                 "reanchor": 64},
+                 "reanchor": 64, "p1Close": iso(P1_CLOSE), "p2Open": iso(P2_OPEN), "p2Replan": iso(P2_REPLAN)},
         "plan": {"p1": p1, "p2": p2},
         "weights": weights, "days": food, "lifts": ex, "tape": tp, "bf": bf, "milestones": miles,
         "history": [[d, w] for d, w in hist_rows], "gaps": gaps, "stats": stats,
