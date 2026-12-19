@@ -1,5 +1,5 @@
 {
- "built": "2026-12-19T00:22:28Z",
+ "built": "2026-12-19T04:52:02Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2340,9 +2340,9 @@
    "sub": "deficit A, protein A",
    "steps": null,
    "kj": null,
-   "kind": "Walk",
+   "kind": "Road day",
    "assumed": false,
-   "note": "A walking meeting got the steps to 9,663 before leaving. A Chipotle bowl with double chicken and brown rice, two and a half Fairlife shakes, mini pretzels and the Kit Kat."
+   "note": "Travel card: a full work day, then the drive to New Jersey. A walking meeting got the steps to 9,663 before leaving. A Chipotle bowl with double chicken and brown rice, two and a half Fairlife shakes, mini pretzels and the Kit Kat."
   },
   {
    "date": "2026-12-15",
@@ -2357,9 +2357,9 @@
    "sub": "deficit A, protein A",
    "steps": 11400,
    "kj": null,
-   "kind": "Lift",
+   "kind": "Hotel gym",
    "assumed": false,
-   "note": "187.0 on the scale, seventeen days early. Then a work dinner in New Jersey: the right call on the grilled veal chop, the wrong one on the risotto he swore he'd skip. Two Fairlife shakes, shortbread cookies and the Kit Kat."
+   "note": "187.0 on the scale, seventeen days early. Then a work dinner in New Jersey: the right call on the grilled veal chop, the wrong one on the risotto he swore he'd skip. He walked it off anyway, 11,400 steps, and hit the hotel gym after a 5-hour drive: pull-ups for 6, 2½ and 4, incline press with the 45s for 10, 10, 9. Two Fairlife shakes, shortbread cookies and the Kit Kat."
   },
   {
    "date": "2026-12-16",
@@ -2374,9 +2374,9 @@
    "sub": "deficit B, protein A",
    "steps": 3856,
    "kj": null,
-   "kind": "Walk",
+   "kind": "Road day",
    "assumed": false,
-   "note": "Two Fairlife shakes, pretzels and shortbread. Only 3,856 steps: he got in and fell asleep, with the A a 30-minute walk away."
+   "note": "Travel card: five hours from New Jersey to Rochester. Chipotle again, the safe choice for his allergies on the road, but a burrito when a bowl would have done. Two Fairlife shakes, pretzels and shortbread. Only 3,856 steps: he got in and fell asleep, with the A a 30-minute walk away."
   },
   {
    "date": "2026-12-17",
@@ -2394,6 +2394,23 @@
    "kind": "Lift A",
    "assumed": false,
    "note": "Back from Rochester in the morning, then Lift A with every load up from Dec 9: goblet squat 70 for 3×10, leg extension 107.5 for 3×12, leg curl 100 for 3×10 (just barely), back extension BW+15, abdominal 77.5 for 3×12, calf raises with a 30. 18,202 steps. 1,805 eaten, 182 g protein."
+  },
+  {
+   "date": "2026-12-18",
+   "n": 96,
+   "intake": 1640,
+   "protein": 165,
+   "burn": 511,
+   "base": 2190,
+   "deficit": 1061,
+   "plan": 1175,
+   "grade": "B",
+   "sub": "deficit B, protein A",
+   "steps": 16354,
+   "kj": null,
+   "kind": "Walk",
+   "assumed": false,
+   "note": "Re-planning day: the plan line now runs at 2.2 lb a week to 160 by March 25. A walk day with 16,354 steps, about 2,500 short of the card. A salmon fillet and a half with rice and sauce, two and a half Fairlife shakes, Raisin Bran, two sugar-free Red Bulls and the Kit Kat. 114 calories short of an A: the Kit Kat, or one more walk."
   }
  ],
  "exercise_log": [
@@ -4145,7 +4162,7 @@
   {
    "date": "2026-12-15",
    "n": 93,
-   "session": "Lift",
+   "session": "Hotel gym",
    "moves": [
     {
      "m": "Pull-up",
