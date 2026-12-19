@@ -404,7 +404,7 @@
       ? "Every weight reading from " + fmt(OLD[0].iso, "my") + " to today: " + B.histLow + " lb at the lightest, " + B.peak + " at the peak in " + B.peakDate +
         ", " + B.latest + " now. The plan line runs on to " + Math.round(M.goal2) + " lb in 2027 and " + Math.round(M.goal3) + " in 2028."
       : "Morning weigh-ins from " + f1(M.startLb) + " lb on Day 1 to " + f1(last.lb) + " lb on day " + S.day + ", against the plan line. The plan line was redrawn once in Phase 1, at a re-planning session on " + fmt(isoOf(D0 + M.reanchor), "md") +
-        ". Phase 2's line, drawn at a second re-planning session on " + fmt(M.p2Replan, "md") + ", starts lower, on New Year's Day." });
+        ". On New Year's Day the line steps down for Phase 2: the New Year's Recalibration." });
     svg.style.setProperty("--pop-step", V.mode === "hs" ? "2.5ms" : "9ms");
 
     // the BMI classes behind everything; each view names them where it has room (l / r under the band's top edge, bl bottom left)
@@ -522,17 +522,15 @@
         if (b[6]) label(n, X(b[0]) + b[3], Y(b[1]) + b[4] + 14, b[6], "lbl2", b[5]);
       });
       // the drop at New Year: Phase 2's own line (the second re-planning session drew it) starts below Phase 1's finish
-      // line. A small ring where it starts, and its name under the drop, right of the line where it falls past the words
+      // line. A small ring where it starts, and its name under the drop, right of the line where it falls past the words:
+      // "New Year's Recalibration", his name for it (Dec 18), and nothing more
       n = pin(q, P2START, p2[0]);
       n.appendChild(mk("circle", { cx: nx1, cy: ny1, r: 3, class: "s-pring" }));
-      var nd = fmt(M.p2Replan, "md"), nb = ny1 + 17, nj = 0, nlx, nt;
-      while (nj < p2.length - 1 && Y(p2[nj]) < nb + 18) nj++;
-      nlx = Math.max(nx1 + 10, X(P2START + nj) + 8);
-      // the longest form that fits before the figure's edge (about 6.8 px a letter at either size)
-      nt = [["Re-planning session", nd + " · Phase 2 starts lower"], ["Re-planning session", nd + " · starts lower"], ["Re-planning", "session, " + nd]].filter(function (f, i, all) {
-        return i === all.length - 1 || nlx + 6.8 * Math.max(f[0].length, f[1].length) <= Wd - 4;
-      })[0];
-      nt.forEach(function (s, i) { label(n, nlx, nb + 14 * i, s, i ? "lbl2" : "lbl"); });
+      var nb = ny1 + 17, nj = 0, nlx, nt = ["New Year's Recalibration"];
+      nlx = function () { for (nj = 0; nj < p2.length - 1 && Y(p2[nj]) < nb + 14 * (nt.length - 1) + 4; nj++); return Math.max(nx1 + 10, X(P2START + nj) + 8); };
+      if (nlx() + 6.8 * nt[0].length > Wd - 4) nt = ["New Year's", "Recalibration"];   // one line if it fits before the figure's edge, else two
+      var nx = nlx();
+      nt.forEach(function (s, i) { label(n, nx, nb + 14 * i, s); });
     }
     if (st.a.hs > .01) {
       q = layer(st.a.hs);
@@ -569,8 +567,7 @@
           w && w.vs != null ? ["Against the line", signed(w.vs, 1) + " lb"] : null,
           w && w.avg7 != null ? ["7-day average", f1(w.avg7) + " lb", "k"] : null,
           w ? ["BMI", f1(bmiOf(w.lb)) + " · " + bmiClass(w.lb).name.toLowerCase()] : null
-        ], d === D0 + ra ? "Re-planning session: the plan line is redrawn from here." : d === P1END ? "Phase 1's finish line. Phase 2's line, from the re-planning session on " +
-          fmt(M.p2Replan, "md") + ", starts lower." : !w && d <= TODAY ? "No weigh-in logged." : ""), X(d), w ? Y(w.lb) : pl != null ? Y(pl) : y0 + 40);
+        ], d === D0 + ra ? "Re-planning session: the plan line is redrawn from here." : d === P1END ? "Phase 1's finish line, then the New Year's Recalibration." : !w && d <= TODAY ? "No weigh-in logged." : ""), X(d), w ? Y(w.lb) : pl != null ? Y(pl) : y0 + 40);
       }
       if (d > TODAY + 4) {                                     // the future: read the plan
         d = clamp(d, D0, END); pl = planAt(d); if (pl == null) return leave();
