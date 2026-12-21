@@ -1,5 +1,5 @@
 {
- "built": "2026-12-21T20:05:26Z",
+ "built": "2026-12-21T23:47:05Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -4397,6 +4397,14 @@
    "bf": 21.3,
    "lb": 188.4,
    "note": "First tape taken level at the navel; earlier readings were tilted and ran long"
+  },
+  {
+   "date": "2026-12-21",
+   "waist": 36.5,
+   "neck": 16.0,
+   "bf": 20.4,
+   "lb": 187.4,
+   "note": "Monday tape. Half an inch off the waist in nine days"
   }
  ],
  "history": [
