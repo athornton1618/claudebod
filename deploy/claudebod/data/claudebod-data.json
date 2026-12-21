@@ -1,5 +1,5 @@
 {
- "built": "2026-12-19T14:36:55Z",
+ "built": "2026-12-21T20:05:26Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -784,6 +784,22 @@
    "line": 190.1,
    "vs": -2.1,
    "avg7": 188.43
+  },
+  {
+   "date": "2026-12-20",
+   "n": 98,
+   "lb": 187.4,
+   "line": 189.9,
+   "vs": -2.5,
+   "avg7": 188.03
+  },
+  {
+   "date": "2026-12-21",
+   "n": 99,
+   "lb": 187.4,
+   "line": 189.6,
+   "vs": -2.2,
+   "avg7": 187.89
   }
  ],
  "food_log": [
@@ -2419,6 +2435,40 @@
    "kind": "Walk",
    "assumed": false,
    "note": "Re-planning day: the plan line now runs at 2.2 lb a week to 160 by March 25. A walk day with 16,354 steps, about 2,500 short of the card. A salmon fillet and a half with rice and sauce, two and a half Fairlife shakes, Raisin Bran, two sugar-free Red Bulls and the Kit Kat. 114 calories short of an A: the Kit Kat, or one more walk."
+  },
+  {
+   "date": "2026-12-19",
+   "n": 97,
+   "intake": 1835,
+   "protein": 168,
+   "burn": 859,
+   "base": 2180,
+   "deficit": 1204,
+   "plan": 1175,
+   "grade": "A",
+   "sub": "deficit A, protein A",
+   "steps": 19638,
+   "kj": null,
+   "kind": "Lift C",
+   "assumed": false,
+   "note": "Lift C: pull-ups for 6 and 4 with an underhand grip, walking lunges with the 30s for 3×10 a leg and deeper than usual, glute 115 for 3×10, abdominal 85 for 3×12, and incline press with the 45s for 10 and 9 before he ran out of gas. 19,638 steps. A salmon fillet and a half with rice and sauce, two and a half Fairlife shakes, Raisin Bran, a bowl of blueberries and the Kit Kat."
+  },
+  {
+   "date": "2026-12-20",
+   "n": 98,
+   "intake": 1765,
+   "protein": 168,
+   "burn": 649,
+   "base": 2180,
+   "deficit": 1064,
+   "plan": 1175,
+   "grade": "B",
+   "sub": "deficit B, protein A",
+   "steps": 19420,
+   "kj": null,
+   "kind": "Walk",
+   "assumed": false,
+   "note": "Sunday walk day: 19,420 steps. A salmon fillet and a half with rice and sauce, two and a half Fairlife shakes, Raisin Bran and the Kit Kat. 111 calories short of an A, about one more 25-minute walk."
   }
  ],
  "exercise_log": [
@@ -4235,6 +4285,49 @@
      "lb": 30.0,
      "reps": "3x15",
      "note": "one 30-lb dumbbell, other hand on the rail; still easy, felt the last few"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "date": "2026-12-19",
+   "n": 97,
+   "session": "Lift C",
+   "moves": [
+    {
+     "m": "Pull-up",
+     "load": "BW",
+     "lb": 0.0,
+     "reps": "6/4",
+     "note": "underhand grip"
+    },
+    {
+     "m": "Walking lunge",
+     "load": "30s",
+     "lb": 30.0,
+     "reps": "3x10",
+     "note": "per leg, deeper than usual; tough but good"
+    },
+    {
+     "m": "Glute",
+     "load": "115",
+     "lb": 115.0,
+     "reps": "3x10",
+     "note": "hard but good"
+    },
+    {
+     "m": "Abdominal",
+     "load": "85",
+     "lb": 85.0,
+     "reps": "3x12",
+     "note": "good"
+    },
+    {
+     "m": "Incline DB press",
+     "load": "45s",
+     "lb": 45.0,
+     "reps": "10/9",
+     "note": "gassed, no third set"
     }
    ],
    "note": ""
