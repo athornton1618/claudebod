@@ -1,5 +1,5 @@
 {
- "built": "2026-12-22T02:17:19Z",
+ "built": "2026-12-22T04:41:52Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2469,6 +2469,23 @@
    "kind": "Walk",
    "assumed": false,
    "note": "Sunday walk day: 19,420 steps. A salmon fillet and a half with rice and sauce, two and a half Fairlife shakes, Raisin Bran and the Kit Kat. 111 calories short of an A, about one more 25-minute walk."
+  },
+  {
+   "date": "2026-12-21",
+   "n": 99,
+   "intake": 1555,
+   "protein": 165,
+   "burn": 578,
+   "base": 2180,
+   "deficit": 1203,
+   "plan": 1175,
+   "grade": "A",
+   "sub": "deficit A, protein A",
+   "steps": 13397,
+   "kj": null,
+   "kind": "Lift A",
+   "assumed": false,
+   "note": "Lift A, easy week: goblet squat 70 for 2×10, leg extension 107.5 for 2×12, leg curl 100 for 2×10, back extension BW+15 for 3×12, abdominal 85 for 2×12, calf raises with a 35 for 3×15. 13,397 steps. A salmon fillet and a half with rice and sauce, two and a half Fairlife shakes and Raisin Bran. No Kit Kat, and that was the difference between a B and the A."
   }
  ],
  "exercise_log": [
