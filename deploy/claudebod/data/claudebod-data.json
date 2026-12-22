@@ -1,5 +1,5 @@
 {
- "built": "2026-12-21T23:47:05Z",
+ "built": "2026-12-22T02:17:19Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -4331,6 +4331,56 @@
     }
    ],
    "note": ""
+  },
+  {
+   "date": "2026-12-21",
+   "n": 99,
+   "session": "Lift A",
+   "moves": [
+    {
+     "m": "Goblet squat",
+     "load": "70",
+     "lb": 70.0,
+     "reps": "2x10",
+     "note": "good"
+    },
+    {
+     "m": "Leg extension",
+     "load": "107.5",
+     "lb": 107.5,
+     "reps": "2x12",
+     "note": "foot 11, seat 4; good"
+    },
+    {
+     "m": "Seated leg curl",
+     "load": "100",
+     "lb": 100.0,
+     "reps": "2x10",
+     "note": "seat 3, thigh bar 6, leg bar 1; good"
+    },
+    {
+     "m": "Back extension",
+     "load": "BW+15",
+     "lb": 15.0,
+     "reps": "3x12",
+     "note": "great"
+    },
+    {
+     "m": "Abdominal",
+     "load": "85",
+     "lb": 85.0,
+     "reps": "2x12",
+     "note": "good"
+    },
+    {
+     "m": "Standing calf raise",
+     "load": "35",
+     "lb": 35.0,
+     "reps": "3x15",
+     "note": "one 35-lb dumbbell, other hand on the bar"
+    }
+   ],
+   "note": "Easy week: two sets on most moves."
   }
  ],
  "tape": [
