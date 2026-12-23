@@ -1,5 +1,5 @@
 {
- "built": "2026-12-22T12:31:10Z",
+ "built": "2026-12-23T04:08:07Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2494,6 +2494,23 @@
    "kind": "Lift A",
    "assumed": false,
    "note": "Lift A, easy week: goblet squat 70 for 2×10, leg extension 107.5 for 2×12, leg curl 100 for 2×10, back extension BW+15 for 3×12, abdominal 85 for 2×12, calf raises with a 35 for 3×15. 13,397 steps. A salmon fillet and a half with rice and sauce, two and a half Fairlife shakes and Raisin Bran. No Kit Kat, and that was the difference between a B and the A."
+  },
+  {
+   "date": "2026-12-22",
+   "n": 100,
+   "intake": 1710,
+   "protein": 184,
+   "burn": 692,
+   "base": 2170,
+   "deficit": 1152,
+   "plan": 1175,
+   "grade": "B",
+   "sub": "deficit B, protein A",
+   "steps": 20384,
+   "kj": null,
+   "kind": "Walk",
+   "assumed": false,
+   "note": "Walk day in place of the class: 20,384 steps. A salmon fillet and a half with rice and sauce, three Fairlife shakes, a sugar-free Red Bull and the Kit Kat. About 500 steps short of an A."
   }
  ],
  "exercise_log": [
