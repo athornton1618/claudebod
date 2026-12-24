@@ -1,5 +1,5 @@
 {
- "built": "2026-12-23T11:47:54Z",
+ "built": "2026-12-24T00:13:06Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2519,6 +2519,23 @@
    "kind": "Walk",
    "assumed": false,
    "note": "Walk day in place of the class: 20,384 steps. A salmon fillet and a half with rice and sauce, three Fairlife shakes, a sugar-free Red Bull and the Kit Kat. About 500 steps short of an A."
+  },
+  {
+   "date": "2026-12-23",
+   "n": 101,
+   "intake": 1485,
+   "protein": 179,
+   "burn": 52,
+   "base": 2170,
+   "deficit": 737,
+   "plan": 1175,
+   "grade": "C",
+   "sub": "deficit C, protein A",
+   "steps": 6163,
+   "kj": null,
+   "kind": "Rest",
+   "assumed": false,
+   "note": "An unplanned rest day: Lift B skipped, his call and the right one. 6,163 steps. A Chipotle bowl with chicken and brisket and most of the rice left, two Fairlife shakes and half a salmon fillet."
   }
  ],
  "exercise_log": [
