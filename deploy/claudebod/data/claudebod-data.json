@@ -1,5 +1,5 @@
 {
- "built": "2026-12-24T00:13:06Z",
+ "built": "2026-12-25T01:31:18Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -816,6 +816,14 @@
    "line": 189.2,
    "vs": -4.2,
    "avg7": 187.09
+  },
+  {
+   "date": "2026-12-24",
+   "n": 102,
+   "lb": 187.8,
+   "line": 188.9,
+   "vs": -1.1,
+   "avg7": 186.94
   }
  ],
  "food_log": [
@@ -2523,19 +2531,36 @@
   {
    "date": "2026-12-23",
    "n": 101,
-   "intake": 1485,
-   "protein": 179,
+   "intake": 1440,
+   "protein": 162,
    "burn": 52,
    "base": 2170,
-   "deficit": 737,
+   "deficit": 782,
    "plan": 1175,
    "grade": "C",
-   "sub": "deficit C, protein A",
+   "sub": "deficit C, protein B",
    "steps": 6163,
    "kj": null,
    "kind": "Rest",
    "assumed": false,
-   "note": "An unplanned rest day: Lift B skipped, his call and the right one. 6,163 steps. A Chipotle bowl with chicken and brisket and most of the rice left, two Fairlife shakes and half a salmon fillet."
+   "note": "An unplanned rest day: Lift B skipped, his call and the right one. 6,163 steps. A Chipotle bowl with chicken and brisket and most of the rice left, two Fairlife shakes, a sugar-free Red Bull and a regular one grabbed by mistake."
+  },
+  {
+   "date": "2026-12-24",
+   "n": 102,
+   "intake": 3180,
+   "protein": 211,
+   "burn": 74,
+   "base": 2180,
+   "deficit": -936,
+   "plan": 0,
+   "grade": "D+",
+   "sub": "deficit F vs break-even, protein A",
+   "steps": 6637,
+   "kj": null,
+   "kind": "Holiday",
+   "assumed": false,
+   "note": "Christmas Eve, holiday break-even target; no lift. 4 chicken wings, 2 ribs, mac and cheese, some corn, 5 slices of pepperoni pizza, chocolate, a root beer, 2 Fairlife; 6,637 steps. A wash, and he's fine with it."
   }
  ],
  "exercise_log": [
