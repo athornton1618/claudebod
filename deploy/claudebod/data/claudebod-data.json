@@ -1,5 +1,5 @@
 {
- "built": "2026-12-25T01:31:18Z",
+ "built": "2026-12-25T01:32:27Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2552,7 +2552,7 @@
    "protein": 211,
    "burn": 74,
    "base": 2180,
-   "deficit": -936,
+   "deficit": -926,
    "plan": 0,
    "grade": "D+",
    "sub": "deficit F vs break-even, protein A",
