@@ -1,5 +1,5 @@
 {
- "built": "2026-12-26T14:40:41Z",
+ "built": "2026-12-26T17:40:24Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2577,6 +2577,23 @@
    "kind": "Holiday",
    "assumed": false,
    "note": "Christmas Eve, holiday break-even target; no lift. 4 chicken wings, 2 ribs, mac and cheese, some corn, 5 slices of pepperoni pizza, chocolate, a root beer, 2 Fairlife; 6,637 steps. A wash, and he's fine with it."
+  },
+  {
+   "date": "2026-12-25",
+   "n": 103,
+   "intake": 6495,
+   "protein": 263,
+   "burn": -127,
+   "base": 2190,
+   "deficit": -4442,
+   "plan": 0,
+   "grade": "D+",
+   "sub": "deficit F vs break-even, protein A",
+   "steps": 2188,
+   "kj": null,
+   "kind": "Holiday",
+   "assumed": false,
+   "note": "Christmas, an open day and he used all of it; no lift. Breakfast casserole, 9 chocolates, 30 chocolate-covered pretzels, brisket, pulled chicken and pork, mac and cheese, creamed corn, a roll, jello, 3 slices of pumpkin pie, 4 slices of pepperoni pizza, 2 ciders, a Coke, 1 Fairlife; 2,188 steps. Back to the plan the next morning."
   }
  ],
  "exercise_log": [
