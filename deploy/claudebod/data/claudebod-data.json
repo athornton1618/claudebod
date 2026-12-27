@@ -1,5 +1,5 @@
 {
- "built": "2026-12-26T17:48:18Z",
+ "built": "2026-12-27T01:21:27Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2594,6 +2594,23 @@
    "kind": "Holiday",
    "assumed": false,
    "note": "Christmas, an open day and he used all of it; no lift. Breakfast casserole, 9 chocolates, 30 chocolate-covered pretzels, brisket, pulled chicken and pork, mac and cheese, creamed corn, a roll, jello, 3 slices of pumpkin pie, 4 slices of pepperoni pizza, 2 ciders, a Coke, 1 Fairlife; 2,188 steps. Back to the plan the next morning."
+  },
+  {
+   "date": "2026-12-26",
+   "n": 104,
+   "intake": 2070,
+   "protein": 176,
+   "burn": 1116,
+   "base": 2210,
+   "deficit": 1256,
+   "plan": 1175,
+   "grade": "A",
+   "sub": "deficit A, protein A",
+   "steps": 29803,
+   "kj": null,
+   "kind": "Walk",
+   "assumed": false,
+   "note": "Walk day, straight back on the plan after Christmas; 29,803 steps. Brisket, pulled chicken and pork, creamed corn, 1 slice of pumpkin pie, chocolate, 1 Fairlife."
   }
  ],
  "exercise_log": [
