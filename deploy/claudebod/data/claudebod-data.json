@@ -1,5 +1,5 @@
 {
- "built": "2026-12-27T01:22:54Z",
+ "built": "2026-12-27T01:24:03Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2532,17 +2532,17 @@
    "n": 100,
    "intake": 1710,
    "protein": 184,
-   "burn": 720,
+   "burn": 721,
    "base": 2170,
-   "deficit": 1180,
+   "deficit": 1181,
    "plan": 1175,
    "grade": "A",
    "sub": "deficit A, protein A",
-   "steps": 21000,
+   "steps": 21033,
    "kj": null,
    "kind": "Walk",
    "assumed": false,
-   "note": "Walk day in place of the class: 21,000 steps. A salmon fillet and a half with rice and sauce, three Fairlife shakes, a sugar-free Red Bull and the Kit Kat."
+   "note": "Walk day in place of the class: 21,033 steps. A salmon fillet and a half with rice and sauce, three Fairlife shakes, a sugar-free Red Bull and the Kit Kat."
   },
   {
    "date": "2026-12-23",
@@ -2583,17 +2583,17 @@
    "n": 103,
    "intake": 6495,
    "protein": 263,
-   "burn": -196,
+   "burn": -195,
    "base": 2190,
-   "deficit": -4501,
+   "deficit": -4500,
    "plan": 0,
    "grade": "F",
    "sub": "deficit F vs break-even, protein A",
-   "steps": 650,
+   "steps": 665,
    "kj": null,
    "kind": "Holiday",
    "assumed": false,
-   "note": "Christmas, an open day and he used all of it; no lift. Breakfast casserole, 9 chocolates, 30 chocolate-covered pretzels, brisket, pulled chicken and pork, mac and cheese, creamed corn, a roll, jello, 3 slices of pumpkin pie, 4 slices of pepperoni pizza, 2 ciders, a Coke, 1 Fairlife; 650 steps. Back to the plan the next morning."
+   "note": "Christmas, an open day and he used all of it; no lift. Breakfast casserole, 9 chocolates, 30 chocolate-covered pretzels, brisket, pulled chicken and pork, mac and cheese, creamed corn, a roll, jello, 3 slices of pumpkin pie, 4 slices of pepperoni pizza, 2 ciders, a Coke, 1 Fairlife; 665 steps. Back to the plan the next morning."
   },
   {
    "date": "2026-12-26",
