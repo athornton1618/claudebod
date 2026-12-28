@@ -1,5 +1,5 @@
 {
- "built": "2026-12-27T12:36:58Z",
+ "built": "2026-12-28T20:51:11Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -848,6 +848,14 @@
    "line": 188.2,
    "vs": 1.6,
    "avg7": 188.37
+  },
+  {
+   "date": "2026-12-28",
+   "n": 106,
+   "lb": 187.0,
+   "line": 188.0,
+   "vs": -1.0,
+   "avg7": 188.31
   }
  ],
  "food_log": [
@@ -2619,6 +2627,23 @@
    "kind": "Walk",
    "assumed": false,
    "note": "Walk day, straight back on the plan after Christmas; 29,900 steps. Brisket, pulled chicken and pork, creamed corn, 1 slice of pumpkin pie, chocolate, 1 Fairlife."
+  },
+  {
+   "date": "2026-12-27",
+   "n": 105,
+   "intake": 1690,
+   "protein": 177,
+   "burn": 430,
+   "base": 2190,
+   "deficit": 930,
+   "plan": 1175,
+   "grade": "B",
+   "sub": "deficit B, protein A",
+   "steps": 14561,
+   "kj": null,
+   "kind": "Walk",
+   "assumed": false,
+   "note": "Walk day around a long drive: 14,561 steps, most of them late. Three Fairlife shakes, 3 slices of brisket, 2 Kit Kats, a sugar-free Red Bull and a maple whisky."
   }
  ],
  "exercise_log": [
@@ -4531,6 +4556,56 @@
     }
    ],
    "note": "Easy week: two sets on most moves."
+  },
+  {
+   "date": "2026-12-28",
+   "n": 106,
+   "session": "Lift B",
+   "moves": [
+    {
+     "m": "Chest press",
+     "load": "85",
+     "lb": 85.0,
+     "reps": "3x10",
+     "note": "bar position 2, good"
+    },
+    {
+     "m": "Triceps extension",
+     "load": "85",
+     "lb": 85.0,
+     "reps": "3x10",
+     "note": "good"
+    },
+    {
+     "m": "Shoulder press",
+     "load": "55",
+     "lb": 55.0,
+     "reps": "1x8",
+     "note": "after triceps, then 2x12 at 47.5"
+    },
+    {
+     "m": "Lateral raise",
+     "load": "35",
+     "lb": 35.0,
+     "reps": "3x15",
+     "note": "tough after the shoulder press, complete"
+    },
+    {
+     "m": "Row",
+     "load": "130",
+     "lb": 130.0,
+     "reps": "3x10",
+     "note": "good"
+    },
+    {
+     "m": "Pull-up",
+     "load": "BW",
+     "lb": 0.0,
+     "reps": "6/2.5",
+     "note": ""
+    }
+   ],
+   "note": "First Lift B in 15 days. The shoulder press machine was busy, so triceps went first."
   }
  ],
  "tape": [
@@ -4605,6 +4680,14 @@
    "bf": 20.4,
    "lb": 187.4,
    "note": "Monday tape. Half an inch off the waist in nine days"
+  },
+  {
+   "date": "2026-12-28",
+   "waist": 36.0,
+   "neck": 16.0,
+   "bf": 19.4,
+   "lb": 187.0,
+   "note": ""
   }
  ],
  "history": [
