@@ -261,25 +261,44 @@
           }
           [.3, t3 + 1.7].forEach(function (z) { flash(p, x + 7, G - 14, (t - z) / .5); flash(p, c + 11, G - 8, (t - z) / .5); });
         } },
-      // the small one lifts it: the barbell, the stones, a frog, and Alex, over its own head and all the way across
-      lift: { zone: "swamp", from: function () { return [Math.round(Z * .05), Math.round(Z * .05) + 24]; }, walk: function () { return Math.max(.5, (Z / 2 - 12 - this.from()[1]) / 62); }, air: function () { return Z < 200 ? 2.8 : 2 + Z / 170; }, duel: function () { return duel.len(this.from()[0], Math.round(Z / 2) - 12); }, d: function () { return this.walk() + this.duel() + this.air() + 5.4; }, get rest() { return 4.4 + this.duel(); },
+      // Alex cannot lift it ("Alex should fail to lift the dumbbell", then the crab does): he runs over, heaves three times, his
+      // grip goes and he tumbles back to where he started. Then the small one lifts it: the barbell, the stones, a frog, and Alex,
+      // over its own head and all the way across
+      lift: { zone: "swamp", from: function () { return [Math.round(Z * .05), Math.round(Z * .05) + 24]; }, walk: function () { return Math.max(.5, (Z / 2 - 12 - this.from()[1]) / 62); }, air: function () { return Z < 200 ? 2.8 : 2 + Z / 170; }, duel: function () { return duel.len(this.from()[0], Math.round(Z / 2) - 12); }, to: function () { return Z - (Z < 200 ? 28 : Math.round(Z * .2)); }, run: function () { return .3 + (this.to() - this.from()[0]) / 110; }, tries: function () { return this.run() + 4.7; }, d: function () { return this.walk() + this.duel() + this.tries() + this.air() + 4.3; }, get rest() { return 3.3 + this.duel() + this.tries(); },
+        // u: seconds into it; e: when his grip goes. How far the bar is off the bottom, 0 to 7: a little more each time, never out of the water
+        heave: function (u, e) { var k = (u - this.run() - .25) / .72, n = Math.floor(k); if (k < 0 || u >= e) return 0; return Math.round([3, 4, 7][Math.min(n, 2)] * Math.sin(Math.min(1, (k - Math.min(n, 2)) * (n > 1 ? .9 : 1)) * Math.PI * (n > 1 ? .5 : 1))); },
+        fail: function (p, u, X, T) {
+          var f = this.from()[0], a = this.to(), r = this.run(), e = r + 2.5, G = p.G, k, x, h, d, y, low, i;
+          if (u < r) { jog(p, X + lerp(f, a, u / r), T, false, function (s, key) { return pupil(s, "du" + key); }); return; }
+          if (u < e) {                                         // bent over it, both hands on the bar
+            h = this.heave(u, e); d = 8 - Math.floor(h / 3); y = G - 36 + d; low = G + 4 - h - y; x = X + a + (h > 1 && Math.floor(u * 16) % 2 ? 1 : 0);
+            put(p, pupil(sprite("dl" + [d, low, h > 1].join(), function () { return K.alexHead(0, 0) + K.alexTorso(0, 0, "tee") + R(3, 22, 9, 2, "pa") + R(1, 24, 5, 10 - d, "pa") + R(9, 24, 5, 10 - d, "pa") + shoes(0, 34 - d) + shoes(10, 34 - d) + (h > 1 ? R(4, 6, 2, 1, "e") + R(9, 6, 2, 1, "e") + R(6, 7, 3, 2, "e") : K.alexEyes(0, 0, "f") + K.alexMouth(0, 0)) + K.alexArm(-1, 0, 0, [[13, 12, 3, 3], [15, 14, 2, low - 14]]) + K.alexArm(1, 0, 0, [[13, 12, 3, 3], [15, 14, 2, low - 14]]); }), "dl" + [d, low, h > 1].join(), true), x, y);
+            if (h > 1) for (i = 0; i < 2; i++) { k = mod(u * 1.8 + i * .5, 1); p.R("#9fd4ee", X + a + (i ? 17 + k * 4 : -3 - k * 4), y + 2 + k * 7, 1, 2); }
+            return;
+          }
+          k = clamp((u - e) / .9, 0, 1); x = lerp(a, f, 1 - (1 - k) * (1 - k));                        // backwards through the air, then over and over along the boards
+          if (k < 1) { i = k < .5 ? 3 : k < .68 ? 2 : k < .84 ? 1 : 0; turned(p, pupil(fig("slip", "x", "o", "cheer2", "cheer2"), "slip"), X + x + 7, k < .5 ? G - 14 - 14 * Math.sin(k * 2 * Math.PI) : G - (i % 2 ? 9 : 18), i); if (k > .45) dust(p, X + x + 16, Math.floor(u * 14), true); return; }
+          if (u < e + 1.85) { put(p, pupil(alexSquat(8, "hip", true), "sat", true), X + f, G - 28); for (i = 0; i < 3; i++) { h = u * 5 + i * 2.1; p.R("#ffd166", X + f + 6 + 11 * Math.cos(h), G - 31 + 2 * Math.sin(h), 2, 2); } }
+          else he(p, pupil(alexStand("r-hip/hip"), "h"), X + f);
+        },
         play: function (p, t, X, T) {
-          var f = this.from(), w = this.walk(), m = Math.round(Z / 2) - 12, a1 = Z - (Z < 200 ? 28 : Math.round(Z * .2)), t1 = .4 + w, t2 = t1 + 1.1, t3 = t2 + this.air() + .8, t4 = t3 + .5, G = p.G, W = G + 4, i, held = t - t1, k, up, down; if (held > 0) t = Math.max(t1, t - this.duel()); k = clamp((t - t2 - .6) / (t3 - t2 - .6), 0, 1); up = ease((t - t2) / .8); down = ease((t - t3) / .45);
+          var f = this.from(), w = this.walk(), m = Math.round(Z / 2) - 12, a1 = this.to(), t1 = .4 + w, tr = this.run(), slip = tr + 2.5, t2 = t1 + this.tries(), t3 = t2 + this.air() + .8, t4 = t3 + .5, G = p.G, W = G + 4, i, held = t - t1, k, up, down; if (held > 0) t = Math.max(t1, t - this.duel()); k = clamp((t - t2 - .6) / (t3 - t2 - .6), 0, 1); up = ease((t - t2) / .8); down = ease((t - t3) / .45);
           A = lerp(f[0], a1, ease(k)); C = lerp(f[1], m, clamp((t - .4) / w, 0, 1)); var x = X + A, c = X + C, on = t > .3 && t < t4 + 2;
           // the stones and the frog come up out of the water, each in its own time, and go back all at once
           for (i = 0; i < 8; i++) { var fx = X + Z * [.05, .17, .29, .4, .62, .72, .84, .95][i], u = ease((t - t2 - i * .09) / 1) * (1 - ease((t - t4 - 1) / .35)), hh = [15, 34, 22, 38, 36, 20, 38, 24][i], sy = W + 5 - u * hh + (u > .9 ? Math.round(1.5 * Math.sin(t * 2.4 + i * 2)) : 0), r = [4, 3, 5, 3, 3, 5, 3, 4][i];
             if (u > 0) { p.R("#4a5a78", fx - r, sy - r + 1, r * 2 + 1, r + 1); p.R("#4a5a78", fx - r + 1, sy - r, r * 2 - 1, r + 3); p.R("#7d8fb4", fx - r + 1, sy - r, r * 2 - 2, 1); p.R("#4c8a2a", fx - 1, sy - r, 3, 2); if (i === 5) { p.R("#76b947", fx - 2, sy - r - 4, 6, 4); p.R("#76b947", fx - 2, sy - r - 5, 2, 1); p.R("#76b947", fx + 2, sy - r - 5, 2, 1); p.R("#0b1020", fx - 1, sy - r - 4, 1, 1); p.R("#0b1020", fx + 2, sy - r - 4, 1, 1); } if (now(t) && u > .5) p.R("#7fc8bf", fx, sy + r + 1 + mod(t * 16 + i * 3, 12), 1, 2); }
             splash(p, fx, W, (t - t2 - i * .09 - .1) / .5); splash(p, fx, W, (t - t4 - 1.25) / .5); }
-          var bx = X + a1 + 7, by = lerp(lerp(W - 1, G - (Z < 200 ? 40 : 43), up), G - 39, down) + (up === 1 && !down ? Math.round(Math.sin(t * 2.4)) : 0); if (t > t1 + .2 && t < t2 && Math.floor(t * 14) % 2) by -= 1;
+          var bx = X + a1 + 7, by = lerp(lerp(W - 1, G - (Z < 200 ? 40 : 43), up), G - 39, down) + (up === 1 && !down ? Math.round(Math.sin(t * 2.4)) : 0); if (t > t1 && t < t2) { by -= this.heave(t - t1, slip); splash(p, bx, W, (t - t1 - slip) / .6); for (i = 1; i < 3; i++) splash(p, bx, W, (t - t1 - tr - .25 - i * .72) / .4); }
           if (t > t4 + 1) by = Math.min(W + 14, G - 39 + 90 * Math.pow(t - t4 - 1, 2)); bell(p, bx, by, t > t4 + 1 || up < 1 ? W : null); splash(p, bx, W, (t - t2) / .6); splash(p, bx, W, (t - t4 - 1.7) / .5);
           // the two of them
           if (held > 0 && held < this.duel()) duel.play(p, held, X, f[0], m, T);
           else if (!on) { he(p, t < 1 ? alexStand("r-hip/hip") : alexStand("rghip/palm"), x); it(p, crab(4, t < 1 ? "r" : "happy", "down", t < 1 ? "down" : "vee"), c); }
           else {
-            if (t < t2) he(p, pupil(t < t1 ? alexStand("r-hip/hip") : fig("reach", "x", "x", "hip", [[15, 13, 3, 2], [18, 12, 3, 2], [21, 11, 3, 3]]), t < t1 ? "h" : "rc"), x + (t > t1 && Math.floor(t * 14) % 2));
+            if (t < t1) he(p, pupil(alexStand("r-hip/hip"), "h"), x);
+            else if (t < t2) this.fail(p, t - t1, X, T);
             else if (k < 1 || down < 1) { var n = Math.floor(t * 5) % 2, q = k < .06 ? 0 : k < .24 ? 3 : k < .32 ? 2 : k < .86 ? 1 : 0; turned(p, pupil(fig("fl" + n, "f", "o", n ? "cheer1" : "cheer2", n ? "cheer2" : "cheer1"), "fl" + n), x + 7, lerp(G - 18, G - (q === 0 ? 24 : 30), up * (1 - down)) + Math.round(1.4 * Math.sin(t * 2.6)), q); }
             else he(p, pupil(t < t4 + 1 ? fig("lk", "r", t > t4 ? "g" : "o", "lock", "lock") : alexStand("rgcheer1/cheer1"), t < t4 + 1 ? t > t4 ? "lk" : "lo" : "ch"), x);
-            it(p, t < t1 ? master(step(t), "r", "down") : t < t2 ? master(4, "l", "down") : t < t3 ? master(4, k > .3 && k < .62 ? "peek" : "shut", "vee") : master(4, "happy", "vee"), c, t < t1 && t > .5 ? step(t) - 3 : 0);
+            it(p, t < t1 ? master(step(t), "r", "down") : t < t2 ? master(4, t - t1 > tr * .5 && t - t1 < slip + .4 ? "r" : "l", "down") : t < t3 ? master(4, k > .3 && k < .62 ? "peek" : "shut", "vee") : master(4, "happy", "vee"), c, t < t1 && t > .5 ? step(t) - 3 : 0);
           }
           [[.3, 0], [t4 + 2, 0]].forEach(function (z) { flash(p, x + 7, G - 14, (t - z[0]) / .5); flash(p, c + 11, G - 8, (t - z[0]) / .5); });
         } },
