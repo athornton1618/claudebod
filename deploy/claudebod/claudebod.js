@@ -530,15 +530,15 @@
         if (b[6]) label(n, X(b[0]) + b[3], Y(b[1]) + b[4] + 14, b[6], "lbl2", b[5]);
       });
       // the drop at New Year: Phase 2's own line (the second re-planning session drew it) starts below Phase 1's finish
-      // line. A small ring where it starts, and its name under the drop, right of the line where it falls past the words:
-      // "New Year's Recalibration", his name for it (Dec 18), and nothing more
+      // line. A bracket holds the drop from the one weight to the other, and a line runs from it to its name, in the empty
+      // room past Phase 2: "New Year's Recalibration", his name for it (Dec 18), and nothing more
       n = pin(q, P2START, p2[0]);
-      n.appendChild(mk("circle", { cx: nx1, cy: ny1, r: 3, class: "s-pring" }));
-      var nb = ny1 + 17, nj = 0, nlx, nt = ["New Year's Recalibration"];
-      nlx = function () { for (nj = 0; nj < p2.length - 1 && Y(p2[nj]) < nb + 14 * (nt.length - 1) + 4; nj++); return Math.max(nx1 + 10, X(P2START + nj) + 8); };
-      if (nlx() + 6.8 * nt[0].length > Wd - 4) nt = ["New Year's", "Recalibration"];   // one line if it fits before the figure's edge, else two
-      var nx = nlx();
-      nt.forEach(function (s, i) { label(n, nx, nb + 14 * i, s); });
+      n.appendChild(mk("circle", { cx: nx1, cy: ny1, r: 3.5, class: "s-pring" }));
+      label(n, nx1 - 8, ny1 + 13, f1(p2[0]), "lbl", "end");
+      var bx = nx1 + 9, bm = Math.round((ny0 + ny1) / 2), nx = Math.max(bx + 16, X(P2LOW) + 9), nt = ["New Year's Recalibration"];
+      if (nx + 7 * nt[0].length > Wd - 4) nt = ["New Year's", "Recalibration"];        // one line if it fits before the figure's edge, else two
+      n.appendChild(mk("path", { d: "M" + (bx - 4) + " " + ny0 + "H" + bx + "V" + ny1 + "H" + (bx - 4) + "M" + bx + " " + bm + "H" + (nx - 5), class: "s-recal" }));
+      nt.forEach(function (s, i) { label(n, nx, bm + 4 + 14 * (i - (nt.length - 1) / 2), s, "lbl recal"); });
     }
     if (st.a.hs > .01) {
       q = layer(st.a.hs);

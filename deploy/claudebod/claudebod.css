@@ -298,6 +298,7 @@ h1 .bod { color: var(--crab); }
 .basel { stroke: var(--axis); stroke-width: 1; }
 .s-plan { fill: none; stroke: var(--plan); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .s-replan { stroke: var(--plan); stroke-width: 2; stroke-dasharray: 2 3; }   /* the step where the plan line was redrawn */
+.s-recal { fill: none; stroke: #ffd166; stroke-width: 2; } .lbl.recal { fill: #ffd166; }   /* the drop at New Year: its bracket, the line to its name, and the name */
 .s-avg { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 .s-trend { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 .s-trend.gap { stroke-dasharray: 1.5 4.5; opacity: .62; }
