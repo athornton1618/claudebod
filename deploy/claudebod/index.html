@@ -442,64 +442,39 @@
 
 <section class="chapter zone t-body" id="body" aria-labelledby="h-body">
 <div class="wrap">
-    <div class="chapter-head bf-head">
-      <div class="bf-l">
-        <div class="bf-a">
-          <p class="eyebrow">Data</p>
-          <h3 class="sec-t" id="h-body">Body fat</h3>
-          <p class="standfirst">The scale weighs everything. The tape measure says how much of it is fat.</p>
-          <div class="story">
-            <p>The US Navy formula turns a tape measure into a body-fat percentage. It takes waist, neck and height, in inches:</p>
-          </div>
+    <div class="bf-top">
+      <h3 class="sec-t" id="h-body">Body fat</h3>
+      <p class="standfirst">The scale weighs everything. The tape measure says how much of it is fat.</p>
+    </div>
+    <!-- the bout: Alex and the crab against the fat itself, one square a pound. It plays his tapes back and then it is the
+         reader's move. bodyfat.js draws the picture, runs the game and writes every number here from the tape table -->
+    <div class="bf-game">
+    <figure class="bout" id="bout">
+      <div class="bout-pic" id="boutPic">
+        <canvas aria-hidden="true"></canvas>
+        <div class="bout-top" aria-hidden="true">
+          <p class="bout-name">Alex vs. the belly<span id="boutLb"></span></p>
+          <p class="bout-num" id="boutNum"><b><i></i><small>&plusmn;3</small></b><span></span></p>
         </div>
-        <!-- the blackboard: the formula in chalk on one line, and under it one tape worked through it: the three readings in a
-             list, the answer beside them. Which tape it is, is the figure's to say (below): section 7 of claudebod.js writes these -->
-        <div class="bf-room">
-          <figure class="formula slate" id="slate">
-            <p class="slate-t">The US Navy formula</p>
-            <!-- typeset ahead of time: claudebod/tools/formula.cjs prints this block -->
-            <div class="tex" role="math" aria-label="Body fat percent = 86.010 × log10(waist − neck) − 70.041 × log10(height) + 36.76"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>86.010</mn><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mo stretchy="false">(</mo><mi mathvariant="normal">W</mi><mo>−</mo><mi mathvariant="normal">N</mi><mo stretchy="false">)</mo><mo>−</mo><mn>70.041</mn><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mi mathvariant="normal">H</mi><mo>+</mo><mn>36.76</mn></mrow><annotation encoding="application/x-tex">86.010\log_{10}(\htmlClass{v}{\mathrm{W}}-\htmlClass{v}{\mathrm{N}})-70.041\log_{10}\htmlClass{v}{\mathrm{H}}+36.76</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">86.010</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="enclosing v"><span class="mord mathrm" style="margin-right:0.0139em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="enclosing v"><span class="mord mathrm">N</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mord">70.041</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="enclosing v"><span class="mord mathrm">H</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">36.76</span></span></span></span></span></div>
-            <figcaption>
-              <span class="lab">His tape <span data-b="tapeWhen">on Dec 5</span></span>
-              <span class="vals">
-                <span class="k"><span class="w">Waist</span></span><b class="n" data-b="waist">38.0</b>
-                <span class="k"><i class="if">if </i><span class="w">Neck</span></span><b class="n" data-b="neck">16.5</b>
-                <span class="k"><span class="w">Height</span></span><b class="n" data-b="heightIn">70</b>
-                <span class="k sz" aria-hidden="true">if Neck</span><b class="n sz" aria-hidden="true">88.8</b>
-              </span>
-              <span class="ans"><i aria-hidden="true">=</i><span class="vh">body fat </span><b><span data-b="bfTape">22.1</span>%<i class="ul"></i></b><small>&plusmn;3</small></span>
-            </figcaption>
-          </figure>
-        </div>
-        <div class="story bf-b">
-          <p>On Day 1 his waist measured <b><span data-b="waist0">43.0</span> inches</b>. At the last tape it was <b><span data-b="waist">38.0</span></b>.</p>
-          <p>The answer is good to about three points either way. Phase 2 ends at <b>160 lb</b>, or when the tape reads <b>10%</b> two Mondays running, whichever comes first.</p>
-        </div>
+        <span class="bout-tag" id="boutTen" aria-hidden="true">10%</span><span class="bout-tag" id="boutOne" aria-hidden="true"></span>
+        <span class="bout-belt" id="boutBelt" aria-hidden="true"></span>
+        <p class="bout-say" id="boutSay" aria-hidden="true"></p>
       </div>
-      <div class="bf-r">
-        <!-- the body, tape by tape: Alex with one square on his middle for every pound between that morning's weight and the weight
-             forecast at 10%, and a tower with a slot for each. Section 7 of claudebod.js mounts the picture and moves the squares -->
-        <div class="bfm" id="bfm">
-          <div class="seg slide" id="bfmSeg" role="group" aria-label="Which moment to show">
-            <button type="button" aria-pressed="false">Day 1</button><button type="button" aria-pressed="true">Latest tape</button><button type="button" aria-pressed="false">At 10%</button>
-          </div>
-          <div class="bfm-stage">
-            <div class="bfm-pic" id="bfmPic"></div>
-            <div class="bfm-side" aria-hidden="true">
-              <p class="bfm-now" id="bfmNow"><b><span>190.0</span><small>lb</small></b><span>at the latest tape</span></p>
-              <div class="bfm-tags" id="bfmTags"></div>
-            </div>
-          </div>
-          <p class="cap"><b>One pound, one square off his middle</b></p>
+      <div class="bout-moves" id="boutMoves">
+        <div class="bout-set" role="group" aria-label="Your move">
+          <button type="button" data-move="walk"><i></i><span>Walk</span></button>
+          <button type="button" data-move="lift"><i></i><span>Lift</span></button>
+          <button type="button" data-move="shake"><i></i><span>Shake</span></button>
         </div>
-        <!-- what is left: lean and fat at the same three moments -->
-        <figure class="fig bf-made">
-          <div class="fig-head">
-            <div><h4>What the weight is made of</h4><p>Pounds of lean mass and of fat, estimated. Today is the 7-day average, <b><span data-b="avg7">193.3</span> lb</b>.</p></div>
-          </div>
-          <div class="chart" id="compChart"></div>
-        </figure>
+        <div class="bout-end"><p id="boutEnd"></p><button type="button" id="boutAgain">Play again</button></div>
       </div>
+      <p class="vh" id="boutLive" role="status"></p>
+    </figure>
+    <!-- the sum behind every number up there, with the numbers of the moment in it -->
+    <div class="bf-sum">
+      <div class="nf" id="boutSum" role="math" aria-label="The US Navy formula, in inches: body fat percent = 86.010 × log10(waist − neck) − 70.041 × log10(height) + 36.76"><span>86.010</span><span>log<sub>10</sub>(</span><i class="k-w"><b class="f-w"></b><em>waist</em></i><span>&minus;</span><i class="k-n"><b class="f-n"></b><em>neck</em></i><span>)</span><span>&minus;</span><span>70.041</span><span>log<sub>10</sub></span><i class="k-h"><b class="f-h"></b><em>height</em></i><span>+</span><span>36.76</span><span>=</span><i class="k-a"><b class="f-a"></b><em>body fat</em></i></div>
+      <p class="bf-say">That is the US Navy formula, in inches. It is good to about three points either way. Phase 2 ends at <b>160 lb</b>, or when the tape reads <b>10%</b> two Mondays running, whichever comes first.</p>
+    </div>
     </div>
     <figure class="fig">
       <div class="fig-head">
@@ -603,6 +578,7 @@
 <script src="claudebod.js"></script>
 <script src="scenery.js"></script>
 <script src="walk.js"></script>
+<script src="bodyfat.js"></script>
 <script src="paint.js"></script>
 </body>
 </html>

@@ -74,19 +74,22 @@
     b: R(3, 22, 9, 2, "pa") + R(4, 24, 4, 10, "pa") + shoes(3, 34) + R(8, 24, 5, 4, "pa") + R(9, 28, 4, 4, "pa") + shoes(8, 32)
   };
   var FWD = [[13, 15, 3, 4], [15, 17, 4, 2], [18, 14, 2, 4]], AFT = [[13, 15, 2, 4], [14, 18, 3, 2]];
-  function alexRun(n) {
-    return sprite("ar" + n, function () { var leg = n % 2 ? RUN.b : RUN.a, r = n < 2; return K.alexHead(0, 0) + leg + K.alexTorso(0, 0, "tee") + K.alexEyes(0, 0, "r") + K.alexMouth(0, 0, n === 2) + K.alexArm(1, 0, 0, n % 2 ? "swing" : r ? FWD : AFT) + K.alexArm(-1, 0, 0, n % 2 ? "swing" : r ? AFT : FWD.map(function (q) { return [q[0], q[1], q[2], q[3]]; })); });
+  // each of his three figures can be had in parts: "b" without the arms, "l" and "r" one arm (bodyfat.js puts a waist and a tape between them)
+  function parts(part, body, l, r) { return part === "b" ? body : part === "l" ? l : part === "r" ? r : body + r + l; }
+  function alexRun(n, part) {
+    return sprite("ar" + n + (part || ""), function () { var leg = n % 2 ? RUN.b : RUN.a, r = n < 2; return parts(part, K.alexHead(0, 0) + leg + K.alexTorso(0, 0, "tee") + K.alexEyes(0, 0, "r") + K.alexMouth(0, 0, n === 2), K.alexArm(-1, 0, 0, n % 2 ? "swing" : r ? AFT : FWD), K.alexArm(1, 0, 0, n % 2 ? "swing" : r ? FWD : AFT)); });
   }
   function crabRun(n, mood) {
     return sprite("cr" + n + (mood || ""), function () { var up = n % 2; return [0, 3, 18, 21].map(function (lx, i) { var fwd = (i % 2 === (n >> 1)); return R(lx + (up ? 0 : fwd ? 2 : -1), 13, 2, up ? (i % 2 === (n >> 1) ? 2 : 4) : 3, "o"); }).join("") + K.shell(0, 0) + (mood === "happy" ? K.eyes(0, 0, "happy") + K.blush(0, 0) : K.gaze(0, 0, 1, 0)) + K.sweatband(0, 0) + K.arm(-1, 0, 0, n < 2 ? "pumpUp" : "pumpDn") + K.arm(1, 0, 0, n < 2 ? "pumpDn" : "pumpUp"); });
   }
-  function alexStand(kind, y) { return sprite("as" + kind, function () { return K.alexBody(0, 0) + K.alexEyes(0, 0, kind[0]) + K.alexMouth(0, 0, kind[1] === "g") + K.alexArm(-1, 0, 0, kind.slice(2).split("/")[0]) + K.alexArm(1, 0, 0, kind.slice(2).split("/")[1]); }); }
+  function alexStand(kind, part) { var a = kind.slice(2).split("/"); return sprite("as" + kind + (part || ""), function () { return parts(part, K.alexBody(0, 0) + K.alexEyes(0, 0, kind[0]) + K.alexMouth(0, 0, kind[1] === "g"), K.alexArm(-1, 0, 0, a[0]), K.alexArm(1, 0, 0, a[1])); }); }
   // knees bent, d rows lower: drawn from its own (0, 0), so that the feet are on row 35 - d
-  function alexSquat(d, arms, strain) { return sprite("aq" + d + arms + strain, function () {
-    return K.alexHead(0, 0) + K.alexTorso(0, 0, "tee") + R(3, 22, 9, 2, "pa") + R(1, 24, 5, 10 - d, "pa") + R(9, 24, 5, 10 - d, "pa") + shoes(0, 34 - d) + shoes(10, 34 - d) +
-      (strain ? R(4, 6, 2, 1, "e") + R(9, 6, 2, 1, "e") + R(6, 7, 3, 2, "e") : K.alexEyes(0, 0, "f") + K.alexMouth(0, 0)) + (arms ? K.alexArm(-1, 0, 0, arms) + K.alexArm(1, 0, 0, arms) : ""); }); }
+  function alexSquat(d, arms, strain, part) { return sprite("aq" + d + arms + strain + (part || ""), function () {
+    return parts(part, K.alexHead(0, 0) + K.alexTorso(0, 0, "tee") + R(3, 22, 9, 2, "pa") + R(1, 24, 5, 10 - d, "pa") + R(9, 24, 5, 10 - d, "pa") + shoes(0, 34 - d) + shoes(10, 34 - d) +
+      (strain ? R(4, 6, 2, 1, "e") + R(9, 6, 2, 1, "e") + R(6, 7, 3, 2, "e") : K.alexEyes(0, 0, "f") + K.alexMouth(0, 0)), arms ? K.alexArm(-1, 0, 0, arms) : "", arms ? K.alexArm(1, 0, 0, arms) : ""); }); }
   function crab(legs, face, l, r) { return sprite("cb" + [legs, face, l, r].join(), function () { return K.legsN(0, 0, legs, legs < 3) + K.shell(0, 0) + (face === "happy" ? K.eyes(0, 0, "happy") + K.blush(0, 0) : face === "shut" ? K.eyes(0, 0, "closed") : face === "l" ? K.gaze(0, 0, -2, 0) : face === "up" ? K.gaze(0, 0, 0, -2) : face === "r" ? K.gaze(0, 0, 2, 0) : K.eyes(0, 0)) + (l ? K.arm(-1, 0, 0, l) : "") + (r ? K.arm(1, 0, 0, r) : ""); }); }
   function puff(p, x, y, k, col) { if (k <= 0 || k >= 1) return; for (var i = 0; i < 16; i++) { var a = Math.PI * (i / 15), d = 8 + 30 * ease(k) * (i % 2 ? 1 : .72), s = Math.max(1, Math.round((1 - k) * (i % 3 ? 7 : 10))); p.R(i % 2 ? col[0] : col[1], x + Math.cos(a) * d - s / 2, y - Math.sin(a) * d * .8 - s / 2, s, s); } }
+
 
   // ---------- the engine ----------
   function Land(host, o) {
@@ -111,7 +114,7 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { p = null; size(); });
     size(); look(); return L;
   }
-  window.Scenery = { Land: Land, Pen: Pen, sprite: sprite, put: put, clamp: clamp, ease: ease, lerp: lerp, mod: mod };      // for the scenes that live in files of their own (walk.js)
+  window.Scenery = { Land: Land, Pen: Pen, sprite: sprite, put: put, alexRun: alexRun, crabRun: crabRun, alexStand: alexStand, alexSquat: alexSquat, crab: crab, clamp: clamp, ease: ease, lerp: lerp, mod: mod };      // for the scenes that live in files of their own (walk.js, bodyfat.js)
   function starfield(p, n, y1, col) { var s = []; for (var i = 0; i < n; i++) { var x = Math.floor(p.rnd() * p.w), y = Math.floor(p.rnd() * y1); if (p.clear(x, y)) s.push([x, y, p.rnd() < .25 ? "#ffffff" : col, p.rnd()]); } return s; }
   function stars(p, S, now, amt) { S.forEach(function (s, i) { if (amt != null && s[3] > amt) return; p.R(s[2], s[0], s[1], 1, 1); if (now && i % 7 === 0 && Math.floor(now * 2.4 + i * 1.7) % 11 === 0) { p.R("#8fa3d9", s[0] - 1, s[1], 3, 1); p.R("#8fa3d9", s[0], s[1] - 1, 1, 3); p.R("#ffffff", s[0], s[1], 1, 1); } }); }
   function shooting(p, now, y) { if (!now) return; var k = mod(now, 9) / .7, n = Math.floor(now / 9); if (k > 1) return; var x = p.w * (.35 + .6 * mod(n * .37, 1)) - k * 46, q = y + k * 20; for (var i = 0; i < 9; i++) if (p.clear(x + i * 2, q - i)) p.R(i < 2 ? "#ffffff" : i < 5 ? "#b9c6ec" : "#5b6fa8", x + i * 2, q - i, 2, 1); }

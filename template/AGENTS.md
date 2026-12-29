@@ -222,7 +222,7 @@ data for one, read that piece and bring it over.
 | a grade for every day | the report card grid, and "a typical day" (each graded day a brick, stacked into bins) | `claudebod.js`, sections 4 and 10 |
 | a daily deficit or surplus | a bar a day against the planned deficit | `claudebod.js`, section 5 |
 | months of lifting | small multiples: one little chart a movement | `claudebod.js`, section 6 |
-| tape measurements | body fat by the Navy formula, with its margin, a forecast, and a blackboard that works the sum | `claudebod.js`, section 7; the formula in `claudebod/tools/build_site.py` |
+| tape measurements | body fat by the Navy formula, with its margin, a forecast, and a small game that plays the tapes back | `claudebod.js`, section 7, and `bodyfat.js`; the formula in `claudebod/tools/build_site.py` |
 | mornings without a report | a Today card that says so: the robot asleep, then cobwebs | `claudebod.js`, section 8; scenes `doze` and `cobweb` in `crab.js` |
 | a few milestones worth telling a friend | a timeline | `claudebod.js`, section 8 |
 | a long page | a bar that lights the section being read | `claudebod.js`, section 11 |

@@ -1,5 +1,5 @@
 {
- "built": "2026-12-29T04:15:07Z",
+ "built": "2026-12-29T12:41:50Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -856,6 +856,14 @@
    "line": 188.0,
    "vs": -1.0,
    "avg7": 188.31
+  },
+  {
+   "date": "2026-12-29",
+   "n": 107,
+   "lb": 186.0,
+   "line": 187.7,
+   "vs": -1.7,
+   "avg7": 188.43
   }
  ],
  "food_log": [
@@ -2650,17 +2658,17 @@
    "n": 106,
    "intake": 1770,
    "protein": 179,
-   "burn": 785,
+   "burn": 790,
    "base": 2180,
-   "deficit": 1195,
+   "deficit": 1200,
    "plan": 1175,
    "grade": "A",
    "sub": "deficit A, protein A",
-   "steps": 17993,
+   "steps": 18100,
    "kj": null,
    "kind": "Lift B",
    "assumed": false,
-   "note": "Lift B (first in 15 days, every movement finished) and 17,993 steps, the last 12,000 or so in freezing rain. Three Fairlife shakes, brisket with rice and sauce, a Kit Kat and 2 caramel rice cakes."
+   "note": "Lift B (first in 15 days, every movement finished) and 18,100 steps, the last 12,000 or so in freezing rain. Three Fairlife shakes, brisket with rice and sauce, a Kit Kat and 2 caramel rice cakes."
   }
  ],
  "exercise_log": [

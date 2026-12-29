@@ -49,7 +49,6 @@ claudebod/tools/
   card.html                  the link-preview picture: a page that a headless browser photographs
   icons.py                   the favicon and the touch icon, drawn in code
   origin_timing.py           writes one scene's keyframes from a table of seconds
-  formula.cjs                typesets the body-fat formula ahead of time with KaTeX
 ```
 
 ## Looking at it

@@ -1056,194 +1056,9 @@
     return svg;
   });
 
-  // what the weight is made of: lean and fat, at the start, today, and at the finish line
-  chart("compChart", function (Wd, api) {
-    var rows = [["Day 1", BFW[0]], ["Today", bfNow, "7-day average"], ["At 10%", bfEnd]];
-    var phone = Wd < 560, lab = phone ? 58 : 92, barH = phone ? 32 : 38, gap = 14, H = rows.length * (barH + gap) - gap + 4, max = rows[0][1].lb, rEdge = Wd - 4;
-    var X = function (v) { return lab + v / max * (rEdge - lab); };
-    var svg = mk("svg", { viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img",
-      "aria-label": rows.map(function (r) { return r[0] + (r[2] ? " (" + r[2] + " weight)" : "") + ": " + f1(r[1].lb - r[1].fat) + " lb lean and " + f1(r[1].fat) + " lb fat"; }).join(". ") + "." });
-    rows.forEach(function (r, i) {
-      var y = 2 + i * (barH + gap), e = r[1], lean = e.lb - e.fat, xl = X(lean), xt = X(e.lb), fw = xt - xl - 2;
-      svg.appendChild(mk("text", { x: 0, y: y + barH / 2 - 2, class: "lbl" }, r[0]));
-      svg.appendChild(mk("text", { x: 0, y: y + barH / 2 + 12, class: "lbl2" }, f1(e.lb) + (phone ? "" : " lb")));
-      svg.appendChild(stagger(mk("rect", { x: lab, y: y, width: xl - lab, height: barH, class: "seg-lean grow" }), i));
-      svg.appendChild(stagger(mk("rect", { x: xl + 2, y: y, width: Math.max(1, fw), height: barH, class: "seg-fat grow" }), i + 1.5));
-      svg.appendChild(stagger(mk("text", { x: lab + 9, y: y + barH / 2 + 4, class: "lbl-in on-lean fade" }, f1(lean) + " lean"), i));
-      // the fat's pounds are always written: in the bar where they fit, beside it where there is room, and on the
-      // narrowest phones the number alone, in a bar that just holds it or beside one that does not
-      if (fw >= 44) svg.appendChild(stagger(mk("text", { x: xl + 10, y: y + barH / 2 + 4, class: "lbl-in on-fat fade" }, f1(e.fat) + (fw >= 72 ? " fat" : "")), i + 1));
-      else if (xt + 66 <= Wd) svg.appendChild(stagger(mk("text", { x: xt + 7, y: y + barH / 2 + 4, class: "lbl2 fade" }, f1(e.fat) + " fat"), i + 1));
-      else if (fw >= 33) svg.appendChild(stagger(mk("text", { x: xl + 2 + fw / 2, y: y + barH / 2 + 4, class: "lbl-in on-fat fade", "text-anchor": "middle" }, f1(e.fat)), i + 1));
-      else if (xt + 40 <= Wd) svg.appendChild(stagger(mk("text", { x: xt + 7, y: y + barH / 2 + 4, class: "lbl2 fade" }, f1(e.fat)), i + 1));
-    });
-    hover(svg, function (ev) {
-      var p = px(svg, ev, Wd), i = Math.floor((p[1] - 2 + gap / 2) / (barH + gap)), r = rows[i]; if (!r) return api.hide();
-      var e = r[1];
-      api.show(tipHtml(r[0] + " · " + fmt(e.iso, "mdy"), [[r[2] || "Weight", f1(e.lb) + " lb"], ["Lean", f1(e.lb - e.fat) + " lb", "k"], ["Fat", f1(e.fat) + " lb", "o"], ["Body fat", f1(e.bf) + "%"]],
-        e.fc ? "A forecast from the planned deficits." : ""), clamp(p[0], lab, rEdge), 2 + i * (barH + gap));
-    }, function () { api.hide(); });
-    return svg;
-  });
-
-  // The body, tape by tape (#bfm). Alex stands with one square more on his middle for every pound between a morning's
-  // weight and the weight the forecast gives at 10% (crab.js: slim), and beside him is a tower with a slot for each of
-  // those pounds. From one tape to the next the squares that went leave his middle and fly to the tower: the first of
-  // them orange, for the fat the tape says he has lost, the rest white. The slots still empty are what is to come. The
-  // blackboard works the same tape: its date, waist, neck and answer tick along. One control, three places to stand:
-  // Day 1, the latest tape (where it rests, and all that reduced motion shows) and the 10% finish, which is a forecast
-  // and is drawn as one. Every number is the tape table's or the forecast's last row; a square is a rounded pound.
-  // The picture is a function of one number p, moved by script on one clock: 0 is Day 1, each whole number the next
-  // tape, and one past the last tape is the finish. bodyFig.__at(from, to, k) holds it part-way between two views.
-  var bodyFig = (function () {
-    var box = $("bfm"), pic = $("bfmPic"), tags = $("bfmTags"), segBox = $("bfmSeg"), nowEl = $("bfmNow"), slate = $("slate");
-    var T = D.tape.filter(function (t) { return t.lb != null && t.bf != null; });   // a tape on a morning without a weigh-in has no pounds to show
-    if (!box || !pic || !tags || !segBox || !window.Crab || !T.length) { if (box) box.hidden = true; return null; }
-    var L = T.length - 1, lb0 = T[0].lb, goal = FC.length && bfEnd.lb < T[L].lb ? bfEnd : null;
-    var N = clamp(Math.round(lb0) - Math.round(goal ? goal.lb : T[L].lb), 0, 70);
-    var S = T.map(function (t) { return { lb: t.lb, bf: t.bf, fat: t.lb * t.bf / 100, waist: t.waist, neck: t.neck, iso: t.date, gone: clamp(Math.round(lb0) - Math.round(t.lb), 0, N) }; });
-    if (goal) S.push({ lb: goal.lb, bf: 10, fat: goal.fat, iso: goal.iso, gone: N, fc: true });   // the finish line is 10%; the forecast's last row says when, and at what weight
-    var now = S[L], gNow = now.gone, lost = lb0 - now.lb, fatLost = S[0].fat - now.fat, nFat = clamp(Math.round(fatLost), 0, gNow);
-    var POS = goal ? [0, L, L + 1] : [0, L], STEP = Math.min(700, 3500 / Math.max(1, L)), LAST = 1800;   // ms from one tape to the next and from the last tape to the finish, when the story is told; a press goes at twice that
-    var svg = window.Crab.mount(pic, "slim", { value: N, max: 12 }); if (!svg) { box.hidden = true; return null; }
-    var tc = [].slice.call(svg.querySelectorAll(".tc")), tce = svg.querySelector(".tce"), VH = svg.__cb.h;
-    var sx = [], sl = [], fb = [], bx = [], by = [], tx = [], ty = [], hrow = [], was = [], i;
-    [].forEach.call(svg.querySelectorAll(".sx"), function (r) { sx[+r.getAttribute("data-i")] = r; });
-    [].forEach.call(svg.querySelectorAll(".sl"), function (r) { sl[+r.getAttribute("data-i")] = r; });
-    var xc = tc.length ? +tc[0].firstChild.getAttribute("x") : 0, tapeY = tc.length ? +tc[0].firstChild.getAttribute("y") : 0, hwWas = -1;
-    for (i = 0; i < N; i++) {
-      bx[i] = +sx[i].getAttribute("x"); by[i] = +sx[i].getAttribute("y"); tx[i] = +sl[i].getAttribute("x"); ty[i] = +sl[i].getAttribute("y");
-      hrow[i] = by[i] >= tapeY && by[i] <= tapeY + 2 ? Math.abs(bx[i] - xc) : 0;   // how far out it stands, if it is a square the tape goes over
-      fb[i] = svg.appendChild(mk("rect", { class: "fb " + (i < nFat ? "fat" : i < gNow ? "lean" : "soon"), visibility: "hidden" }));
-      was[i] = -1;
-    }
-    // a square in the tower is a brick: a screen pixel of gap on two sides, whatever the size of a square
-    function size() { var g = 1 - 1 / Math.max(2, svg.__cb.u || 6); sl.concat(fb).forEach(function (r) { r.setAttribute("width", g); r.setAttribute("height", g); }); }
-    // the blackboard's line, and the weight written beside the picture. The board is the latest tape's: if that tape has no
-    // weigh-in the figure stops at the one before it, and leaves the board as the bindings wrote it
-    var fc = slate && T[L].date === tapeN.date && slate.querySelector("figcaption"), eLab = fc && fc.querySelector(".lab"), eW = fc && fc.querySelector('[data-b="waist"]'), eN = fc && fc.querySelector('[data-b="neck"]'), eB = fc && fc.querySelector('[data-b="bfTape"]');
-    var eLb = nowEl && nowEl.querySelector("b > span"), eWhen = nowEl && nowEl.querySelector("b + span");
-    function put(el, txt) { if (el && el.textContent !== txt) el.textContent = txt; }
-    // On the board, a number that changes while a flight is drawing is chalked in again, left to right (chalking is true
-    // only inside a flight's own frames). The wipe is an animation that fills nothing: when it is over, or if it never
-    // runs, the number simply stands there as written, so no state of the board waits on it.
-    // At the finish the board runs the formula backwards: the waist that reads 10% with the neck of the latest tape.
-    // That is arithmetic, not a tape, and the board says so ("forecast", "if", the plan's chalk: .is-fc)
-    var chalking = false;
-    var waist10 = now.neck + Math.pow(10, (10 - 36.76 + 70.041 * Math.log(M.heightIn) / Math.LN10) / 86.010);
-    function write(el, txt) {
-      if (!el || el.textContent === txt) return;
-      el.textContent = txt;
-      if (chalking && el.animate) el.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 200, easing: "steps(5, end)" });
-    }
-    function when(st) { return st === now ? B.tapeWhen : st === S[0] ? "on Day 1, " + fmt(st.iso, "md") : "on " + fmt(st.iso, "md"); }
-    function draw(p) {
-      var j = clamp(Math.floor(p), 0, S.length - 2), a = S[j], b = S[Math.min(j + 1, S.length - 1)], s = a === b ? 0 : clamp(p - j, 0, 1);
-      var lo = Math.min(a.gone, b.gone), hi = Math.max(a.gone, b.gone), n = hi - lo, out = b.gone >= a.gone, W = .5, hw = 4, k, q, e;
-      for (i = 0; i < N; i++) {
-        if (i < lo) q = 1; else if (i >= hi) q = 0;
-        else {                                                // one of this stretch's squares: they go one after another, and come back last out first
-          k = out ? i - lo : hi - 1 - i; q = clamp(((s - (n > 1 ? k / (n - 1) : 0) * (1 - W)) / W), 0, 1); if (!out) q = 1 - q;
-        }
-        if (q === 0 && hrow[i] > hw) hw = hrow[i];
-        if (q === was[i]) continue;
-        if ((q > 0) !== (was[i] > 0)) { sx[i].setAttribute("visibility", q > 0 ? "hidden" : "visible"); fb[i].setAttribute("visibility", q > 0 ? "visible" : "hidden"); }
-        was[i] = q;
-        if (q > 0) {
-          e = q * q * (3 - 2 * q);
-          fb[i].setAttribute("x", (bx[i] + (tx[i] - bx[i]) * e).toFixed(3));
-          fb[i].setAttribute("y", (by[i] + (ty[i] - by[i]) * e - (4 + i % 4) * 4 * e * (1 - e)).toFixed(3));
-        }
-      }
-      if (hw !== hwWas) {                                     // the tape is as wide as he is where it goes round him
-        hwWas = hw; tc.forEach(function (g) { g.setAttribute("visibility", +g.getAttribute("data-h") <= hw ? "visible" : "hidden"); });
-        if (tce) tce.setAttribute("transform", "translate(" + (hw - 4) + " 0)");
-      }
-      svg.classList.toggle("is-up", p >= .5); svg.classList.toggle("is-fin", !!goal && p > L + .5);
-      // He is solid at every stop. At the finish he was drawn at 70% to say "not there yet", and it read as a fault: "the body fat animated
-      // alex looks weirdly transparent" (Alex, Dec 7 2026). The finish says forecast with its chip, its dashed floor and the dim squares.
-      // the numbers tick from one tape's own figures to the next, half-way through the flight between them: nothing is
-      // shown that was not measured (or, at the finish, forecast). Nobody has taped the finish: the board works out the
-      // waist that would read 10% if the neck stayed where the latest tape found it
-      var near = s < .5 ? a : b;
-      if (fc) fc.classList.toggle("is-fc", !!near.fc);
-      put(eLab, near.fc ? "Forecast for " + fmt(near.iso, "mdy") : "His tape " + when(near));
-      write(eW, f1(near.fc ? waist10 : near.waist)); write(eN, f1(near.fc ? now.neck : near.neck)); write(eB, near.fc ? "10" : f1(near.bf));
-      put(eLb, f1(near.lb)); put(eWhen, near.fc ? "forecast" : near === S[0] ? "on Day 1" : "on " + fmt(near.iso, "md"));
-      if (nowEl) nowEl.classList.toggle("is-fc", !!near.fc);
-    }
-    // what stands beside the tower when nothing moves: each block of it named at its own height
-    function tag(a, b, kind, num, word) {
-      return '<p class="bfm-tag k-' + kind + '" data-y="' + ((ty[b - 1] + ty[a] + 1) / 2) + '"><i></i><b>' + num + "</b><span>" + word + "</span></p>";
-    }
-    function rest(v) {
-      var h = "", st = v ? now : S[0], g = v ? gNow : 0, LB = " <small>lb</small>";
-      if (goal && N) {
-        h += '<p class="bfm-tag k-flag" data-y="' + (ty[N - 1] - 5.5) + '"><b>10%</b><span>finish line</span></p>';
-        if (N > g) h += tag(g, N, "soon", f1(st.lb - goal.lb) + LB, v === 2 ? "still to come" : "to go");
-      }
-      if (v && gNow > nFat && lost - fatLost >= .05) h += tag(nFat, gNow, "lean", f1(lost - fatLost) + LB, "lean");
-      if (v && nFat) h += tag(0, nFat, "fat", f1(Math.min(fatLost, lost)) + LB, "fat, by tape");
-      tags.innerHTML = h; box.classList.remove("is-moving"); box.setAttribute("data-view", v); place();
-      svg.setAttribute("aria-label", v === 2 ? "The forecast for " + fmt(goal.iso, "mdy") + ": " + f1(goal.lb) + " lb at 10% body fat, with " + f1(now.lb - goal.lb) + " lb still to come off."
-        : "Alex " + (v ? "at his latest tape, " + fmt(now.iso, "md") : "on Day 1, " + fmt(S[0].iso, "md")) + ": " + f1(st.lb) + " lb, waist " + f1(st.waist) + " inches, " + f1(st.bf) + "% body fat by the tape." +
-          (v && lost > 0 ? " " + f1(lost) + " lb gone since Day 1, " + f1(Math.min(fatLost, lost)) + " of it fat." : "") + (goal ? " " + f1(st.lb - goal.lb) + " lb to go to the weight forecast at 10%." : ""));
-    }
-    function place() {                                         // each name at its block's height, and none on top of another
-      var H = tags.clientHeight, els = [].slice.call(tags.children), floor = H, top = nowEl ? nowEl.offsetHeight + 4 : 0, n, h, c;
-      if (!H) return;
-      for (n = els.length - 1; n >= 0; n--) {
-        h = els[n].offsetHeight; c = Math.max(top + h / 2, Math.min(+els[n].getAttribute("data-y") / VH * H, floor - h / 2));
-        els[n].style.top = Math.round(c - h / 2) + "px"; floor = c - h / 2 - 2;
-      }
-    }
-    // the control: a thumb that slides, and the clock
-    var view = 1, cur = POS[1], raf = 0, timer = 0, th = null, held = false;
-    if (!goal && segBox.children.length > 2) segBox.removeChild(segBox.lastElementChild);
-    segBox.children[1].textContent = fmt(now.iso, "md");
-    var slide = slideSeg(segBox, function () { th = slide.edges(slide.bs[view]); slide.clip(th[0], th[1]); });
-    function press(v) { slide.bs.forEach(function (b, n) { b.setAttribute("aria-pressed", n === v ? "true" : "false"); }); }
-    function tau(p) { return p <= L ? p * STEP : L * STEP + (p - L) * LAST; }
-    function untau(t) { return t <= L * STEP ? (STEP ? t / STEP : 0) : L + (t - L * STEP) / LAST; }
-    function halt() { dropFrame(raf); clearTimeout(timer); raf = timer = 0; chalking = false; }
-    function land(v) { halt(); cur = POS[v]; draw(cur); rest(v); th = slide.edges(slide.bs[v]); slide.clip(th[0], th[1]); }
-    function go(v, story) {
-      halt(); view = v; press(v);
-      var t0 = tau(cur), t1 = tau(POS[v]), dur = Math.abs(t1 - t0) * (story ? 1 : .5), start = Date.now(), from = th || slide.edges(slide.bs[v]), to = slide.edges(slide.bs[v]);
-      if (CALM || dur < 1) return land(v);
-      box.classList.add("is-moving");
-      (function tick() {
-        var k = Math.min(1, (Date.now() - start) / dur), m = Math.min(1, (Date.now() - start) / 280); m = m * m * (3 - 2 * m);
-        chalking = true; cur = untau(t0 + (t1 - t0) * k); draw(cur);
-        th = [from[0] + (to[0] - from[0]) * m, from[1] + (to[1] - from[1]) * m]; slide.clip(th[0], th[1]);
-        if (k < 1) raf = nextFrame(tick); else land(v);
-      })();
-      timer = setTimeout(function () { land(v); }, dur + 600);   // a tab in the background gets no frames: it still ends on the view
-    }
-    seg("bfmSeg", function (b) { go(slide.bs.indexOf(b)); });
-    size(); draw(cur); rest(1); slide.lay();
-    if ("ResizeObserver" in window) new ResizeObserver(function () { size(); place(); }).observe(pic); else window.addEventListener("resize", function () { size(); place(); });
-    window.addEventListener("load", place);
-    if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(place);
-    // The story, once, when the picture is on screen: back to Day 1 for a beat, and then tape by tape to the latest. It
-    // waits for the chalk to be on the board (3.3 s from the board's arrival), so the numbers it moves are there to be seen
-    if (!CALM && L > 0) arrive(segBox, function () {
-      var tries = 0; if (held) return;
-      halt(); view = 0; press(0); cur = 0; draw(0); rest(0); th = slide.edges(slide.bs[0]); slide.clip(th[0], th[1]);
-      (function wait() {
-        if (++tries > 4 && (!slate || tries > 34 || (slate.__in && Date.now() - slate.__in >= 3300))) { timer = 0; return go(1, true); }
-        timer = setTimeout(wait, 200);
-      })();
-    });
-    box.__at = function (from, to, k) {                        // for checking the drawing: held k of the way from one view to another
-      k = clamp(k, 0, 1); held = true; halt(); view = to; press(to);
-      cur = untau(tau(POS[from]) + (tau(POS[to]) - tau(POS[from])) * k); draw(cur);
-      if (k <= 0) rest(from); else if (k >= 1) rest(to); else box.classList.add("is-moving");
-      th = slide.edges(slide.bs[to]); slide.clip(th[0], th[1]);
-      return cur;
-    };
-    return box;
-  })();
+  // The body, tape by tape, is a game (#bout, drawn and played by bodyfat.js): what it needs from here is every tape taken on
+  // a morning with a weigh-in, the forecast's last row (the finish: 10%, and when), his height, and how a date is written.
+  D.bout = { tapes: D.tape.filter(function (t) { return t.lb != null && t.bf != null; }), goal: FC.length ? bfEnd : null, heightIn: M.heightIn, day: function (iso) { return fmt(iso, "md"); } };
 
   // =====================================================================
   // 8 · today, the averages, the milestones
@@ -1289,7 +1104,6 @@
       else if (state === "doze") window.Crab.mount($("scaleCrab"), "doze", { label: "The crab, dozing off" });
       else window.Crab.mount($("scaleCrab"), "cobweb", { value: missed, label: "The crab looking around nervously, among cobwebs" });
     }
-    if ($("slate")) arrive($("slate"), function (el) { el.classList.add("in"); el.__in = Date.now(); });     // the chalk goes on when the board is first on screen (the body figure times itself by it)
     // the four pictures keep moving while the tile is on screen (they took turns for a day: "the icon animations aren always moving")
   })();
   // the Phase 1 timeline: one card at a time under a rail of the whole phase. Swipe the cards, press the arrows, or press and
@@ -1861,7 +1675,7 @@
   // 12 · the most recent day, at the head of Food, Workouts and Steps; the Kit Kat counter; a new day in an open tab
   // =====================================================================
   // Each of the three opens with the latest day there is for it (.recent in index.html): the last tallied day's food,
-  // the last session in the gym, the last day with a step count. (Body fat's is the blackboard: the last tape, worked
+  // the last session in the gym, the last day with a step count. (Body fat's is the game: the last tape, worked
   // through the formula.) It is a small tile on the model of the averages tile: a tab that names the day against
   // today's date where the log is kept, then that day's numbers, each under its own moving picture. The numbers and
   // nothing else (Alex, Dec 6 2026: "The Yesterday blocks should be smaller, they're too detailed right now"): no
