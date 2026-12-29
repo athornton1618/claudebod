@@ -47,7 +47,7 @@
     return e;
   }
   function stagger(el, i) { el.style.setProperty("--i", i); return el; }
-  function pill(g) { return g ? '<span class="pill ' + g.charAt(0).replace("F", "D") + '">' + esc(g) + "</span>" : '<span class="pill x">–</span>'; }
+  function pill(g) { return g ? '<span class="pill ' + g.charAt(0) + '">' + esc(g) + "</span>" : '<span class="pill x">–</span>'; }
 
   // ---------- the data, indexed ----------
   var W = D.weights.filter(function (w) { return w.n >= 1; });                          // Day 1 onward
@@ -157,7 +157,7 @@
     tallied: S.tallied, reported: S.reported, deficit: int(S.deficit), planned: int(S.planned), fat: f1(S.deficit / 3500),
     avgIntake: int(S.avgIntake), avgProtein: S.avgProtein, avgSteps: int(S.avgSteps), totalSteps: int(S.totalSteps),
     sessions: S.sessions, kitkatDays: S.kitkatDays, pizzaDays: S.pizzaDays, fairlife: S.fairlife,
-    gA: S.grades.A || 0, gB: S.grades.B || 0, gC: S.grades.C || 0, gD: (S.grades.D || 0) + (S.grades.F || 0),
+    gA: S.grades.A || 0, gB: S.grades.B || 0, gC: S.grades.C || 0, gD: S.grades.D || 0, gF: S.grades.F || 0,
     graded: (S.grades.A || 0) + (S.grades.B || 0) + (S.grades.C || 0) + (S.grades.D || 0) + (S.grades.F || 0), toP2: Math.max(0, P2OPEN - TODAY), p2Low: fmt(M.p2Low, "md"),
     goal2: Math.round(M.goal2), goal3: Math.round(M.goal3), stepDays: S.stepDays, avg7: f1(bfNow.lb),
     gaps: S.gaps, gapsHeavier: S.gapsHeavier, longGap: D.gaps.length ? Math.max.apply(null, D.gaps.map(function (g) { return g.days; })) : 0,
@@ -478,10 +478,16 @@
     }
     // weigh-ins, and their seven-day average in the view that has room for it
     if (st.w.p1 > .005) line(g, ent("s-avg", "draw"), W.filter(function (w) { return w.avg7 != null; }).map(function (w) { return [dn(w.date), w.avg7]; }), X, Y).setAttribute("opacity", st.w.p1.toFixed(3));
-    var dr = mix(function (m) { return m === "p1" ? (phone ? 2.3 : 3.3) : m === "full" ? (phone ? 1.4 : 1.9) : (phone ? 1.4 : 1.8); });
-    W.forEach(function (w, i) { g.appendChild(stagger(mk("circle", { cx: X(dn(w.date)), cy: Y(w.lb), r: dr.toFixed(2), class: ent("s-dot", "pop"), "stroke-opacity": st.w.p1 < .995 ? st.w.p1.toFixed(2) : null }), i + (hsW > .5 ? OLD.length : 0))); });
+    // each weigh-in is a square, as big as its view has room for, on a thread that joins one morning to the next (a missed morning breaks it)
+    var ds = mix(function (m) { return m === "p1" ? (phone ? 6 : 9) : m === "full" ? (phone ? 3.4 : 4.6) : (phone ? 3.4 : 4.4); }), run = [], tw = st.w.p1;
+    if (tw > .005) W.forEach(function (w, i) {
+      run.push([dn(w.date), w.lb]);
+      if (i === W.length - 1 || dn(W[i + 1].date) - dn(w.date) > 1) { if (run.length > 1) line(g, ent("s-thread", "draw"), run, X, Y).setAttribute("stroke-opacity", (tw * .6).toFixed(3)); run = []; }
+    });
+    W.forEach(function (w, i) { g.appendChild(stagger(mk("rect", { x: (X(dn(w.date)) - ds / 2).toFixed(2), y: (Y(w.lb) - ds / 2).toFixed(2), width: ds.toFixed(2), height: ds.toFixed(2), class: ent("s-wi", "pop"), "stroke-opacity": tw < .995 ? tw.toFixed(2) : null }), i + (hsW > .5 ? OLD.length : 0))); });
     var lx = X(TODAY), ly = Y(last.lb);
-    svg.appendChild(mk("circle", { cx: lx, cy: ly, r: mix(function (m) { return m === "p1" ? 5.5 : m === "full" ? 4 : 5; }).toFixed(2), class: "s-dot big" }));
+    var ls = mix(function (m) { return m === "p1" ? (phone ? 12 : 15) : m === "full" ? 9 : 10; });
+    svg.appendChild(mk("rect", { x: lx - ls / 2, y: ly - ls / 2, width: ls, height: ls, class: "s-wi big" }));
 
     // each view's own labels
     function ring(q, d, lb, r) { q.appendChild(mk("circle", { cx: X(d), cy: Y(lb), r: r || 4.5, class: "s-ring" })); }
@@ -503,7 +509,9 @@
       n.appendChild(mk("line", { x1: rx1, x2: rx1, y1: ry1 - 5, y2: rtop - 14 * rt.length + 3, class: "s-ref over" }));
       n.appendChild(mk("circle", { cx: rx1, cy: ry1, r: 3, class: "s-pring" }));
       rt.forEach(function (s, i) { label(n, rx1 + 6, rtop - 14 * (rt.length - 1 - i), s, i === rt.length - 1 ? "lbl2" : "lbl"); });
-      label(pin(q, TODAY, last.lb), lx - 7, ly + 21, f1(last.lb) + " · " + fmt(last.date, "md"), "lbl", "end");
+      var low = ly + 21;                                       // under every weigh-in it would otherwise lie on
+      W.forEach(function (w) { var x = X(dn(w.date)); if (x > lx - 108 && x < lx) low = Math.max(low, Y(w.lb) + ds / 2 + 15); });
+      label(pin(q, TODAY, last.lb), lx - 7, Math.min(low, y1 - 6), f1(last.lb) + " · " + fmt(last.date, "md"), "lbl", "end");
       n = pin(q, P1END, M.goal1); ring(n, P1END, M.goal1);
       label(n, X(P1END) + 9, Y(M.goal1) + 4, f1(M.goal1));
       label(n, X(P1END) + 9, Y(M.goal1) + 18, "Jan 1", "lbl2");
@@ -834,11 +842,12 @@
   // =====================================================================
   // 4 · every morning of the block, graded
   // =====================================================================
+  if ($("gradeF")) $("gradeF").hidden = !B.gF;                   // an F is more than 2,000 over break-even: the row stands once there is one
   chart("gridChart", function (Wd, api) {
     var total = Math.max(D.plan.p1.length, S.span), cols = Math.ceil(total / 7), lab = 34, topPad = 18;
     var pitch = Math.min(40, Math.floor((Wd - lab) / cols)), gap = pitch > 26 ? 4 : 2, cell = pitch - gap, H = topPad + 7 * pitch + 2;
     var svg = mk("svg", { viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img",
-      "aria-label": S.logged + " of " + S.span + " mornings weighed. Grades: " + B.gA + " A, " + B.gB + " B, " + B.gC + " C, " + B.gD + " D or F." });
+      "aria-label": S.logged + " of " + S.span + " mornings weighed. Grades: " + B.gA + " A, " + B.gB + " B, " + B.gC + " C, " + B.gD + " D, " + B.gF + " F." });
     svg.style.setProperty("--pop-step", "6ms");
     var ax = svg.appendChild(mk("g", { class: "ax" })), i, lastMonth = -1;
     ["Mon", "", "Wed", "", "Fri", "", "Sun"].forEach(function (t, r) { if (t) ax.appendChild(mk("text", { x: 0, y: topPad + r * pitch + cell / 2 + 4 }, t)); });
@@ -848,11 +857,11 @@
       if (rr === 0 && mo !== lastMonth) { ax.appendChild(mk("text", { x: x, y: 10 }, MON[mo])); lastMonth = mo; }   // a column is named when its Monday starts a new month
       if (d > TODAY) cls = "g-fut";
       else if (!w) cls = "g-miss";
-      else if (t && t.grade) { cls = "g-" + t.grade.charAt(0).replace("F", "D"); letter = t.grade.charAt(0); }
+      else if (t && t.grade) { cls = "g-" + t.grade.charAt(0); letter = t.grade.charAt(0); }
       else if (t) { cls = "g-x"; letter = "·"; }
       else cls = "g-pend";
       svg.appendChild(stagger(mk("rect", { x: x, y: y, width: cell, height: cell, rx: 2, class: cls + (d > TODAY ? "" : " pop") }), i));
-      if (letter && cell >= 15) svg.appendChild(stagger(mk("text", { x: x + cell / 2, y: y + cell / 2 + 3.8, class: "pop g-t on-" + (cls === "g-x" ? "B" : letter.replace("F", "D")) }, letter), i));
+      if (letter && cell >= 15) svg.appendChild(stagger(mk("text", { x: x + cell / 2, y: y + cell / 2 + 3.8, class: "pop g-t on-" + (cls === "g-x" ? "B" : letter) }, letter), i));
     }
     var sel = svg.appendChild(mk("rect", { width: cell + 4, height: cell + 4, rx: 3, class: "s-ring", "fill-opacity": 0, visibility: "hidden", "pointer-events": "none" }));
     hover(svg, function (ev) {
@@ -886,36 +895,63 @@
   var defs = D.days.map(function (r) { return r.deficit; }), plans = D.days.map(function (r) { return r.plan || 0; });
 
   // =====================================================================
-  // 6 · the lifts: small multiples
+  // 6 · the lifts: small multiples, a tile for every movement with three sessions or more and one for the ride. The crab
+  //     does the movement on its own tile
   // =====================================================================
   (function () {
     var box = $("liftGrid"); if (!box) return;
-    var names = Object.keys(byMove).filter(function (k) {
-      var a = byMove[k]; if (k === "Pull-up") return a.length >= 2;
-      return a.length >= 5 && a.every(function (e) { return e.lb != null && !/^BW/i.test(e.load); });
-    }).sort(function (a, b) { return (b === "Pull-up") - (a === "Pull-up") || byMove[b].length - byMove[a].length; });
-    box.innerHTML = names.map(function (k) {
-      var a = byMove[k], pu = k === "Pull-up", val = function (e) { return pu ? bestSet(e.reps) || 0 : e.lb; };
-      var first = a[0], end = a[a.length - 1], v0 = val(first), v1 = val(end), vs = a.map(val), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
-      var Wd = 180, H = 46, x0 = dn(first.date), x1 = dn(end.date), X = function (d) { return 5 + (x1 === x0 ? .5 : (d - x0) / (x1 - x0)) * (Wd - 10); },
-        Y = function (v) { return hi === lo ? H / 2 : 6 + (hi - v) / (hi - lo) * (H - 12); };
-      var pts = a.map(function (e) { return X(dn(e.date)).toFixed(1) + "," + Y(val(e)).toFixed(1); }).join(" ");
+    // whose picture is whose (claudebod/scenes/gym/). A movement that is not here gets the dumbbells, gymBell
+    var PIC = { "Goblet squat": "gymSquat", "Seated leg curl": "gymLegCurl", "Lat pulldown": "gymPulldown", "Row": "gymRow", "Back extension": "gymBackExt",
+      "Chest press": "gymChest", "Shoulder press": "gymShoulder", "Preacher curl": "gymPreacher", "Triceps extension": "gymTriceps", "Glute": "gymGlute",
+      "Incline DB press": "gymIncline", "Lateral raise": "gymLateral", "Plank": "gymPlank", "Knee raise": "gymKnee", "Walking lunge": "gymLunge",
+      "Leg extension": "gymLegExt", "Pull-up": "gymPullup", "Abdominal": "gymCrunch", "Standing calf raise": "gymCalf", "Ride": "gymRide" };
+    function sum(reps) { var m = /^(\d+)x(\d+)/.exec(reps || ""); return m ? m[1] * m[2] : String(reps || "").split("/").reduce(function (a, v) { return a + (+v || 0); }, 0) || null; }
+    function hold(reps) { var m = /(\d+)\s*s$/.exec(reps || ""); return m ? +m[1] : null; }
+    // one tile: its sessions as {date, v: what is charted, say: how that is written}, and the unit beside the number. A movement
+    // with a load is charted by it (of BW+15, the 15); one that is bodyweight only by the longest hold, or by its reps
+    function tile(k) {
+      var a = byMove[k].filter(function (e) { return !/skip/i.test(e.reps || ""); }), t = { k: k, a: a, unit: "lb" }, loaded = a.some(function (e) { return e.lb > 0; });
+      if (!a.length) return t;
+      var val = loaded ? function (e) { return e.lb; } : k === "Pull-up" ? function (e) { return bestSet(e.reps) || 0; } : a.some(function (e) { return hold(e.reps); }) ? function (e) { return hold(e.reps); } : function (e) { return sum(e.reps); };
+      if (!loaded) t.unit = k === "Pull-up" ? "best set" : val(a[a.length - 1]) === hold(a[a.length - 1].reps) ? "seconds" : "reps";
+      else if (/s$/.test(a[a.length - 1].load)) t.unit = "lb each";
+      else if (/^BW./.test(a[a.length - 1].load)) t.unit = "";                 // "BW+15" says it all
+      t.a = a.map(function (e) {
+        return { date: e.date, v: val(e), say: loaded ? String(e.load).replace(/s$/, "") : val(e), tip: loaded ? e.load + (e.lb ? " lb" : "") + (e.reps ? " × " + e.reps : "") : e.reps + (hold(e.reps) ? "" : " reps"), note: e.note };
+      }).filter(function (e) { return e.v != null; });
+      return t;
+    }
+    var tiles = Object.keys(byMove).filter(function (k) { return k !== "Pull-up negatives"; }).map(tile);      // the negatives were the way to the first pull-up: that tile speaks for both
+    tiles.push({ k: "Ride", unit: "kJ", a: kjs.map(function (r) { return { date: r.date, v: r.kj, say: r.kj, tip: r.kj + " kJ" }; }), line: "best " + B.bestKj + " kJ" });
+    tiles = tiles.filter(function (t) { return t.a.length >= (t.k === "Pull-up" ? 2 : 3); });
+    tiles.forEach(function (t) { t.idle = dn(lastDay.date) - dn(t.a[t.a.length - 1].date) > 21; });         // not trained in three weeks: say when, so an old number is not read as a current one
+    // the pull-up first, then what he is training, the most sessions first; what has rested for three weeks closes the grid
+    tiles.sort(function (a, b) { return a.idle - b.idle || (b.k === "Pull-up") - (a.k === "Pull-up") || b.a.length - a.a.length; });
+    box.innerHTML = tiles.map(function (t) {
+      var a = t.a, first = a[0], end = a[a.length - 1], vs = a.map(function (e) { return e.v; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
+      var Wd = 180, H = 40, x0 = dn(first.date), x1 = dn(end.date), X = function (e) { return (5 + (x1 === x0 ? .5 : (dn(e.date) - x0) / (x1 - x0)) * (Wd - 10)).toFixed(1); },
+        Y = function (e) { return (hi === lo ? H / 2 : 6 + (hi - e.v) / (hi - lo) * (H - 12)).toFixed(1); };
       var dots = a.map(function (e, i) {
-        return '<circle cx="' + X(dn(e.date)).toFixed(1) + '" cy="' + Y(val(e)).toFixed(1) + '" r="' + (i === a.length - 1 ? 3.6 : 2.4) + '" class="sm-dot' + (i === a.length - 1 ? " last" : "") + '"><title>' +
-          esc(fmt(e.date, "md") + ": " + (pu ? e.reps + " reps" : e.load + " lb × " + e.reps) + (e.note ? " (" + e.note + ")" : "")) + "</title></circle>";
+        return '<circle cx="' + X(e) + '" cy="' + Y(e) + '" r="' + (i === a.length - 1 ? 3.6 : 2.4) + '" class="sm-dot' + (i === a.length - 1 ? " last" : "") + '"><title>' +
+          esc(fmt(e.date, "md") + ": " + e.tip + (e.note ? " (" + e.note + ")" : "")) + "</title></circle>";
       }).join("");
-      var hand = /s$/.test(end.load), unit = pu ? "best set" : hand ? "lb a hand" : "lb", delta = v1 - v0;
-      var idle = dn(lastDay.date) - dn(end.date) > 21;          // not trained in three weeks: say when, so an old number is not read as a current one
-      return '<div class="lift' + (idle ? " idle" : "") + '"><h4>' + esc(k) + '</h4><div class="lv">' + (pu ? v1 : esc(String(end.load).replace(/s$/, ""))) + "<small>" + unit + "</small></div>" +
-        '<div class="ld">' + (idle ? "last done " + fmt(end.date, "md") : "from " + (pu ? v0 : esc(String(first.load).replace(/s$/, ""))) + " · " + (delta ? signed(delta, delta % 1 !== 0) : "no change")) + "</div>" +
-        '<svg viewBox="0 0 ' + Wd + " " + H + '" role="img" aria-label="' + esc(k + ", " + a.length + " sessions, from " + v0 + " to " + v1) + '"><polyline class="sm-line" points="' + pts + '"/>' + dots + "</svg></div>";
+      var delta = end.v - first.v;
+      return '<div class="lift' + (t.idle ? " idle" : "") + '"><h4>' + esc(t.k) + '</h4><div class="lv">' + esc(String(end.say)) + "<small>" + t.unit + '</small></div><span class="lp" data-pic="' + (PIC[t.k] || "gymBell") + '"></span>' +
+        '<div class="ld">' + (t.idle ? "last done " + fmt(end.date, "md") : t.line || "from " + esc(String(first.say)) + " · " + (delta ? signed(delta, delta % 1 !== 0) : "no change")) + "</div>" +
+        '<svg class="sm" viewBox="0 0 ' + Wd + " " + H + '" role="img" aria-label="' + esc(t.k + ", " + a.length + (t.k === "Ride" ? " rides, " : " sessions, ") + "from " + first.say + " to " + end.say + " " + t.unit) + '"><polyline class="sm-line" points="' +
+          a.map(function (e) { return X(e) + "," + Y(e); }).join(" ") + '"/>' + dots + "</svg></div>";
     }).join("");
-    // on a desk, as many columns as leave the last row fullest: fourteen movements stand seven and seven, not six, six and two
+    // the crabs come once the page has drawn: their boxes keep the room, and none is on the first screen
+    if (window.Crab) nextFrame(function () { setTimeout(function () {
+      Array.prototype.forEach.call(box.querySelectorAll(".lp"), function (el) { window.Crab.mount(el, el.getAttribute("data-pic"), { max: 3 }) || window.Crab.mount(el, "gymBell", { max: 3 }); });
+    }, 0); });
+    // on a desk, as many columns as leave the last row fullest: twenty tiles stand in fours of five, not in three sixes and two
     function cols() {
-      var w = box.clientWidth, n = names.length, c, e, best = 0, be = 1e9;
+      var w = box.clientWidth, n = tiles.length, c, e, best = 0, be = 1e9;
       if (w < 560) { box.style.gridTemplateColumns = ""; return; }          // a phone keeps the stylesheet's two
-      for (c = Math.floor(w / 140); c >= Math.max(2, Math.ceil(w / 220)); c--) { e = (c - n % c) % c; if (e < be) { be = e; best = c; } }
+      for (c = Math.floor(w / 170); c >= Math.max(2, Math.ceil(w / 270)); c--) { e = (c - n % c) % c; if (e < be) { be = e; best = c; } }
       if (best) box.style.gridTemplateColumns = "repeat(" + best + ", minmax(0, 1fr))";
+      box.classList.toggle("tight", w / best < 200);                        // narrow columns take the phone's size of picture
     }
     if ("ResizeObserver" in window) new ResizeObserver(cols).observe(box); else window.addEventListener("resize", cols);
     cols();
@@ -1252,27 +1288,73 @@
       if (state === "in") window.Crab.mount($("scaleCrab"), "scale", { value: f1(last.lb), happy: happy, label: "The crab on a scale reading " + f1(last.lb) + (happy ? ", pleased" : "") });
       else if (state === "doze") window.Crab.mount($("scaleCrab"), "doze", { label: "The crab, dozing off" });
       else window.Crab.mount($("scaleCrab"), "cobweb", { value: missed, label: "The crab looking around nervously, among cobwebs" });
-      window.Crab.mount($("dayScale"), "scale", { value: f1(last.lb), happy: happy, h: 30, label: "The crab on a scale" });
     }
     if ($("slate")) arrive($("slate"), function (el) { el.classList.add("in"); el.__in = Date.now(); });     // the chalk goes on when the board is first on screen (the body figure times itself by it)
     // the four pictures keep moving while the tile is on screen (they took turns for a day: "the icon animations aren always moving")
   })();
-  // the Phase 1 timeline: the milestones that fall inside the phase, oldest first, then today, then the finish
+  // the Phase 1 timeline: one card at a time under a rail of the whole phase. Swipe the cards, press the arrows, or press and
+  // drag along the rail: the crab on the rail walks to the day that is up. It opens on today
   (function () {
-    var box = $("timeline"); if (!box) return;
-    function row(cls, iso, title, text, pin) {
-      return '<li class="tl-i ' + cls + '"><div class="tl-when"><b>' + fmt(iso, "md") + "</b>Day " + (dn(iso) - D0 + 1) + '</div><div class="tl-pin">' + (pin || "") +
-        '</div><div class="tl-body"><div class="tl-t">' + title + '</div><p class="tl-x">' + text + "</p></div></li>";
+    var box = $("timeline"), rail = $("tlRail"), strip = $("tlStrip"); if (!box) return;
+    var NAME = { scale: "Scale", tape: "Tape", lift: "Gym", food: "Food", life: "Life", plan: "The plan", start: "The start", now: "Today", end: "The finish" };
+    var L = D.milestones.filter(function (e) { var d = dn(e.date); return d >= D0 && d <= Math.min(P1END, TODAY); })
+      .map(function (e) { return { k: e.tag, iso: e.date, t: esc(e.title), x: esc(e.text) }; });
+    if (TODAY < P1END) L.push({ k: "now", iso: last.date, t: f1(last.lb) + " lb", x: B.lost + " lb down. " + B.toGoal + " to go, " + B.daysLeft + " days left." });
+    L.push({ k: "end", iso: M.p1Close, t: "Phase 1 ends", x: "The finish line: " + f1(M.goal1) + " lb, read on the scale on New Year's morning." });
+    L.sort(function (a, b) { return dn(a.iso) - dn(b.iso) || (a.k === "now") - (b.k === "now"); });
+    var a0 = D0, a1 = dn(M.p1Close), days = a1 - a0 + 1, at = 0, moving = 0;
+    function pos(iso) { return (dn(iso) - a0) / (a1 - a0) * 100; }
+    var html = '<span class="tlx-line"></span><span class="tlx-done" style="width:' + clamp(pos(last.date), 0, 100).toFixed(2) + '%"></span>', m;
+    for (m = a0; m <= a1; m++) if (m === a0 || isoOf(m).slice(8) === "01") html += '<span class="tlx-mo" style="left:' + ((m - a0) / (a1 - a0) * 100).toFixed(2) + '%">' + fmt(isoOf(m), "md").split(" ")[0] + "</span>";
+    L.forEach(function (e) { html += '<i class="tlx-pin t-' + esc(e.k) + '" style="left:' + pos(e.iso).toFixed(2) + '%"></i>'; });
+    rail.innerHTML = '<div class="tlx-in">' + html + '<span class="tlx-crab"><span id="tlCrab"></span></span></div>';
+    rail.setAttribute("aria-valuemax", days);
+    strip.innerHTML = L.map(function (e) {
+      return '<li class="tlx-i t-' + esc(e.k) + '"><p class="tlx-k"><i></i>' + (NAME[e.k] || "") + "<span>" + fmt(e.iso, "md") + " · Day " + (dn(e.iso) - D0 + 1) + '</span></p><p class="tlx-t">' + e.t + '</p><p class="tlx-x">' + e.x + "</p></li>";
+    }).join("");
+    if (window.Crab) window.Crab.mount($("tlCrab"), "dot", { happy: true, label: "" });
+    var cards = strip.children, pins = rail.querySelectorAll(".tlx-pin"), man = rail.querySelector(".tlx-crab"), prev = $("tlPrev"), next = $("tlNext");
+    function mark(i) {
+      at = i;
+      for (var j = 0; j < L.length; j++) { cards[j].classList.toggle("on", j === i); pins[j].classList.toggle("on", j === i); }
+      man.style.left = pos(L[i].iso).toFixed(2) + "%";
+      prev.disabled = i === 0; next.disabled = i === L.length - 1;
+      rail.setAttribute("aria-valuenow", dn(L[i].iso) - D0 + 1);
+      rail.setAttribute("aria-valuetext", fmt(L[i].iso, "md") + ": " + cards[i].querySelector(".tlx-t").textContent);
     }
-    var rows = D.milestones.filter(function (e) { var d = dn(e.date); return d >= D0 && d <= Math.min(P1END, TODAY); })
-      .map(function (e) { return row("t-" + esc(e.tag), e.date, esc(e.title), esc(e.text)); });
-    if (TODAY < P1END) {
-      rows.push(row("tl-now", last.date, "Today: " + f1(last.lb) + " lb", B.lost + " lb down. " + B.toGoal + " to go, " + B.daysLeft + " days left.", '<span id="tlCrab"></span>'));
-      rows.push(row("tl-end", M.p1Close, "Phase 1 ends", "The finish line: " + f1(M.goal1) + " lb, read on the scale on New Year's morning."));
-    } else rows.push(row("tl-end is-done", M.p1Close, "Phase 1 ends", "The finish line: " + f1(M.goal1) + " lb, read on the scale on New Year's morning."));
-    box.innerHTML = rows.join("");
-    each(".tl-key li", function (li) { var k = li.querySelector("i"); li.hidden = !k || !box.querySelector("." + k.className.replace("k-", "t-")); });   // the key lists only what is on the line
-    if (window.Crab && $("tlCrab")) window.Crab.mount($("tlCrab"), "dot", { happy: true, label: "The crab, standing at today" });
+    function left(i) { return cards[i].offsetLeft - (strip.clientWidth - cards[i].offsetWidth) / 2; }
+    function go(i, now) {
+      i = clamp(i, 0, L.length - 1); mark(i); moving = Date.now();
+      strip.scrollTo({ left: left(i), behavior: now || CALM ? "auto" : "smooth" });
+    }
+    prev.addEventListener("click", function () { go(at - 1); });
+    next.addEventListener("click", function () { go(at + 1); });
+    strip.addEventListener("scroll", function () {               // a swipe: the card nearest the middle is the one that is up
+      if (Date.now() - moving < 500) return;
+      var c = strip.scrollLeft, best = 0;
+      for (var j = 1; j < L.length; j++) if (Math.abs(left(j) - c) < Math.abs(left(best) - c)) best = j;
+      if (best !== at) mark(best);
+    }, { passive: true });
+    strip.addEventListener("pointerdown", function () { moving = 0; }, { passive: true });
+    strip.addEventListener("click", function (ev) { var li = ev.target.closest && ev.target.closest(".tlx-i"); if (li && !li.classList.contains("on")) go([].indexOf.call(cards, li)); });
+    function under(ev) {
+      var r = rail.querySelector(".tlx-in").getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 100, best = 0;
+      for (var j = 1; j < L.length; j++) if (Math.abs(pos(L[j].iso) - x) < Math.abs(pos(L[best].iso) - x)) best = j;
+      return best;
+    }
+    var held = false;
+    rail.addEventListener("pointerdown", function (ev) { held = true; try { rail.setPointerCapture(ev.pointerId); } catch (e) { } go(under(ev)); });
+    rail.addEventListener("pointermove", function (ev) { if (!held) return; var i = under(ev); if (i !== at) go(i, true); });
+    ["pointerup", "pointercancel"].forEach(function (n) { rail.addEventListener(n, function () { held = false; }); });
+    rail.addEventListener("keydown", function (ev) {
+      var to = { ArrowLeft: at - 1, ArrowDown: at - 1, ArrowRight: at + 1, ArrowUp: at + 1, Home: 0, End: L.length - 1 }[ev.key];
+      if (to != null) { ev.preventDefault(); go(to); }
+    });
+    var start = L.length - 1; L.forEach(function (e, i) { if (e.k === "now") start = i; });
+    go(start, true);
+    var wide = strip.clientWidth;
+    window.addEventListener("resize", function () { if (strip.clientWidth !== wide) { wide = strip.clientWidth; go(at, true); } });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { go(at, true); });
   })();
 
   // =====================================================================
@@ -1353,7 +1435,6 @@
 
   // ---------- the crab, everywhere else ----------
   if (window.Crab) {
-    var gc = $("gradeCrab"); if (gc) window.Crab.mount(gc, "grade", { value: lastDay.grade || "A", h: 30, label: "The crab holding up the latest grade, " + (lastDay.grade || "none") });
     // one of the pictures carries his real number: the step counter reaches the day's count. A scene that shows a number
     // stands only where that number is real.
     var walkEl = document.querySelector("#recStep [data-crab]");
@@ -1363,16 +1444,6 @@
     }
     window.Crab.auto();
   }
-  // captions that quote the logs
-  (function () {
-    function set(id, txt) { var e = $(id); if (e && txt) e.textContent = txt; }
-    function lastOf(k) { var a = byMove[k]; return a && a[a.length - 1]; }
-    var sq = lastOf("Goblet squat"), inc = lastOf("Incline DB press"), pu = lastOf("Pull-up");
-    set("capSquat", sq && sq.load + " lb · " + sq.reps);
-    set("capPress", inc && inc.load + " · " + inc.reps);
-    set("capPull", pu && pu.reps);
-    set("capBike", B.bestKj ? "best " + B.bestKj + " kJ" : "");
-  })();
 
   // =====================================================================
   // 10 · a typical day: the graded days, a brick each, stacked into bins
@@ -1742,7 +1813,7 @@
     return api;
   }
   function span(a, b, unit) { return int(a) + " to " + int(b - 1) + " " + unit; }
-  function signed(v) { return (v < 0 ? "−" : "") + int(Math.abs(v)); }
+  function minus(v) { return (v < 0 ? "−" : "") + int(Math.abs(v)); }      // a whole number with a real minus sign and no plus (signed() writes both)
   // each wall's picture goes up before the wall is drawn: the Steps wall measures its own head to decide how tall its plot is
   if (window.Crab) [["hProteinIcon", "shake"], ["hIntakeIcon", "chicken"], ["hDeficitIcon", "arrow", "down"], ["hStepsIcon", "shoe"]].forEach(function (f) {
     if ($(f[0])) window.Crab.mount($(f[0]), f[1], { value: f[2], max: 4 });
@@ -1751,7 +1822,7 @@
     fmt: function (v) { return Math.round(v) + " g"; }, tick: function (v) { return v; }, ref: 165, refName: "floor 165", range: function (a, b) { return span(a, b, "g"); } });
   bricks("hIntake", { name: "Calories eaten", bin: 250, steps: [250, 500, 1000], up: false, unit: "kcal", value: function (r) { return r.intake; }, num: int, fmt: function (v) { return int(v); },
     tick: function (v) { return int(v); }, range: function (a, b) { return span(a, b, "kcal"); } });
-  morph("hDeficit", { name: "Daily deficit", bin: 250, steps: [250, 500, 1000], up: true, unit: "kcal", value: function (r) { return r.deficit; }, num: signed, fmt: signed, tick: signed,
+  morph("hDeficit", { name: "Daily deficit", bin: 250, steps: [250, 500, 1000], up: true, unit: "kcal", value: function (r) { return r.deficit; }, num: minus, fmt: minus, tick: minus,
     neg: function (a) { return a < 0; }, ref: 0, refName: "surplus", sw: function (v) { return v < 0 ? "c" : "g"; },
     range: function (a, b) { return b <= 0 ? "Surplus of " + int(-b + 1) + " to " + int(-a) + " kcal" : "Deficit of " + int(Math.max(0, a)) + " to " + int(b - 1) + " kcal"; },
     days: {
@@ -1819,7 +1890,7 @@
     var r = lastDay; if (!r || !$("recFood")) return;
     var over = r.deficit < 0, graded = r.grade && r.grade !== "–";
     recent("recFood", r.date, {
-      tag: graded ? stamp(r.grade.charAt(0).replace("F", "D"), "Grade " + r.grade, r.sub) : stamp("x", r.assumed ? "Assumed" : "Not graded"),
+      tag: graded ? stamp(r.grade.charAt(0), "Grade " + r.grade, r.sub) : stamp("x", r.assumed ? "Assumed" : "Not graded"),
       side: '<ul class="dayfacts d3">' + counter("chicken", r.intake, "kcal", r.assumed ? "assumed" : "eaten") + counter("shake", r.protein, "grams", "protein") +
         counter("arrow", r.deficit == null ? null : Math.abs(r.deficit), "kcal", over ? "surplus" : "deficit", over ? "up" : "down") + "</ul>"
     });

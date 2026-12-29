@@ -33,7 +33,7 @@
   --step: #12b594;       /* steps */
   --blush: #c2410c;
   /* status: only where a colour means good or bad, and always with a label */
-  --good: #0aac23; --good-2: #8fd08a; --warn: #fbb315; --crit: #e25657;
+  --good: #0aac23; --good-2: #8fd08a; --warn: #fbb315; --crit: #e25657; --fail: #a01733;
   --bmi-a: .17;          /* how strong the BMI bands are behind a chart */
   --display: "Jersey 10", "CB pixel fallback", "Arial Narrow", sans-serif;
   --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -171,7 +171,6 @@ h1 .bod { color: var(--crab); }
 
 /* ---------- reels: rows of cards. A grid on a desk, a swipe strip on a phone ---------- */
 .reel { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.reel.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .station { background: var(--surface); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); min-width: 0; }
 .station .stage { border-bottom: 0; padding: 14px 4px 0; }
 .station .cap { margin: 0; border-top: 2px solid var(--ink); padding: 6px 9px 5px; font-size: 11px; }
@@ -389,7 +388,7 @@ h1 .bod { color: var(--crab); }
 .key-dash { width: 20px; border-top: 2px dashed var(--scale); }
 .key-est { width: 20px; border-top: 2px solid var(--scale); }
 .key-avg { width: 20px; border-top: 2px solid var(--ink); }
-.key-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--scale); }
+.key-dot { width: 10px; height: 10px; background: #ff9d4a; }
 .key-ring { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); }
 .key-clinic { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted); }
 .key-hist { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
@@ -483,6 +482,10 @@ h1 .bod { color: var(--crab); }
 .s-trend.gap { stroke-dasharray: 1.5 4.5; opacity: .62; }
 .s-dot { fill: var(--scale); stroke: var(--surface); stroke-width: 1.5; }
 .s-dot.big { stroke-width: 2; }
+/* a weigh-in: a square in the lit orange with a dark edge, so that it stands off the red and yellow bands behind it */
+.s-wi { fill: #ff9d4a; stroke: var(--paper); stroke-width: 1; shape-rendering: geometricPrecision; }
+.s-wi.big { fill: var(--ink); stroke: var(--crab); stroke-width: 3; }
+.s-thread { fill: none; stroke: #ff9d4a; stroke-width: 1.4; stroke-linejoin: round; }
 .s-dot.tiny { stroke: none; }
 .s-hist { fill: var(--muted); opacity: .6; }
 .s-clinic { fill: var(--surface); stroke: var(--muted); stroke-width: 1.4; }
@@ -520,17 +523,18 @@ h1 .bod { color: var(--crab); }
 .tip .tn { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--ink-2); }
 
 /* grades: colour plus the letter, never colour alone */
-.g-A { fill: var(--good); } .g-B { fill: var(--good-2); } .g-C { fill: var(--warn); } .g-D { fill: var(--crit); }
+.g-A { fill: var(--good); } .g-B { fill: var(--good-2); } .g-C { fill: var(--warn); } .g-D { fill: var(--crit); } .g-F { fill: var(--fail); }
 .g-x { fill: var(--rule); } .g-pend { fill: none; stroke: var(--axis); stroke-width: 1; stroke-dasharray: 2 2; } .g-fut { fill: none; stroke: var(--rule); stroke-width: 1; }
 .g-miss { fill: none; stroke: var(--crit); stroke-width: 1.5; stroke-dasharray: 3 2; }
 .g-t { font-family: var(--mono); font-size: 10.5px; font-weight: 600; text-anchor: middle; pointer-events: none; }
-.g-t.on-A, .g-t.on-D { fill: #fff; } .g-t.on-B, .g-t.on-C { fill: var(--on-bright); }
+.g-t.on-A, .g-t.on-D, .g-t.on-F { fill: #fff; } .g-t.on-B, .g-t.on-C { fill: var(--on-bright); }
 .pill { display: inline-block; min-width: 2.1em; text-align: center; padding: 0 6px; font-family: var(--mono); font-size: 12px; font-weight: 600; line-height: 1.6; border-radius: 2px; }
 .pill.A { background: var(--good); color: #fff; } .pill.B { background: var(--good-2); color: var(--on-bright); }
-.pill.C { background: var(--warn); color: var(--on-bright); } .pill.D { background: var(--crit); color: #fff; }
+.pill.C { background: var(--warn); color: var(--on-bright); } .pill.D { background: var(--crit); color: #fff; } .pill.F { background: var(--fail); color: #fff; }
 .pill.x { background: var(--rule); color: var(--ink-2); }
 .gridwrap { display: grid; grid-template-columns: minmax(0, 690px) minmax(246px, 1fr); gap: 14px 40px; align-items: center; }   /* the counts keep the width of their longest label: around 1000 px the calendar gives way, not the words */
 .grade-row { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.grade-row li[hidden] { display: none !important; }
 .grade-row li { display: flex; align-items: center; gap: 10px; padding: 7px 12px 7px 8px; border: 1.5px solid var(--ink); background: var(--paper); font-family: var(--mono); font-size: 12px; color: var(--ink-2); white-space: nowrap; min-width: 0; }
 .grade-row b { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: .7; color: var(--ink); min-width: 1.1em; }
 .grade-row .gl { overflow: hidden; text-overflow: ellipsis; }
@@ -610,7 +614,7 @@ h1 .bod { color: var(--crab); }
 .gtag { flex: none; margin: 0; padding: 5px 10px 4px; font-family: var(--display); font-size: 28px; line-height: .86; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
 .gtag b { font-weight: 400; }
 .gtag.A { background: var(--good); color: #fff; } .gtag.B { background: var(--good-2); color: var(--on-bright); }
-.gtag.C { background: var(--warn); color: var(--on-bright); } .gtag.D { background: var(--crit); color: #fff; }
+.gtag.C { background: var(--warn); color: var(--on-bright); } .gtag.D { background: var(--crit); color: #fff; } .gtag.F { background: var(--fail); color: #fff; }
 .gtag.x { background: var(--rule); color: var(--ink-2); }
 /* it lands like a stamp when the card comes into view. Only its size moves, so a browser that never runs this still shows the grade */
 @keyframes stamp { 0% { transform: scale(1.7); } 40% { transform: scale(.88); } 70%, 100% { transform: scale(1); } }
@@ -618,38 +622,48 @@ h1 .bod { color: var(--crab); }
 .note { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
 
 /* ---------- milestones ---------- */
-/* THE TIMELINE (Phase 1): one spine from the first day to the last, a square on it for each milestone, the date on
-   its left and the note on its right. Solid as far as today, where the crab stands; dashed from there to the finish.
-   Two columns on a wide screen: the spine picks up at the top of the second */
-.tl-key { margin-bottom: 16px; }
-.tl-key i { width: 10px; height: 10px; background: var(--ink); }
-.tl-key .k-scale, .t-scale .tl-pin::after { background: var(--crab); } .tl-key .k-tape, .t-tape .tl-pin::after { background: var(--step); }
-.tl-key .k-food, .t-food .tl-pin::after { background: var(--crit); } .tl-key .k-plan, .t-plan .tl-pin::after { background: var(--plan); }
-.tl-key .k-life, .t-life .tl-pin::after { background: var(--warn); }
-.tl { list-style: none; margin: 0; padding: 0; }
-.tl-i { display: grid; grid-template-columns: 52px 26px minmax(0, 1fr); column-gap: 9px; break-inside: avoid; }
-.tl-when { padding-top: 3px; text-align: right; font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; line-height: 1.5; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-.tl-when b { display: block; font-size: 12px; font-weight: 600; color: var(--ink); }
-.tl-pin { position: relative; }
-.tl-pin::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 2px; background: var(--axis); }
-.tl-pin::after { content: ""; position: absolute; left: 7px; top: 6px; width: 12px; height: 12px; background: var(--ink); box-shadow: 0 0 0 3px var(--paper); }
-.tl-i:first-child .tl-pin::before { top: 10px; }
-.t-start .tl-pin::after { background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 3px var(--paper); }
-.tl-body { min-width: 0; padding-bottom: 22px; }
-.tl-t { font-family: var(--display); font-size: 28px; line-height: .86; text-transform: uppercase; text-wrap: balance; padding-top: 2px; }
-.tl-x { margin: 5px 0 0; max-width: 30rem; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
-.tl-now .tl-pin::before, .tl-end .tl-pin::before { background: repeating-linear-gradient(to bottom, var(--axis) 0 4px, transparent 4px 8px); }
-.tl-now .tl-pin::after { content: none; }
-.tl-now .tl-pin span { position: absolute; left: 1px; top: 2px; width: 23px; background: var(--paper); box-shadow: 0 0 0 3px var(--paper); }
-.tl-now .tl-t { color: var(--crab-ink); }
-.tl-end .tl-pin::before { bottom: auto; height: 8px; }
-.tl-end .tl-pin::after { left: 5px; top: 4px; width: 16px; height: 16px; background: conic-gradient(var(--ink) 25%, var(--paper) 0 50%, var(--ink) 0 75%, var(--paper) 0) 0 0 / 8px 8px; box-shadow: 0 0 0 2px var(--ink), 0 0 0 5px var(--paper); }
-.tl-end.is-done .tl-pin::before { background: var(--axis); }
-.tl-end .tl-body { padding-bottom: 0; }
-@media (min-width: 900px) {
-  .tl { columns: 2; column-gap: 56px; }
-  .tl-i { grid-template-columns: 60px 26px minmax(0, 1fr); column-gap: 12px; }
+/* THE TIMELINE (Phase 1): a rail of the whole phase with a square for each milestone, and one card under it, the one the crab
+   on the rail stands at. The cards are a strip that scrolls sideways, so a swipe works as it does anywhere; the strip is as
+   tall as its tallest card, so nothing under it moves */
+.tlx { margin-top: 34px; min-width: 0; }
+.tlx-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tlx-top .sub { margin: 0; }
+.tlx-nav { display: flex; flex: none; }
+.tlx-nav button { width: 48px; height: 44px; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--ink); color: var(--ink); cursor: pointer; }
+.tlx-nav button + button { border-left: 0; }
+.tlx-nav svg { height: 16px; fill: currentColor; shape-rendering: crispEdges; }
+.tlx-nav button:hover { background: color-mix(in srgb, var(--crab) 22%, var(--surface)); }
+.tlx-nav button:disabled { color: color-mix(in srgb, var(--muted) 50%, var(--surface)); cursor: default; background: var(--surface); }
+.tlx-rail { height: 66px; padding: 0 12px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.tlx-in { position: relative; height: 100%; }
+.tlx-line, .tlx-done { position: absolute; left: 0; top: 38px; height: 2px; }
+.tlx-line { right: 0; background: repeating-linear-gradient(to right, var(--axis) 0 4px, transparent 4px 8px); }
+.tlx-done { background: var(--muted); }
+.tlx-mo { position: absolute; top: 50px; font-family: var(--mono); font-size: 11px; line-height: 14px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.tlx-pin { position: absolute; top: 33px; width: 12px; height: 12px; margin-left: -6px; box-shadow: 0 0 0 2px var(--paper); }
+.tlx-pin.on { z-index: 2; box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+.tlx-crab { position: absolute; top: 5px; width: 23px; margin-left: -11.5px; z-index: 3; transition: left .32s steps(8, end); }
+.tlx-pin, .tlx-k i { background: var(--k, var(--ink)); }
+.t-scale { --k: var(--crab); } .t-tape { --k: var(--step); } .t-food { --k: var(--crit); }
+.t-plan { --k: var(--plan); } .t-life { --k: var(--warn); } .t-lift { --k: var(--good); } .t-now { --k: var(--crab-ink); }
+.tlx-pin.t-end, .t-end .tlx-k i { background: conic-gradient(var(--ink) 25%, var(--paper) 0 50%, var(--ink) 0 75%, var(--paper) 0) 0 0 / 6px 6px; outline: 1px solid var(--ink); outline-offset: -1px; }
+.tlx-strip { display: flex; gap: 12px; list-style: none; margin: 8px calc(var(--pad) * -1) 0; padding: 0 calc((100% - 400px) / 2); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; position: relative; }
+.tlx-strip::-webkit-scrollbar { display: none; }
+.tlx-i { flex: 0 0 400px; scroll-snap-align: center; padding: 13px 15px 15px; border: 2px solid var(--rule); background: var(--surface); cursor: pointer; }
+.tlx-i > * { color: var(--muted); }
+.tlx-i.on { border-color: var(--ink); cursor: default; }
+.tlx-k { margin: 0; display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; }
+.tlx-k i { width: 10px; height: 10px; flex: none; }
+.tlx-k span { margin-left: auto; }
+.tlx-t { margin: 9px 0 0; font-family: var(--display); font-size: 30px; line-height: .88; text-transform: uppercase; text-wrap: balance; }
+.tlx-x { margin: 7px 0 0; font-size: 14px; line-height: 1.4; }
+.tlx-i.on .tlx-k { color: var(--ink-2); } .tlx-i.on .tlx-t { color: var(--ink); } .tlx-i.on .tlx-x { color: var(--ink-2); } .tlx-i.t-now.on .tlx-t { color: var(--crab-ink); }
+@media (min-width: 561px) { .tlx-strip { -webkit-mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent); } }
+@media (max-width: 560px) {
+  .tlx-strip { padding: 0 24px; gap: 8px; }
+  .tlx-i { flex-basis: 100%; }
 }
+@media (prefers-reduced-motion: reduce) { .tlx-crab { transition: none; } }
 .more-btn { display: inline-flex; align-items: center; min-height: 38px; margin-top: 12px; padding: 0 14px; font-family: var(--mono); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink); background: var(--surface); border: 2px solid var(--ink); cursor: pointer; }
 .more-btn:hover { background: var(--ink); color: var(--paper); }
 
@@ -690,15 +704,28 @@ h1 .bod { color: var(--crab); }
 @keyframes tape-hop { 0%, 80% { transform: translateY(0); } 20%, 60% { transform: translateY(-4px); } 40% { transform: translateY(-6px); } }
 @media print { .tape .ph, .tape .fin { visibility: visible !important; } }
 
-/* ---------- small multiples: the lifts ---------- */
-.lifts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
-.lift { position: relative; padding: 11px 12px 8px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); min-width: 0; }
-.lift h4 { margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lift .lv { font-family: var(--display); font-size: 38px; line-height: .9; margin-top: 4px; white-space: nowrap; }
-.lift .lv small { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: 6px; }
-.lift.idle .lv { color: var(--muted); }   /* not trained in three weeks: the number is history, and the line under it says when */
-.lift .ld { font-family: var(--mono); font-size: 11px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lift svg { display: block; width: 100%; height: auto; overflow: visible; margin-top: 4px; }
+/* ---------- small multiples: the lifts ----------
+   A tile is the movement's name, then the latest load with the crab doing that movement beside it, the line under them,
+   and the loads as a small chart. The picture is 32 squares by 24: two pixels a square on a phone, three from 561 px. */
+.lifts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+.lift { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto 1fr; grid-template-areas: "n n" "v p" "d d" "s s"; padding: 11px 12px 8px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); min-width: 0; }
+.lift h4 { grid-area: n; margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.2; }
+.lift .lv { grid-area: v; align-self: center; font-family: var(--display); font-size: 38px; line-height: .9; white-space: nowrap; }
+.lift .lv small { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: 5px; }
+.lift .lp { grid-area: p; width: 96px; height: 72px; margin-top: 1px; }
+.lifts.tight .lp { width: 64px; height: 48px; }
+.lift .ld { grid-area: d; margin-top: 2px; font-family: var(--mono); font-size: 11px; line-height: 1.35; color: var(--ink-2); }
+.lift .sm { grid-area: s; align-self: end; display: block; width: 100%; height: auto; overflow: visible; margin-top: 5px; }
+/* not trained in three weeks: the number is history, the line under it says when, and the crab stands still in dimmed
+   colours. The colours are mixed with the tile's; nothing is made see-through */
+.lift.idle .lv { color: var(--muted); }
+.lift.idle .crab * { animation: none !important; }
+.lift.idle .crab .o { fill: color-mix(in srgb, var(--crab) 46%, var(--surface)); }
+.lift.idle .crab .k { fill: color-mix(in srgb, var(--iron) 46%, var(--surface)); }
+.lift.idle .crab .gy { fill: color-mix(in srgb, #6c7a94 55%, var(--surface)); }
+.lift.idle .crab .kb2 { fill: color-mix(in srgb, #1f6fd0 46%, var(--surface)); }
+.lift.idle .crab .r { fill: color-mix(in srgb, #d8362f 46%, var(--surface)); }
+.lift.idle .crab .b { fill: none; }                              /* no sweat */
 .sm-line { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
 .sm-dot { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
 .sm-dot.last { fill: var(--crab); }
@@ -824,6 +851,7 @@ footer.end p b { font-weight: 600; opacity: 1; }
   .grade-row li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 8px; padding: 6px 9px 6px 7px; font-size: 11px; }
   .grade-row b { font-size: 32px; }
   .grade-row .gl { grid-column: 1 / -1; }
+  #gradeF { grid-column: 1 / -1; grid-template-columns: auto auto minmax(0, 1fr); } #gradeF .gl { grid-column: auto; }
 }
 /* ---------- one column ---------- */
 @media (max-width: 760px) {
@@ -833,6 +861,7 @@ footer.end p b { font-weight: 600; opacity: 1; }
   .chapter { padding-top: 56px; }
   .chapter-head { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 20px; }
   .ch-crab, .ch-crab.big { width: auto; order: -1; }
+  .brief .ch-crab.big { order: 0; margin-top: -34px; }                              /* the words first: the picture has empty rows over it for the press, and they read as a hole under the part's title */
   .latest { grid-template-columns: minmax(0, 1fr); }
   .cards3 { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -873,6 +902,7 @@ footer.end p b { font-weight: 600; opacity: 1; }
   .legend { font-size: 12.5px; gap: 3px 13px; }
   .facts { gap: 2px 18px; font-size: 12px; }
   .lifts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lift .lp { width: 64px; height: 48px; }
   .say { font-size: 15px; }
   .thead input { min-width: 0; width: 100%; font-size: 16px; }   /* 16 px: iOS zooms the page for anything smaller */
   .thead label { flex: 1 1 100%; }
@@ -960,23 +990,11 @@ footer.end p b { font-weight: 600; opacity: 1; }
 .sc-press .cb-arm { transform-origin: 50% 100%; animation: cb-press-arm 2.6s infinite; }
 .sc-press .cb-strain { opacity: 0; animation: cb-strain 2.6s steps(1, end) infinite; }
 
-/* squat: top drops 3 rows, legs fold from 4 to 1 */
-@keyframes cb-squat-top { 0%, 10% { transform: translateY(0); animation-timing-function: steps(3, end); } 36%, 52% { transform: translateY(3px); animation-timing-function: steps(3, end); } 72%, 100% { transform: translateY(0); } }
-@keyframes cb-squat-leg { 0%, 10% { transform: scaleY(1); animation-timing-function: steps(3, end); } 36%, 52% { transform: scaleY(.25); animation-timing-function: steps(3, end); } 72%, 100% { transform: scaleY(1); } }
-.sc-squat .cb-top { animation: cb-squat-top 2.9s infinite; }
-.sc-squat .cb-leg { transform-origin: 50% 100%; animation: cb-squat-leg 2.9s infinite; }
-
-/* deadlift: the same legs, starting from the floor */
+/* deadlift: the top starts 3 rows down, on legs folded from 4 rows to 1 */
 @keyframes cb-dl-top { 0%, 18% { transform: translateY(3px); animation-timing-function: steps(3, end); } 38%, 66% { transform: translateY(0); animation-timing-function: steps(3, end); } 84%, 100% { transform: translateY(3px); } }
 @keyframes cb-dl-leg { 0%, 18% { transform: scaleY(.25); animation-timing-function: steps(3, end); } 38%, 66% { transform: scaleY(1); animation-timing-function: steps(3, end); } 84%, 100% { transform: scaleY(.25); } }
 .sc-deadlift .cb-top { animation: cb-dl-top 3.1s infinite; }
 .sc-deadlift .cb-leg { transform-origin: 50% 100%; animation: cb-dl-leg 3.1s infinite; }
-
-/* pull-up: 8 rows up, slower down */
-@keyframes cb-pu-all { 0%, 14% { transform: translateY(0); animation-timing-function: steps(8, end); } 40%, 54% { transform: translateY(-8px); animation-timing-function: steps(8, end); } 88%, 100% { transform: translateY(0); } }
-@keyframes cb-pu-arm { 0%, 14% { transform: scaleY(1); animation-timing-function: steps(8, end); } 40%, 54% { transform: scaleY(.46667); animation-timing-function: steps(8, end); } 88%, 100% { transform: scaleY(1); } }
-.sc-pullup .cb-all { animation: cb-pu-all 3.3s infinite; }
-.sc-pullup .cb-arm { transform-origin: 50% 0; animation: cb-pu-arm 3.3s infinite; }
 
 /* dumbbells: three rows, alternating */
 @keyframes cb-db { 0%, 8% { transform: translateY(0); animation-timing-function: steps(3, end); } 28%, 46% { transform: translateY(-3px); animation-timing-function: steps(3, end); } 66%, 100% { transform: translateY(0); } }
@@ -1055,7 +1073,7 @@ footer.end p b { font-weight: 600; opacity: 1; }
 /* gait: two legs at a time, the body rides it, the arms swing (frames) */
 @keyframes cb-belt { from { transform: translateX(0); } to { transform: translateX(-6px); } }
 .crab .cb-leg { transform-origin: 50% 0; }
-.sc-squat .cb-leg, .sc-deadlift .cb-leg { transform-origin: 50% 100%; }
+.sc-deadlift .cb-leg { transform-origin: 50% 100%; }
 .sc-walk .cb-leg-a, .sc-stroll .cb-leg-a, .sc-carry .cb-leg-a, .is-walking .cb-leg-a { animation: cb-gait .68s steps(1, end) infinite; }
 .sc-walk .cb-leg-b, .sc-stroll .cb-leg-b, .sc-carry .cb-leg-b, .is-walking .cb-leg-b { animation: cb-gait .68s steps(1, end) infinite; animation-delay: -.34s; }
 .sc-walk .cb-top, .sc-stroll .cb-top, .sc-carry .cb-top { animation: cb-bob .34s steps(1, end) infinite; }
@@ -1064,10 +1082,6 @@ footer.end p b { font-weight: 600; opacity: 1; }
 .sc-run .cb-leg-b, .sc-soon2 .cb-leg-b { animation: cb-gait .36s steps(1, end) infinite; animation-delay: -.18s; }
 .sc-run .cb-top, .sc-soon2 .cb-top { animation: cb-bob .18s steps(1, end) infinite; }
 .sc-run .cb-belt { animation: cb-belt .3s steps(6, end) infinite; }
-.sc-bike .cb-leg-a { animation: cb-gait .5s steps(1, end) infinite; }
-.sc-bike .cb-leg-b { animation: cb-gait .5s steps(1, end) infinite; animation-delay: -.25s; }
-.sc-bike .cb-spoke-a { animation: cb-tog .25s steps(1, end) infinite; }
-.sc-bike .cb-spoke-b { animation: cb-tog .25s steps(1, end) infinite; animation-delay: -.125s; }
 /* the bar's mark: at rest the dumbbells are up; while the page scrolls (.is-busy) he does the section's set */
 .sc-reps { --cb-t: .56s; }
 .sc-reps .rp-6 { --cb-t: .3s; }
@@ -1524,8 +1538,6 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 }
 @media (prefers-reduced-motion: reduce) { .kk-ten i { visibility: visible; } }
 @media print { .kk-ten i { visibility: visible !important; animation: none !important; } }   /* on paper the shelf is full, arrived or not */
-/* the four machines on the gym floor, and the pairs of figures further down (bricks beside the same thing day by day) */
-.reel.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* Steps, under its head: the walk outside (what he hears on it), the one total, and the wall of bricks. One under the
    other on a phone. From 761 px the walk stands over the total and the figure beside them is as tall as both (its plot
    is drawn to that height: morph(), height). The total is one line, its name and its note with the number at the
@@ -1545,6 +1557,7 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 }
 .sub-d { margin: -4px 0 14px; max-width: 40rem; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
 @media (max-width: 374px) { .soon-card .sec-t { font-size: 46px; } }
+@media (max-width: 374px) { .lift .lv { font-size: 30px; } .lift .lv small { display: block; margin: 1px 0 0; line-height: 1.2; } }   /* the unit goes under its number, clear of the crab */
 @media (max-width: 339px) { .soon-card { grid-template-columns: 94px minmax(0, 1fr); } }   /* the picture at two pixels a square, so the name still fits beside it */
 /* end: data */
 /* ==== round 6: Alex and the crab together (scenes) ==== */
@@ -2587,4 +2600,191 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 @keyframes zwua-3 { 0% { opacity: 0; } 35.714% { opacity: 1; } 64.286%, 100% { opacity: 0; } }
 @keyframes zwua-4 { 0% { opacity: 0; } 64.286%, 100% { opacity: 1; } }
 .sc-duoWakeUp .zwua-1 { animation: zwua-1 var(--cb-loop) steps(1, end) infinite; } .sc-duoWakeUp .zwua-2 { animation: zwua-2 var(--cb-loop) steps(1, end) infinite; } .sc-duoWakeUp .zwua-3 { animation: zwua-3 var(--cb-loop) steps(1, end) infinite; } .sc-duoWakeUp .zwua-4 { animation: zwua-4 var(--cb-loop) steps(1, end) infinite; }
+
+/* the exercise pictures ("gym…" in crab.js): one movement each, 32 squares by 24, on the tile of its loads in Workouts. Their
+   drawings are switched with visibility and not with opacity, because a phone has eight or more of them on screen at once */
+.crab .gy { fill: #6c7a94; }
+.sc-gymBackExt { --cb-loop: 2.8s; }
+.sc-gymBackExt .st { opacity: 1; visibility: hidden; }
+/* .gbe-n, in 14 ticks: 1x4 2x2 3x5 2x3 */
+.sc-gymBackExt .gbe-3 { visibility: visible; }
+@keyframes gbe-1 { 0% { visibility: visible; } 28.571%, 100% { visibility: hidden; } }
+@keyframes gbe-2 { 0% { visibility: hidden; } 28.571% { visibility: visible; } 42.857% { visibility: hidden; } 78.571%, 100% { visibility: visible; } }
+@keyframes gbe-3 { 0% { visibility: hidden; } 42.857% { visibility: visible; } 78.571%, 100% { visibility: hidden; } }
+.sc-gymBackExt .gbe-1 { animation: gbe-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymBackExt .gbe-2 { animation: gbe-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymBackExt .gbe-3 { animation: gbe-3 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymBell { --cb-loop: 2.4s; }
+.sc-gymBell .st { opacity: 1; visibility: hidden; }
+/* .gbl-n, in 10 ticks: 1x4 2x1 3x4 4x1 */
+.sc-gymBell .gbl-1 { visibility: visible; }
+@keyframes gbl-1 { 0% { visibility: visible; } 40%, 100% { visibility: hidden; } }
+@keyframes gbl-2 { 0% { visibility: hidden; } 40% { visibility: visible; } 50%, 100% { visibility: hidden; } }
+@keyframes gbl-3 { 0% { visibility: hidden; } 50% { visibility: visible; } 90%, 100% { visibility: hidden; } }
+@keyframes gbl-4 { 0% { visibility: hidden; } 90%, 100% { visibility: visible; } }
+.sc-gymBell .gbl-1 { animation: gbl-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymBell .gbl-2 { animation: gbl-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymBell .gbl-3 { animation: gbl-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymBell .gbl-4 { animation: gbl-4 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymCalf { --cb-loop: 1.8s; }
+.sc-gymCalf .st { opacity: 1; visibility: hidden; }
+/* .gcf-n, in 11 ticks: 1x4 2x1 3x4 2x2 */
+.sc-gymCalf .gcf-3 { visibility: visible; }
+@keyframes gcf-1 { 0% { visibility: visible; } 36.364%, 100% { visibility: hidden; } }
+@keyframes gcf-2 { 0% { visibility: hidden; } 36.364% { visibility: visible; } 45.455% { visibility: hidden; } 81.818%, 100% { visibility: visible; } }
+@keyframes gcf-3 { 0% { visibility: hidden; } 45.455% { visibility: visible; } 81.818%, 100% { visibility: hidden; } }
+.sc-gymCalf .gcf-1 { animation: gcf-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymCalf .gcf-2 { animation: gcf-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymCalf .gcf-3 { animation: gcf-3 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymChest { --cb-loop: 2.2s; }
+.sc-gymChest .st { opacity: 1; visibility: hidden; }
+/* .gcp-n, in 11 ticks: 1x3 2x1 3x1 4x3 3x2 2x1 */
+.sc-gymChest .gcp-4 { visibility: visible; }
+@keyframes gcp-1 { 0% { visibility: visible; } 27.273%, 100% { visibility: hidden; } }
+@keyframes gcp-2 { 0% { visibility: hidden; } 27.273% { visibility: visible; } 36.364% { visibility: hidden; } 90.909%, 100% { visibility: visible; } }
+@keyframes gcp-3 { 0% { visibility: hidden; } 36.364% { visibility: visible; } 45.455% { visibility: hidden; } 72.727% { visibility: visible; } 90.909%, 100% { visibility: hidden; } }
+@keyframes gcp-4 { 0% { visibility: hidden; } 45.455% { visibility: visible; } 72.727%, 100% { visibility: hidden; } }
+.sc-gymChest .gcp-1 { animation: gcp-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymChest .gcp-2 { animation: gcp-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymChest .gcp-3 { animation: gcp-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymChest .gcp-4 { animation: gcp-4 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymCrunch { --cb-loop: 2.4s; }
+.sc-gymCrunch .st { opacity: 1; visibility: hidden; }
+/* .gcr-n, in 12 ticks: 1x3 2x1 3x1 4x4 3x2 2x1 */
+.sc-gymCrunch .gcr-4 { visibility: visible; }
+@keyframes gcr-1 { 0% { visibility: visible; } 25%, 100% { visibility: hidden; } }
+@keyframes gcr-2 { 0% { visibility: hidden; } 25% { visibility: visible; } 33.333% { visibility: hidden; } 91.667%, 100% { visibility: visible; } }
+@keyframes gcr-3 { 0% { visibility: hidden; } 33.333% { visibility: visible; } 41.667% { visibility: hidden; } 75% { visibility: visible; } 91.667%, 100% { visibility: hidden; } }
+@keyframes gcr-4 { 0% { visibility: hidden; } 41.667% { visibility: visible; } 75%, 100% { visibility: hidden; } }
+.sc-gymCrunch .gcr-1 { animation: gcr-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymCrunch .gcr-2 { animation: gcr-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymCrunch .gcr-3 { animation: gcr-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymCrunch .gcr-4 { animation: gcr-4 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymGlute { --cb-loop: 2.4s; }
+.sc-gymGlute .st { opacity: 1; visibility: hidden; }
+/* .ggl-n, in 12 ticks: 1x3 2x1 3x1 4x4 3x2 2x1 */
+.sc-gymGlute .ggl-4 { visibility: visible; }
+@keyframes ggl-1 { 0% { visibility: visible; } 25%, 100% { visibility: hidden; } }
+@keyframes ggl-2 { 0% { visibility: hidden; } 25% { visibility: visible; } 33.333% { visibility: hidden; } 91.667%, 100% { visibility: visible; } }
+@keyframes ggl-3 { 0% { visibility: hidden; } 33.333% { visibility: visible; } 41.667% { visibility: hidden; } 75% { visibility: visible; } 91.667%, 100% { visibility: hidden; } }
+@keyframes ggl-4 { 0% { visibility: hidden; } 41.667% { visibility: visible; } 75%, 100% { visibility: hidden; } }
+.sc-gymGlute .ggl-1 { animation: ggl-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymGlute .ggl-2 { animation: ggl-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymGlute .ggl-3 { animation: ggl-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymGlute .ggl-4 { animation: ggl-4 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymIncline { --cb-loop: 2.4s; }
+.sc-gymIncline .st { opacity: 1; visibility: hidden; }
+/* .gin-n, in 12 ticks: 1x3 2x1 3x1 4x4 3x2 2x1 */
+.sc-gymIncline .gin-4 { visibility: visible; }
+@keyframes gin-1 { 0% { visibility: visible; } 25%, 100% { visibility: hidden; } }
+@keyframes gin-2 { 0% { visibility: hidden; } 25% { visibility: visible; } 33.333% { visibility: hidden; } 91.667%, 100% { visibility: visible; } }
+@keyframes gin-3 { 0% { visibility: hidden; } 33.333% { visibility: visible; } 41.667% { visibility: hidden; } 75% { visibility: visible; } 91.667%, 100% { visibility: hidden; } }
+@keyframes gin-4 { 0% { visibility: hidden; } 41.667% { visibility: visible; } 75%, 100% { visibility: hidden; } }
+.sc-gymIncline .gin-1 { animation: gin-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymIncline .gin-2 { animation: gin-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymIncline .gin-3 { animation: gin-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymIncline .gin-4 { animation: gin-4 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymKnee { --cb-loop: 2.2s; }
+.sc-gymKnee .st { opacity: 1; visibility: hidden; }
+/* .gkr-n, in 11 ticks: 1x4 2x1 3x4 2x2 */
+.sc-gymKnee .gkr-3 { visibility: visible; }
+@keyframes gkr-1 { 0% { visibility: visible; } 36.364%, 100% { visibility: hidden; } }
+@keyframes gkr-2 { 0% { visibility: hidden; } 36.364% { visibility: visible; } 45.455% { visibility: hidden; } 81.818%, 100% { visibility: visible; } }
+@keyframes gkr-3 { 0% { visibility: hidden; } 45.455% { visibility: visible; } 81.818%, 100% { visibility: hidden; } }
+.sc-gymKnee .gkr-1 { animation: gkr-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymKnee .gkr-2 { animation: gkr-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymKnee .gkr-3 { animation: gkr-3 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymLateral { --cb-loop: 2.4s; }
+.sc-gymLateral .st { opacity: 1; visibility: hidden; }
+/* .glr-n, in 12 ticks: 1x4 2x1 3x4 2x3 */
+.sc-gymLateral .glr-3 { visibility: visible; }
+@keyframes glr-1 { 0% { visibility: visible; } 33.333%, 100% { visibility: hidden; } }
+@keyframes glr-2 { 0% { visibility: hidden; } 33.333% { visibility: visible; } 41.667% { visibility: hidden; } 75%, 100% { visibility: visible; } }
+@keyframes glr-3 { 0% { visibility: hidden; } 41.667% { visibility: visible; } 75%, 100% { visibility: hidden; } }
+.sc-gymLateral .glr-1 { animation: glr-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymLateral .glr-2 { animation: glr-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymLateral .glr-3 { animation: glr-3 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymLegCurl { --cb-loop: 2.4s; }
+.sc-gymLegCurl .st { opacity: 1; visibility: hidden; }
+/* .glc-n, in 13 ticks: 1x3 2x1 3x1 4x4 3x2 2x2 */
+.sc-gymLegCurl .glc-4 { visibility: visible; }
+@keyframes glc-1 { 0% { visibility: visible; } 23.077%, 100% { visibility: hidden; } }
+@keyframes glc-2 { 0% { visibility: hidden; } 23.077% { visibility: visible; } 30.769% { visibility: hidden; } 84.615%, 100% { visibility: visible; } }
+@keyframes glc-3 { 0% { visibility: hidden; } 30.769% { visibility: visible; } 38.462% { visibility: hidden; } 69.231% { visibility: visible; } 84.615%, 100% { visibility: hidden; } }
+@keyframes glc-4 { 0% { visibility: hidden; } 38.462% { visibility: visible; } 69.231%, 100% { visibility: hidden; } }
+.sc-gymLegCurl .glc-1 { animation: glc-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymLegCurl .glc-2 { animation: glc-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymLegCurl .glc-3 { animation: glc-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymLegCurl .glc-4 { animation: glc-4 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymLegExt { --cb-loop: 2.4s; }
+.sc-gymLegExt .st { opacity: 1; visibility: hidden; }
+/* .gle-n, in 13 ticks: 1x3 2x1 3x1 4x4 3x2 2x2 */
+.sc-gymLegExt .gle-4 { visibility: visible; }
+@keyframes gle-1 { 0% { visibility: visible; } 23.077%, 100% { visibility: hidden; } }
+@keyframes gle-2 { 0% { visibility: hidden; } 23.077% { visibility: visible; } 30.769% { visibility: hidden; } 84.615%, 100% { visibility: visible; } }
+@keyframes gle-3 { 0% { visibility: hidden; } 30.769% { visibility: visible; } 38.462% { visibility: hidden; } 69.231% { visibility: visible; } 84.615%, 100% { visibility: hidden; } }
+@keyframes gle-4 { 0% { visibility: hidden; } 38.462% { visibility: visible; } 69.231%, 100% { visibility: hidden; } }
+.sc-gymLegExt .gle-1 { animation: gle-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymLegExt .gle-2 { animation: gle-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymLegExt .gle-3 { animation: gle-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymLegExt .gle-4 { animation: gle-4 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymLunge { --cb-loop: 3s; }
+.sc-gymLunge .st { opacity: 1; visibility: hidden; }
+/* .glu-n, in 13 ticks: 1x4 2x2 3x5 2x2 */
+.sc-gymLunge .glu-3 { visibility: visible; }
+@keyframes glu-1 { 0% { visibility: visible; } 30.769%, 100% { visibility: hidden; } }
+@keyframes glu-2 { 0% { visibility: hidden; } 30.769% { visibility: visible; } 46.154% { visibility: hidden; } 84.615%, 100% { visibility: visible; } }
+@keyframes glu-3 { 0% { visibility: hidden; } 46.154% { visibility: visible; } 84.615%, 100% { visibility: hidden; } }
+.sc-gymLunge .glu-1 { animation: glu-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymLunge .glu-2 { animation: glu-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymLunge .glu-3 { animation: glu-3 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymPlank { --cb-loop: 1.6s; }
+.sc-gymPlank .st { opacity: 1; visibility: hidden; }
+/* .gpk-n, in 4 ticks: 1x1 2x1 3x1 4x1 */
+.sc-gymPlank .gpk-1 { visibility: visible; }
+@keyframes gpk-1 { 0% { visibility: visible; } 25%, 100% { visibility: hidden; } }
+@keyframes gpk-2 { 0% { visibility: hidden; } 25% { visibility: visible; } 50%, 100% { visibility: hidden; } }
+@keyframes gpk-3 { 0% { visibility: hidden; } 50% { visibility: visible; } 75%, 100% { visibility: hidden; } }
+@keyframes gpk-4 { 0% { visibility: hidden; } 75%, 100% { visibility: visible; } }
+.sc-gymPlank .gpk-1 { animation: gpk-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymPlank .gpk-2 { animation: gpk-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymPlank .gpk-3 { animation: gpk-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymPlank .gpk-4 { animation: gpk-4 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymPreacher { --cb-loop: 2.4s; }
+.sc-gymPreacher .st { opacity: 1; visibility: hidden; }
+/* .gpc-n, in 12 ticks: 1x2 2x1 3x1 4x4 3x2 2x2 */
+.sc-gymPreacher .gpc-3 { visibility: visible; }
+@keyframes gpc-1 { 0% { visibility: visible; } 16.667%, 100% { visibility: hidden; } }
+@keyframes gpc-2 { 0% { visibility: hidden; } 16.667% { visibility: visible; } 25% { visibility: hidden; } 83.333%, 100% { visibility: visible; } }
+@keyframes gpc-3 { 0% { visibility: hidden; } 25% { visibility: visible; } 33.333% { visibility: hidden; } 66.667% { visibility: visible; } 83.333%, 100% { visibility: hidden; } }
+@keyframes gpc-4 { 0% { visibility: hidden; } 33.333% { visibility: visible; } 66.667%, 100% { visibility: hidden; } }
+.sc-gymPreacher .gpc-1 { animation: gpc-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymPreacher .gpc-2 { animation: gpc-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymPreacher .gpc-3 { animation: gpc-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymPreacher .gpc-4 { animation: gpc-4 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymPulldown { --cb-loop: 2.6s; }
+.sc-gymPulldown .st { opacity: 1; visibility: hidden; }
+/* .gpd-n, in 13 ticks: 1x3 2x1 3x1 4x4 3x2 2x2 */
+.sc-gymPulldown .gpd-4 { visibility: visible; }
+@keyframes gpd-1 { 0% { visibility: visible; } 23.077%, 100% { visibility: hidden; } }
+@keyframes gpd-2 { 0% { visibility: hidden; } 23.077% { visibility: visible; } 30.769% { visibility: hidden; } 84.615%, 100% { visibility: visible; } }
+@keyframes gpd-3 { 0% { visibility: hidden; } 30.769% { visibility: visible; } 38.462% { visibility: hidden; } 69.231% { visibility: visible; } 84.615%, 100% { visibility: hidden; } }
+@keyframes gpd-4 { 0% { visibility: hidden; } 38.462% { visibility: visible; } 69.231%, 100% { visibility: hidden; } }
+.sc-gymPulldown .gpd-1 { animation: gpd-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymPulldown .gpd-2 { animation: gpd-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymPulldown .gpd-3 { animation: gpd-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymPulldown .gpd-4 { animation: gpd-4 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymPullup { --cb-loop: 3s; }
+.sc-gymPullup .st { opacity: 1; visibility: hidden; }
+/* .gpu-n, in 14 ticks: 1x4 2x1 3x2 4x3 3x2 2x2 */
+.sc-gymPullup .gpu-4 { visibility: visible; }
+@keyframes gpu-1 { 0% { visibility: visible; } 28.571%, 100% { visibility: hidden; } }
+@keyframes gpu-2 { 0% { visibility: hidden; } 28.571% { visibility: visible; } 35.714% { visibility: hidden; } 85.714%, 100% { visibility: visible; } }
+@keyframes gpu-3 { 0% { visibility: hidden; } 35.714% { visibility: visible; } 50% { visibility: hidden; } 71.429% { visibility: visible; } 85.714%, 100% { visibility: hidden; } }
+@keyframes gpu-4 { 0% { visibility: hidden; } 50% { visibility: visible; } 71.429%, 100% { visibility: hidden; } }
+.sc-gymPullup .gpu-1 { animation: gpu-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymPullup .gpu-2 { animation: gpu-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymPullup .gpu-3 { animation: gpu-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymPullup .gpu-4 { animation: gpu-4 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymRide { --cb-loop: 1.2s; }
+.sc-gymRide .st { opacity: 1; visibility: hidden; }
+/* .gri-n, in 4 ticks: 1x1 2x1 3x1 4x1 */
+.sc-gymRide .gri-1 { visibility: visible; }
+@keyframes gri-1 { 0% { visibility: visible; } 25%, 100% { visibility: hidden; } }
+@keyframes gri-2 { 0% { visibility: hidden; } 25% { visibility: visible; } 50%, 100% { visibility: hidden; } }
+@keyframes gri-3 { 0% { visibility: hidden; } 50% { visibility: visible; } 75%, 100% { visibility: hidden; } }
+@keyframes gri-4 { 0% { visibility: hidden; } 75%, 100% { visibility: visible; } }
+.sc-gymRide .gri-1 { animation: gri-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymRide .gri-2 { animation: gri-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymRide .gri-3 { animation: gri-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymRide .gri-4 { animation: gri-4 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymRow { --cb-loop: 2s; }
+.sc-gymRow .st { opacity: 1; visibility: hidden; }
+/* .grw-n, in 10 ticks: 1x3 2x1 3x4 2x2 */
+.sc-gymRow .grw-3 { visibility: visible; }
+@keyframes grw-1 { 0% { visibility: visible; } 30%, 100% { visibility: hidden; } }
+@keyframes grw-2 { 0% { visibility: hidden; } 30% { visibility: visible; } 40% { visibility: hidden; } 80%, 100% { visibility: visible; } }
+@keyframes grw-3 { 0% { visibility: hidden; } 40% { visibility: visible; } 80%, 100% { visibility: hidden; } }
+.sc-gymRow .grw-1 { animation: grw-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymRow .grw-2 { animation: grw-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymRow .grw-3 { animation: grw-3 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymShoulder { --cb-loop: 2.4s; }
+.sc-gymShoulder .st { opacity: 1; visibility: hidden; }
+/* .gsp-n, in 12 ticks: 1x3 2x1 3x1 4x4 3x2 2x1 */
+.sc-gymShoulder .gsp-4 { visibility: visible; }
+@keyframes gsp-1 { 0% { visibility: visible; } 25%, 100% { visibility: hidden; } }
+@keyframes gsp-2 { 0% { visibility: hidden; } 25% { visibility: visible; } 33.333% { visibility: hidden; } 91.667%, 100% { visibility: visible; } }
+@keyframes gsp-3 { 0% { visibility: hidden; } 33.333% { visibility: visible; } 41.667% { visibility: hidden; } 75% { visibility: visible; } 91.667%, 100% { visibility: hidden; } }
+@keyframes gsp-4 { 0% { visibility: hidden; } 41.667% { visibility: visible; } 75%, 100% { visibility: hidden; } }
+.sc-gymShoulder .gsp-1 { animation: gsp-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymShoulder .gsp-2 { animation: gsp-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymShoulder .gsp-3 { animation: gsp-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymShoulder .gsp-4 { animation: gsp-4 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymSquat { --cb-loop: 2.6s; }
+.sc-gymSquat .st { opacity: 1; visibility: hidden; }
+/* .gsq-n, in 14 ticks: 1x4 2x2 3x2 4x4 3x1 2x1 */
+.sc-gymSquat .gsq-4 { visibility: visible; }
+@keyframes gsq-1 { 0% { visibility: visible; } 28.571%, 100% { visibility: hidden; } }
+@keyframes gsq-2 { 0% { visibility: hidden; } 28.571% { visibility: visible; } 42.857% { visibility: hidden; } 92.857%, 100% { visibility: visible; } }
+@keyframes gsq-3 { 0% { visibility: hidden; } 42.857% { visibility: visible; } 57.143% { visibility: hidden; } 85.714% { visibility: visible; } 92.857%, 100% { visibility: hidden; } }
+@keyframes gsq-4 { 0% { visibility: hidden; } 57.143% { visibility: visible; } 85.714%, 100% { visibility: hidden; } }
+.sc-gymSquat .gsq-1 { animation: gsq-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymSquat .gsq-2 { animation: gsq-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymSquat .gsq-3 { animation: gsq-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymSquat .gsq-4 { animation: gsq-4 var(--cb-loop) steps(1, end) infinite; }
+.sc-gymTriceps { --cb-loop: 1.8s; }
+.sc-gymTriceps .st { opacity: 1; visibility: hidden; }
+/* .gtr-n, in 9 ticks: 1x2 2x1 3x1 4x3 3x1 2x1 */
+.sc-gymTriceps .gtr-4 { visibility: visible; }
+@keyframes gtr-1 { 0% { visibility: visible; } 22.222%, 100% { visibility: hidden; } }
+@keyframes gtr-2 { 0% { visibility: hidden; } 22.222% { visibility: visible; } 33.333% { visibility: hidden; } 88.889%, 100% { visibility: visible; } }
+@keyframes gtr-3 { 0% { visibility: hidden; } 33.333% { visibility: visible; } 44.444% { visibility: hidden; } 77.778% { visibility: visible; } 88.889%, 100% { visibility: hidden; } }
+@keyframes gtr-4 { 0% { visibility: hidden; } 44.444% { visibility: visible; } 77.778%, 100% { visibility: hidden; } }
+.sc-gymTriceps .gtr-1 { animation: gtr-1 var(--cb-loop) steps(1, end) infinite; } .sc-gymTriceps .gtr-2 { animation: gtr-2 var(--cb-loop) steps(1, end) infinite; } .sc-gymTriceps .gtr-3 { animation: gtr-3 var(--cb-loop) steps(1, end) infinite; } .sc-gymTriceps .gtr-4 { animation: gtr-4 var(--cb-loop) steps(1, end) infinite; }
 /* end: scenes */

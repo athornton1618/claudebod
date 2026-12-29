@@ -17,6 +17,9 @@
    Each stands in one place on the page. There are five such places, each with ten scenes of its own, and a
    visit opens each place on any one of its ten (data-shuffle).
 
+   The exercises (the "gym" scenes, one to a movement) are smaller: 32 squares by 24, a crab 13 by 8, on the tile of
+   that movement's loads in Workouts. Their sources and what they share: claudebod/scenes/gym/ and the gy... helpers below.
+
    Four scenes have no crab in them: chicken, shake, arrow and shoe, the small pictures over the day's four numbers
    on the Today card. They are 20 squares wide and drawn from rows of characters (pix(), below).
 
@@ -273,6 +276,45 @@
     return { w: 34, h: 19, label: label, html: eatPlate() + pics.map(function (p, n) { return st(pre, n + 1, p); }).join("") +
       bits.map(function (c, n) { return st(cpre, n + 1, c); }).join("") };
   }
+  /* ---------- the exercise pictures: what the "gym" scenes share ----------
+     A gym scene is 32 squares wide and 24 tall, with the floor line on row 23 and soles on row 22, so that the pictures
+     line up from tile to tile. He is smaller here (13 by 8, on legs two squares thick) and a machine is one steel frame,
+     blue pads and iron for whatever is gripped or loaded. One drawing (st()) is one position of the movement. */
+  function gyScene(label, html) { return { w: 32, h: 24, label: label, html: R(0, 23, 32, 1, "m") + html }; }
+  // the drawings of a scene: draw(position, i) for each position in the list; i counts from 0
+  function gyTurns(pre, list, draw) { return list.map(function (p, i) { return st(pre, i + 1, draw(p, i)); }).join(""); }
+  // a limb or a rail two squares thick through the points x, y, x, y ..., each the top left corner of a 2 by 2 square
+  function gyLine(cls, p) {
+    for (var s = "", i = 0; i < p.length - 2; i += 2) {
+      var a = p[i], b = p[i + 1], c = p[i + 2], d = p[i + 3];
+      s += a === c || b === d ? R(Math.min(a, c), Math.min(b, d), Math.abs(a - c) + 2, Math.abs(b - d) + 2, cls) : thick2(a, b, c, d, cls);
+    }
+    return s;
+  }
+  // his body, 8 rows of whole squares standing on row y with its bottom row's left end at x: w wide (13 from the front, 11
+  // from the side). It leans in steps: the top is k squares to the right of the bottom. look: his eyes, moved so many
+  // squares to one side; shut: closed with the effort; down: he hangs upside down, the "top" being the lower end
+  function gyBody(x, y, k, look, shut, w, down) {
+    w = w || 11;
+    for (var s = "", v = 0, from = 0; v < 8; v++) if (v === 7 || at(v + 1) !== at(v)) { s += R(x + at(v), down ? y + from : y - v - 1, w, v - from + 1, "o"); from = v + 1; }
+    function at(v) { return Math.round((k || 0) * v / 7); }
+    var ex = x + at(5) + (w > 11 ? 3 : 2) + (look || 0), ey = down ? y + 4 : y - 6 + (shut ? 1 : 0);
+    return s + R(ex, ey, 2, shut ? 1 : 2, "e") + R(ex + 5, ey, 2, shut ? 1 : 2, "e");
+  }
+  // from the front: block and legs n rows long, block's top left corner at (9, y)
+  function gyFront(y, n, shut) { return [9, 12, 17, 20].map(function (x) { return R(x, y + 8, 2, n, "o"); }).join("") + gyBody(9, y + 8, 0, 0, shut, 13); }
+  // the left half of something, and the same on the right, about the middle of a crab drawn from the front
+  function gyBoth(html) { return html + flipH(html, 15.5); }
+  // a dumbbell gripped at (x, y), the top left of a 2 by 2 hand: lying (up: standing on end)
+  function gyBell(x, y, up) {
+    return up ? R(x, y - 1, 2, 4, "k") + R(x - 1, y - 3, 4, 2, "k") + R(x - 1, y + 3, 4, 2, "k") + R(x, y, 2, 2, "o")
+      : R(x - 1, y, 4, 2, "k") + R(x - 3, y - 1, 2, 4, "k") + R(x + 3, y - 1, 2, 4, "k") + R(x, y, 2, 2, "o");
+  }
+  // a plate seen face on, its middle at the hand
+  function gyPlate(x, y) { return R(x - 1, y - 2, 4, 6, "k") + R(x - 2, y - 1, 6, 4, "k") + R(x, y, 2, 2, "gy"); }
+  // the weights in a machine's tower, lifted so many rows
+  function gyStack(x, up) { return R(x, 1, 4, 22, "gy") + R(x + 1, 3, 2, 18, "w") + [0, 2, 4].map(function (k) { return R(x + 1, 11 - up + k, 2, 1, "k"); }).join("") + R(x + 1, 17, 2, 1, "k") + R(x + 1, 19, 2, 1, "k"); }
+  function gyDrop(x, y) { return R(x, y, 1, 2, "b"); }
   var SCENES = {
     /* ================= Alex and the crab ================= */
     /* the planning session: a blackboard, a pennant, a poster, and the resort on the wall.
@@ -481,24 +523,11 @@
         R(6, 4, 1, 14, "o cb-arm") + R(40, 4, 1, 14, "o cb-arm") +
         legs(X, y) + torso(X, y) + bicep(X, y) + G("cb-strain", R(X + 24, y + 1, 1, 2, "b")) };
     },
-    /* back squat: the bar on the shoulders, the top drops 3 rows, the legs take it */
-    squat: function () {
-      var y = 6;
-      return { h: 23, html: legs(X, y) + G("cb-top", barbell(2, y - 1) + R(6, y - 1, 1, 6, "o") + R(40, y - 1, 1, 6, "o") + torso(X, y) + bicep(X, y)) };
-    },
     /* deadlift: the bar hangs from straight arms and starts on the floor */
     deadlift: function () {
       var y = 2;
       return { h: 19, html: legs(X, y) + G("cb-top", torso(X, y) + bicep(X, y) + R(6, y + 7, 1, 2, "o") + R(40, y + 7, 1, 2, "o") +
         barbell(2, y + 9) + R(6, y + 9, 1, 1, "o") + R(40, y + 9, 1, 1, "o")) };
-    },
-    /* pull-up: a rig, a dead hang, 8 rows of travel */
-    pullup: function () {
-      var y = 12;
-      return { h: 30, html:
-        R(0, 1, 47, 1, "k") + R(0, 1, 2, 29, "k") + R(45, 1, 2, 29, "k") +
-        R(6, 2, 1, 15, "o cb-arm") + R(40, 2, 1, 15, "o cb-arm") + R(6, 1, 1, 1, "o") + R(40, 1, 1, 1, "o") +
-        G("cb-all", legs(X, y) + torso(X, y) + bicep(X, y)) };
     },
     /* dumbbell press, one side at a time */
     dumbbell: function () {
@@ -1053,20 +1082,6 @@
         note(x - 7, y - 3, "cb-n1") + note(x - 8, y + 6, "cb-n2") + legs(x, y) +
         G("cb-top", torso(x, y, "happy") + phones(x, y) + frames(arm(-1, x, y, "low") + arm(1, x, y, "out"), arm(-1, x, y, "out") + arm(1, x, y, "low"))) +
         cloud + '<g class="bub" clip-path="url(#' + clip + ')">' + inside + "</g>" };
-    },
-    /* the spin bike: he still rides it, though most of the deficit is walked */
-    bike: function () {
-      var x = 7, y = 3;
-      var disc = [[34, 14, 5], [33, 15, 7], [32, 16, 9], [32, 17, 9], [32, 18, 9], [32, 19, 9], [32, 20, 9], [33, 21, 7], [34, 22, 5]]
-        .map(function (r) { return R(r[0], r[1], r[2], 1, "k"); }).join("");
-      var spokeA = R(36, 15, 1, 2, "w") + R(36, 20, 1, 2, "w") + R(33, 18, 2, 1, "w") + R(38, 18, 2, 1, "w");
-      var spokeB = R(34, 16, 1, 1, "w") + R(38, 16, 1, 1, "w") + R(34, 20, 1, 1, "w") + R(38, 20, 1, 1, "w");
-      return { h: 27, html:
-        R(5, 25, 37, 1, "k") + R(4, 25, 3, 2, "k") + R(40, 25, 3, 2, "k") + R(17, 16, 3, 9, "k") + R(17, 21, 17, 2, "k") + R(35, 23, 3, 2, "k") +
-        disc + R(35, 17, 3, 3, "w") + R(36, 18, 1, 1, "k") + G("cb-spoke-a", spokeA) + G("cb-spoke-b", spokeB) +
-        R(35, 7, 2, 7, "k") + R(30, 7, 7, 1, "k") + R(36, 1, 8, 6, "k") + R(37, 2, 6, 4, "b") +
-        legs(x, y) + G("cb-top", torso(x, y) + sweatband(x, y) + arm(-1, x, y, "low") + arm(1, x, y, "high")) +
-        drops([[x - 2, y + 3], [x - 4, y + 6]]) };
     },
     /* warm-up: jumping jacks */
     jacks: function () {
@@ -3655,6 +3670,175 @@
         st("zwua", 2, win(false) + asleep + duvet(true) + bot(F, 4, look(-2, -1)) + reach + clock(30, 3)) +
         st("zwua", 3, win(true) + sat(wide, "down") + bot(F, 4, glad) + reach + frames(clock(29, 3) + rings(29, 3), clock(31, 3) + rings(31, 3, true))) +
         st("zwua", 4, win(true) + sat(sleepy, take) + bot(F, 4, glad) + shoes + clock(cx + 6, F - 12)) };
+    },
+    /* back extension: hips on a slanted pad, feet held; he bends down over it and comes up into one straight line */
+    gymBackExt: function () {
+      return gyScene("The crab, hips on a slanted pad, bends down over it and straightens up again",
+        R(27, 13, 2, 10, "gy") + R(17, 17, 2, 6, "gy") + R(14, 22, 16, 1, "gy") + R(24, 18, 3, 4, "kb2") +
+        gyTurns("gbe", [0, 1, 2], function (i) {
+          return (i === 1 ? R(6, 6, 8, 11, "o") + R(8, 9, 2, 2, "e") + R(8, 14, 2, 2, "e") : gyBody(i ? 6 : 5, i ? 11 : 12, i ? -2 : -1, i ? -1 : 0, i > 1, 11, !i)) +
+            gyLine("o", [13, 9, 15, 9, 25, 19]) + thick2(14, 13, 17, 16, "kb2") + thick2(15, 13, 19, 17, "kb2");
+        }));
+    },
+    /* any movement without a picture of its own: two dumbbells pressed overhead, one and then the other */
+    gymBell: function () {
+      return gyScene("The crab presses two dumbbells overhead, one and then the other", gyTurns("gbl", [[4, 11], [8, 8], [11, 4], [8, 8]], function (p, i) {
+        function side(h) { return gyLine("o", [7, 16, 4, 16, 4, h]) + gyBell(4, h); }
+        return gyFront(12, 3, i % 2) + side(p[0]) + flipH(side(p[1]), 15.5);
+      }));
+    },
+    /* standing calf raise: flat feet in red shoes, then right up on his toes, the dumbbell going up with him */
+    gymCalf: function () {
+      return gyScene("The crab rises onto his toes and comes down again, one dumbbell in his hand", gyTurns("gcf", [0, 2, 5], function (u, i) {
+        var y = 16 - u;
+        function foot(x) {
+          return R(x, y, 2, 5, "o") + (i ? i > 1 ? R(x - 1, 16, 3, 2, "r") + R(x, 18, 3, 2, "r") + R(x + 1, 20, 3, 1, "r") + R(x + 2, 21, 4, 2, "r") : R(x - 1, 19, 4, 2, "r") + R(x + 1, 21, 5, 2, "r") : R(x - 1, 21, 7, 2, "r"));
+        }
+        return foot(5) + foot(13) + gyBody(4, y, 0, 1, i > 1) + gyLine("o", [15, y - 4, 23, y - 4, 23, y]) + gyBell(23, y + 1);
+      }));
+    },
+    /* machine chest press: back against a pad, and the handles go straight out in front of him */
+    gymChest: function () {
+      return gyScene("The crab, back against a pad, pushes a machine's handles straight out in front of him",
+        R(1, 1, 2, 22, "gy") + R(3, 1, 17, 2, "gy") + R(3, 6, 3, 13, "kb2") + R(6, 17, 11, 2, "kb2") + R(8, 19, 3, 4, "gy") + gyLine("o", [15, 15, 18, 15, 18, 21]) +
+        gyTurns("gcp", [17, 20, 23, 26], function (x, i) {
+          return thread(19, 3, x + 1, 8, "gy") + gyBody(6, 17, 0, 1, i > 1) + R(16, 11, x - 15, 2, "o") + R(x, 8, 2, 8, "k") + R(x, 11, 2, 2, "o");
+        }));
+    },
+    /* ab crunch machine: a padded arm over his shoulders, folded forward and down from the waist */
+    gymCrunch: function () {
+      return gyScene("The crab, seated in a machine, folds forward from the waist against a padded arm, and the weights rise", R(7, 17, 10, 2, "kb2") + R(10, 19, 3, 4, "gy") + gyLine("o", [14, 15, 20, 15, 20, 21]) + R(22, 18, 2, 3, "kb2") +
+        gyTurns("gcr", [[0, 5, 7, 16, 7], [3, 7, 7, 19, 8], [6, 10, 8, 22, 9], [9, 13, 9, 25, 10]], function (p, i) {
+          return gyStack(0, i * 2) + gyBody(6, 17, p[0], 1, i > 1) + gyLine("gy", [5, 15, p[1], p[2], p[3], p[4]]) + R(p[3], p[4] - 1, 3, 6, "kb2");
+        }));
+    },
+    /* single-leg hip extension: chest on a pad, standing on one leg, the other drives a roller back and up behind him */
+    gymGlute: function () {
+      return gyScene("The crab, leaning on a pad, drives one leg back and up behind him against a roller", R(25, 9, 2, 14, "gy") + R(20, 22, 10, 1, "gy") + R(22, 7, 3, 7, "kb2") +
+        gyTurns("ggl", [[14, 20, 11, 18], [8, 20, 5, 17], [4, 17, 2, 13], [2, 13, 1, 9]], function (p, i) {
+          return gyLine("o", [14, 14, 15, 21]) + gyLine("o", [12, 13, p[0], p[1]]) + R(p[2], p[3], 3, 3, "k") + gyBody(8, 16, 4, 1, i > 1) + gyLine("o", [19, 11, 22, 5]) + R(21, 4, 6, 2, "k") + R(22, 4, 2, 2, "o");
+        }));
+    },
+    /* incline dumbbell press: lying back on a slanted bench, a dumbbell straight up from the chest */
+    gymIncline: function () {
+      return gyScene("The crab, lying back on a slanted bench, presses dumbbells up from his chest",
+        thick2(4, 12, 13, 21, "kb2") + thick2(5, 12, 14, 21, "kb2") + R(14, 20, 8, 2, "kb2") + R(6, 17, 2, 6, "gy") + R(17, 22, 3, 1, "gy") + gyLine("o", [19, 16, 25, 16, 25, 21]) +
+        gyTurns("gin", [8, 6, 4, 1], function (h, i) {
+          return gyBody(13, 20, -8, 1, i > 1) + R(17, h, 2, 13 - h, "o") + gyBell(17, h);
+        }));
+    },
+    /* knee raise: held up on the forearms at a tall frame, feet off the floor, the knees come up to the chest */
+    gymKnee: function () {
+      return gyScene("The crab, held up on his forearms at a tall frame, raises his knees to his chest", R(3, 1, 2, 22, "gy") + R(1, 22, 14, 1, "gy") + R(5, 1, 2, 9, "kb2") +
+        gyTurns("gkr", [0, 1, 2], function (i) {
+          return (i ? i > 1 ? R(13, 11, 10, 3, "o") + R(18, 13, 2, 5, "o") + R(21, 13, 2, 5, "o") : gyLine("o", [10, 11, 14, 15, 14, 19]) + gyLine("o", [13, 11, 17, 15, 17, 19]) : R(9, 11, 2, 9, "o") + R(14, 11, 2, 9, "o")) +
+            gyBody(7, 11, 0, 1, i > 1);
+        }) + R(17, 8, 8, 2, "kb2") + R(17, 6, 7, 2, "o") + R(23, 3, 2, 5, "k") + R(23, 5, 2, 2, "o"));
+    },
+    /* lateral raise: straight arms from his sides out to the height of his shoulders */
+    gymLateral: function () {
+      return gyScene("The crab raises two dumbbells out to his sides, arms straight, to shoulder height", gyTurns("glr", [[5, 18], [2, 17], [1, 13]], function (p, i) {
+        return gyFront(12, 3, i > 1) + gyBoth(gyLine("o", [7, 13, p[0], p[1]]) + gyBell(p[0], p[1], 1));
+      }));
+    },
+    /* seated leg curl: legs straight out in front, then the heels pull a roller down and under the seat */
+    gymLegCurl: function () {
+      return gyScene("The crab, seated with his legs out in front, pulls a roller down and under the seat with his heels",
+        R(2, 5, 2, 14, "kb2") + R(4, 15, 12, 2, "kb2") + R(4, 17, 3, 6, "gy") + R(1, 22, 9, 1, "gy") +
+        gyTurns("glc", [[27, 13, 25, 15], [25, 18, 22, 19], [20, 21, 17, 20], [15, 20, 12, 18]], function (p, i) {
+          return thread(19, 16, p[2] + 1, p[3] + 1, "gy") + gyLine("o", [15, 13, 19, 13, p[0], p[1]]) + R(p[2], p[3], 3, 3, "k") + gyBody(4, 15, 0, 1, i > 1);
+        }) + R(16, 10, 5, 3, "kb2"));
+    },
+    /* leg extension: shins hanging, then kicked up straight in front with the roller on top of them */
+    gymLegExt: function () {
+      return gyScene("The crab, seated, kicks his shins up in front of him against a roller",
+        R(2, 5, 2, 12, "kb2") + R(4, 15, 14, 2, "kb2") + R(8, 17, 3, 6, "gy") + R(5, 22, 9, 1, "gy") +
+        gyTurns("gle", [[19, 20, 22, 18], [24, 19, 26, 15], [27, 16, 26, 12], [28, 13, 26, 10]], function (p, i) {
+          return gyLine("o", [15, 13, 19, 13, p[0], p[1]]) + R(p[2], p[3], 3, 3, "k") + gyBody(4, 15, 0, 1, i > 1) + (i > 2 ? gyDrop(17, 6) : "");
+        }));
+    },
+    /* walking lunge: a long step forward, down until the back knee is by the floor, and up again; dumbbells hanging */
+    gymLunge: function () {
+      return gyScene("The crab steps forward and sinks into a lunge, a dumbbell hanging in each hand", gyTurns("glu", [
+        [9, 12, 0, [10, 11, 10, 21], [17, 11, 17, 21]], [9, 13, 0, [10, 12, 8, 16, 3, 21], [17, 12, 23, 16, 23, 21]], [10, 17, 1, [11, 16, 9, 20, 2, 20], [18, 17, 26, 17, 26, 21]]], function (p, i) {
+          var x = p[0], y = p[1];
+          return gyLine("o", p[3]) + gyLine("o", p[4]) + (i > 1 ? R(1, 20, 2, 3, "o") : "") + gyBody(x, y, 0, 1, i > 1) +
+            [x - 4, x + 13].map(function (h) { return R(h > x ? x + 11 : h, y - 5, 4, 2, "o") + R(h, y - 4, 2, 4, "o") + gyBell(h, y - 2 - p[2]); }).join("");
+        }));
+    },
+    /* plank: nothing moves but the clock, a tremble and the sweat */
+    gymPlank: function () {
+      return gyScene("The crab holds a plank on his forearms, trembling, while a stopwatch goes round", R(3, 1, 7, 9, "k") + R(2, 2, 9, 7, "k") + R(5, 0, 3, 1, "gy") +
+        gyTurns("gpk", [[6, 3, 1, 3], [6, 5, 3, 1], [6, 5, 1, 3], [4, 5, 3, 1]], function (p, i) {
+          var y = i % 2;
+          return R(p[0], p[1], p[2], p[3], "e") + R(11, 16 + y, 5, 3, "o") + R(6, 17 + y, 6, 3, "o") + R(2, 18 + y, 5, 3 - y, "o") + R(2, 20, 2, 3, "o") +
+            gyBody(14, 20 + y, 0, 1, i > 1, 13) + R(22, 20, 2, 3, "o") + R(22, 21, 8, 2, "o") + (i > 1 ? gyDrop(29, 10 + i) : "");
+        }));
+    },
+    /* preacher curl: the upper arm lies on a slanted pad and only the forearm moves, the bar's plate at the end of it */
+    gymPreacher: function () {
+      return gyScene("The crab, his upper arm on a slanted pad, curls a bar up to his chin", R(3, 17, 9, 2, "kb2") + R(6, 19, 3, 4, "gy") + R(17, 17, 2, 6, "gy") + R(14, 22, 8, 1, "gy") + gyLine("o", [11, 15, 14, 16, 14, 21]) +
+        gyTurns("gpc", [[26, 19], [28, 14], [25, 8], [19, 7]], function (p, i) {
+          return gyBody(2, 17, 1, 1, i > 1) + thick2(14, 13, 19, 18, "kb2") + thick2(15, 13, 20, 18, "kb2") + gyLine("o", [12, 9, 19, 15, p[0], p[1]]) + gyPlate(p[0], p[1]);
+        }));
+    },
+    /* lat pulldown: seated under a long bar on a cable, and the bar comes down to the chest */
+    gymPulldown: function () {
+      return gyScene("The crab, seated, pulls a long bar down to his chest on a cable", R(8, 0, 15, 1, "gy") + R(13, 20, 5, 1, "kb2") + R(14, 21, 3, 2, "gy") +
+        gyTurns("gpd", [3, 6, 10, 15], function (b, i) {
+          return R(15, 1, 1, b - 1, "k") + R(9, 19, 13, 1, "o") + gyBoth(R(9, 19, 2, 4, "o")) + gyBody(9, 19, 0, 0, i > 2, 13) +
+            R(2, b, 27, 1, "k") + gyBoth(R(1, b + 1, 2, 1, "k") + gyLine("o", i > 2 ? [7, 14, 4, 18, 4, b] : [7, 14, 4, b]));
+        }));
+    },
+    /* pull-up: the bar stays, he goes up: from a dead hang to chin over the bar */
+    gymPullup: function () {
+      return gyScene("The crab pulls himself up from a dead hang until his chin is over the bar", gyBoth(R(1, 5, 2, 18, "gy")) + 
+        gyTurns("gpu", [12, 9, 5, 1], function (y, i) {
+          return gyFront(y, 2, i === 2) + R(1, 5, 29, 2, "k") + gyBoth(gyLine("o", y > 5 ? [7, y + 3, 6, 5] : [7, y + 3, 5, y + 7, 5, 5]));
+        }));
+    },
+    /* the ride: a spin bike, the near leg going round, the wheel turning, a sweatband */
+    gymRide: function () {
+      return gyScene("The crab rides a spin bike in a sweatband", R(4, 22, 26, 1, "gy") + R(8, 14, 2, 8, "gy") + R(5, 12, 8, 2, "kb2") + R(9, 18, 14, 1, "gy") + R(25, 8, 2, 7, "gy") + R(21, 7, 6, 2, "k") +
+        R(23, 14, 6, 9, "k") + R(22, 15, 8, 7, "k") + R(24, 16, 4, 5, "w") +
+        gyTurns("gri", [[17, 15, 15, 20], [18, 13, 12, 18], [20, 12, 15, 15], [20, 13, 18, 18]], function (p, i) {
+          var b = i % 2;
+          return (b ? R(24, 18, 4, 1, "gy") : R(25, 16, 2, 5, "gy")) + gyLine("o", [12, 11, p[0], p[1], p[2], p[3]]) + R(p[2] - 1, p[3] + 2, 4, 1, "k") +
+            gyBody(5, 12 + b, 0, 1) + R(5, 5 + b, 11, 1, "r") + R(3, 5 + b, 2, 1, "r") + R(3, 6 + b, 1, 2, "r") + gyLine("o", [15, 8 + b, 21, 7]);
+        }));
+    },
+    /* seated row: feet against a plate, a handle on a level cable pulled in to the body, elbows out behind */
+    gymRow: function () {
+      return gyScene("The crab, seated, pulls a handle in to his body on a cable, and the weights rise", R(3, 17, 10, 2, "kb2") + R(6, 19, 3, 4, "gy") + R(24, 15, 2, 8, "gy") +
+        gyTurns("grw", [[22, 2], [19, 1], [15, -1]], function (p, i) {
+          var x = p[0];
+          return gyStack(28, i * 2) + R(x + 2, 11, 26 - x, 1, "k") + gyLine("o", [12, 15, 18, 14, 22, 20]) + (i > 1 ? gyLine("o", [2, 11, 0, 11, 0, 13]) : "") +
+            gyBody(3, 17, p[1], 1, i > 1) + R(13, 11, x - 13, 2, "o") + R(x, 9, 2, 6, "k") + R(x, 11, 2, 2, "o");
+        }));
+    },
+    /* machine shoulder press: two loaded handles on rails, from the shoulders to overhead */
+    gymShoulder: function () {
+      return gyScene("The crab, seated between two rails, presses a machine's handles overhead",
+        gyBoth(R(2, 2, 1, 21, "gy") + R(1, 22, 4, 1, "gy") + R(9, 20, 2, 3, "o")) + R(2, 2, 27, 1, "gy") + R(12, 20, 7, 1, "kb2") + R(14, 21, 3, 2, "gy") +
+        gyTurns("gsp", [13, 10, 7, 4], function (h, i) {
+          return gyBody(9, 20, 0, 0, i > 0, 13) + gyBoth(gyLine("o", [7, 16, 5, 16, 5, h]) + R(3, h, 6, 1, "k") + R(1, h - 2, 3, 5, "k"));
+        }));
+    },
+    /* goblet squat, from the side: one dumbbell on end held out in front of the chest, hips back and down until the
+       thighs are level, and up again */
+    gymSquat: function () {
+      return gyScene("The crab squats low and stands up again, one dumbbell held upright in front of his chest", gyTurns("gsq", [[8, 13, 10, 10], [7, 15, 8, 12], [5, 17, 6, 13], [4, 18, 5, 13]], function (p, i) {
+        var x = p[0], y = p[1];                                                 // the row under him; then the hip and the knee of the leg behind
+        return [0, 6].map(function (n) { return gyLine("o", i ? [p[2] + n, y, p[3] + n, i > 1 ? y : y + 2, 10 + n, i > 1 ? y + 2 : 20, 10 + n, 21] : [10 + n - n / 6, y, 10 + n - n / 6, 21]); }).join("") +
+          gyBody(x, y, 0, 1, i > 1) + R(x + 11, y - 5, 4, 2, "o") + gyBell(x + 15, y - 5, 1);
+      }));
+    },
+    /* triceps pushdown: elbows pinned to his sides, a short bar on a high cable pushed down until the arms are straight */
+    gymTriceps: function () {
+      return gyScene("The crab, standing, pushes a short bar down on a cable from overhead, and the weights rise", R(18, 0, 13, 2, "gy") + R(4, 17, 2, 6, "o") + R(11, 17, 2, 6, "o") +
+        gyTurns("gtr", [[20, 9], [21, 13], [20, 17], [18, 20]], function (p, i) {
+          return gyStack(28, i * 2) + R(20, 2, 1, p[1] - 2, "k") + gyBody(3, 17, 1, 1, i > 1) + gyLine("o", [13, 11, 16, 15, p[0], p[1]]) + R(17, p[1], 7, 2, "k") + R(p[0] > 19 ? 20 : 18, p[1], 2, 2, "o");
+        }));
     },
     /* the mark in the bar: two dumbbells held up. While the page scrolls he does a set instead (.is-busy), a
        different one for each section (data-act picks .rp-1 to .rp-6): dumbbell press, squat, jumping jacks,

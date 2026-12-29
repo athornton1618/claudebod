@@ -143,39 +143,6 @@
         <p><b>Claude's half is keeping him honest.</b> Claude estimates calories from photos of his plate, tracks and charts every number, plans the workouts to fit his goals, and gives each day a letter grade. The first instructions were short: numbers, no cheerleading. On Day 93 he changed them: praise when he earns it, a hard time when he doesn&rsquo;t.</p>
       </div>
     </div>
-    <h4 class="sub" id="day">A day in the log</h4>
-    <div class="reel c5" aria-label="A day in the log, in five small scenes">
-      <div class="station"><div class="stage"><span id="dayScale"></span></div><p class="cap"><b>Morning</b><span>weigh in</span></p></div>
-      <div class="station">
-        <div class="stage acts a2">
-          <span data-crab="cook" data-h="30" data-label="The crab in a chef's hat flipping a pancake"></span>
-          <span data-crab="fuel" data-h="30" data-label="The crab with a protein shake and a plate of chicken"></span>
-        </div>
-        <p class="cap"><b>Meals</b><span class="acts a2"><i>cook</i><i>eat</i></span></p>
-      </div>
-      <div class="station">
-        <div class="stage acts a3">
-          <span data-crab="jacks" data-h="30" data-label="The crab doing jumping jacks in a sweatband"></span>
-          <span data-crab="dumbbell" data-h="30" data-label="The crab pressing two dumbbells"></span>
-          <span data-crab="walk" data-h="30" data-label="The crab walking on a treadmill in headphones"></span>
-        </div>
-        <p class="cap"><b>Gym</b><span class="acts a3"><i>warm up</i><i>lift</i><i>walk</i></span></p>
-      </div>
-      <div class="station">
-        <div class="stage acts a2">
-          <span data-crab="coach" data-h="30" data-label="The crab in a cap, ticking boxes on a clipboard"></span>
-          <span id="gradeCrab"></span>
-        </div>
-        <p class="cap"><b>Night</b><span class="acts a2"><i>report in</i><i>the grade</i></span></p>
-      </div>
-      <div class="station">
-        <div class="stage acts a2">
-          <span data-crab="water" data-h="30" data-label="The crab drinking from a water bottle"></span>
-          <span data-crab="sleep" data-h="30" data-label="The crab asleep"></span>
-        </div>
-        <p class="cap"><b>Rest</b><span class="acts a2"><i>water</i><i>sleep</i></span></p>
-      </div>
-    </div>
   </section>
 
   <!-- ====================== the plan ====================== -->
@@ -284,16 +251,14 @@
       <figcaption id="lineCap" data-view="hs" aria-hidden="true">The trend is dotted where months passed without a reading. Clinic weights are clothed, afternoon readings and run a few pounds high. BMI classes are the adult ones, at his adult height.</figcaption>
     </figure>
 
-    <h4 class="sub" id="milestones">Phase 1 timeline</h4>
-    <ul class="legend tl-key" aria-hidden="true">
-      <li><i class="k-scale"></i>Scale</li>
-      <li><i class="k-tape"></i>Tape</li>
-      <li><i class="k-lift"></i>Gym</li>
-      <li><i class="k-food"></i>Food</li>
-      <li><i class="k-life"></i>Life</li>
-      <li><i class="k-plan"></i>The plan</li>
-    </ul>
-    <ol class="tl" id="timeline" aria-label="Phase 1, from the first day to the last"></ol>
+    <div class="tlx" id="timeline">
+      <div class="tlx-top">
+        <h4 class="sub" id="milestones">Phase 1 timeline</h4>
+        <div class="tlx-nav"><button type="button" id="tlPrev" aria-label="Earlier"><svg viewBox="0 0 7 11" aria-hidden="true"><path d="M5 0h2v2H5zM3 2h2v2H3zM1 4h2v3H1zM3 7h2v2H3zM5 9h2v2H5z"/></svg></button><button type="button" id="tlNext" aria-label="Later"><svg viewBox="0 0 7 11" aria-hidden="true"><path d="M0 0h2v2H0zM2 2h2v2H2zM4 4h2v3H4zM2 7h2v2H2zM0 9h2v2H0z"/></svg></button></div>
+      </div>
+      <div class="tlx-rail" id="tlRail" role="slider" tabindex="0" aria-label="Phase 1, day by day" aria-valuemin="1"></div>
+      <ol class="tlx-strip" id="tlStrip" aria-label="Phase 1, from the first day to the last"></ol>
+    </div>
   </section>
 
   <!-- ====================== phases 2 and 3: not yet ====================== -->
@@ -344,6 +309,7 @@
           <li><span class="pill B">B</span><b data-b="gB">20</b><span class="gl">three quarters</span></li>
           <li><span class="pill C">C</span><b data-b="gC">9</b><span class="gl">half of it</span></li>
           <li><span class="pill D">D</span><b data-b="gD">7</b><span class="gl">less, or a surplus</span></li>
+          <li id="gradeF" hidden><span class="pill F">F</span><b data-b="gF">1</b><span class="gl">2,000 over</span></li>
         </ul>
       </div>
       <ul class="grade-key">
@@ -450,15 +416,9 @@
         <p>The goal in the gym is to keep muscle while the weight comes off. He lifts three days a week on progressive overload: the weight goes up whenever a lift allows it. Personal bests come regularly, and the clearest is on the pull-up bar. On November 23 he did three in a row from a dead hang, his first pull-ups in five years.</p>
       </div>
     </div>
-    <div class="reel c4" aria-label="The gym floor">
-      <div class="station"><div class="stage"><span data-crab="squat" data-h="30" data-label="The crab squatting a barbell"></span></div><p class="cap"><b>Squat</b><span id="capSquat">65 lb</span></p></div>
-      <div class="station"><div class="stage"><span data-crab="dumbbell" data-h="30" data-label="The crab pressing two dumbbells"></span></div><p class="cap"><b>Press</b><span id="capPress">40s</span></p></div>
-      <div class="station"><div class="stage"><span data-crab="pullup" data-h="30" data-label="The crab doing pull-ups"></span></div><p class="cap"><b>Pull-up</b><span id="capPull">5/3/2</span></p></div>
-      <div class="station"><div class="stage"><span data-crab="bike" data-h="30" data-label="The crab on a spin bike in a sweatband"></span></div><p class="cap"><b>Ride</b><span id="capBike">best 282 kJ</span></p></div>
-    </div>
     <figure class="fig" style="margin-top:22px">
       <div class="fig-head">
-        <div><h4>Loads, first session to latest</h4><p>Pounds. The orange dot is the latest session.</p></div>
+        <div><h4>Loads, first session to latest</h4><p>Pounds, unless a tile says otherwise. The orange dot is the latest session.</p></div>
       </div>
       <div class="lifts" id="liftGrid"></div>
     </figure>
