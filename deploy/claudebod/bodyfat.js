@@ -30,6 +30,10 @@
   // ---------- Alex, 62 squares tall ----------
   var FACE = [".....HHHHHHH.....", "...HHHHHHHHHHH...", "..HHHHHHHHHHHHH..", "..HHHHHHHHHHHHHH.", "..HHHHHHHHssHHHH.", "..HHHHHssssssHHH.", "..HHssssssssssHH.", "..HsbbbsssbbbsH..", "..sssssssssssss..", ".SsssssssssssssS.", ".SsssssssssssssS.", "..sssssssssssss..", "..ssssssSSsssss..", "..sssssssssssss..", "...sssssssssss...", "....sssssssss....", ".....sssssss....."];
   var HALF = [7, 10, 11, 11, 11, 11, 11, 10, 10, 9, 9, 9, 8, 8, 8, 8, 8, 8, 8, 8, 8];       // half his width, shoulder to hip, with nothing on him
+  // and trained: wider at the shoulders and narrow at the waist. He gets there over the last half of the pounds ("He should
+  // look skinnier and more fit with abs at the end")
+  var LEAN = [7, 11, 12, 12, 12, 12, 12, 12, 11, 10, 9, 9, 8, 8, 7, 7, 6, 6, 6, 6, 7];
+  function trim() { return clamp((.5 - load()) / .5, 0, 1); }
   // the weight on him: a round belly, widest a little under the middle, and what goes with it on the chest, the hips and the legs
   function belly(r) { return 12.5 * Math.exp(-Math.pow((r - 33.5) / (r < 33.5 ? 8.2 : 9), 2)); }
   // the boxes: which side of him each comes off, and at what height
@@ -41,22 +45,27 @@
   function slot(i) { return { x: ST.x + i % 8 * 4, y: P.gy - 3 - Math.floor(i / 8) * 4 }; }
   function brick(p, x, y, a, b) { p.R(a, x, y, 3, 2); p.R(b, x, y + 2, 3, 1); }
   function load() { return 1 - cur / N; }                         // how much of it is still on him, 1 to 0
-  function reach(r) { r = clamp(r, 19, 39); return Math.round(HALF[r - 19] + belly(r) * load()); }      // half his width on a row, counted from his crown
+  function reach(r) { r = clamp(r, 19, 39); r = Math.round(r); return Math.round(lerp(HALF[r - 19], LEAN[r - 19], trim()) + belly(r) * load()); }      // half his width on a row, counted from his crown
   function arms() {                                              // they hang from the shoulder and lie against whatever is there
     var r, at = 11; for (r = 0; r < 24; r++) { at = Math.min(at + .62, Math.max(11, reach(20 + r) - 1)); if (r > 17) at = Math.min(at, arm[17] + .4); arm[r] = at; }
     for (var n = 0; n < 3; n++) for (var was = arm[0], r2 = 1; r2 < 23; r2++) { var o = arm[r2]; arm[r2] = (was + o * 2 + arm[r2 + 1]) / 4; was = o; }      // one even curve, no loose squares
   }
   function alex(p) {
-    var c = A.cx, y = A.y, f = load(), fat = Math.round(f * 2.3), fin = day >= LAST && cur >= N - .5, r, h, busy = T - joy < .5, hip = 8 + Math.round(4 * f), thick = Math.round(f * 1.4);
+    var c = A.cx, y = A.y, f = load(), fat = Math.round(f * 2.3), fin = day >= LAST && cur >= N - .5, r, h, busy = T - joy < .5, fit = trim(), bare = f < .12, hip = 8 + Math.round(4 * f - fit), thick = Math.round(f * 1.4), leg = 8 + thick - Math.round(fit), CUT = "#bd8159";
     function pair(col, x, yy, w, hh) { p.R(col, c - x - w + 1, yy, w, hh); p.R(col, c + x, yy, w, hh); }                  // the same thing on both sides of him, x from his middle
     // jeans and shoes
-    for (r = 40; r < 58; r++) { h = Math.round(lerp(hip, 8 + thick, clamp((r - 41) / 12, 0, 1))); p.R(C.pa, c - h, y + r, h * 2 + 1, 1); if (r > 45) p.R(C.sky2, c, y + r, 1, 1); }
+    for (r = 40; r < 58; r++) { h = Math.round(lerp(hip, leg, clamp((r - 41) / 12, 0, 1))); p.R(C.pa, c - h, y + r, h * 2 + 1, 1); if (r > 45) p.R(C.sky2, c, y + r, 1, 1); }
     p.R(C.pa2, c, y + 43, 1, 3); pair(C.o, 1, y + 58, 10 + thick, 3); pair(C.sole, 1, y + 61, 10 + thick, 1);
-    // the tee, down over the belly
-    for (r = 19; r < 40; r++) { h = reach(r); p.R(C.tee, c - h, y + r, h * 2 + 1, 1); }
-    if (f > .08) { h = reach(39); p.R(C.tee, c - h + 1, y + 40, h * 2 - 1, 1); p.R(C.tee2, c - h + 2, y + 41, h * 2 - 3, 1); } else p.R(C.tee2, c - 8, y + 40, 17, 1);
-    p.R(C.S, c - 3, y + 19, 7, 1); p.R(C.S, c - 2, y + 20, 5, 1);
-    if (f < .5) { p.R(C.tee2, c - 7, y + 27, 6, 1); p.R(C.tee2, c + 2, y + 27, 6, 1); }
+    if (bare) {                                                  // the last of the pounds: the shirt comes off, and there are the abs
+      for (r = 19; r < 40; r++) { h = reach(r); p.R(C.s, c - h, y + r, h * 2 + 1, 1); if (r > 27) pair(C.S, h, y + r, 1, 1); }
+      pair(C.S, 2, y + 21, 6, 1); pair(CUT, 1, y + 28, 7, 1); pair(CUT, 8, y + 26, 1, 2); p.R(CUT, c, y + 23, 1, 16);      // collarbones, chest, and the line down the middle
+      [31, 34, 37].forEach(function (q) { pair(CUT, 1, y + q, 4, 1); }); pair(C.S, 5, y + 30, 1, 8); p.R("#4a3020", c - hip, y + 40, hip * 2 + 1, 2); p.R("#dfe6fb", c - 1, y + 40, 3, 2);
+    } else {                                                     // the tee, down over the belly
+      for (r = 19; r < 40; r++) { h = reach(r); p.R(C.tee, c - h, y + r, h * 2 + 1, 1); }
+      if (f > .08) { h = reach(39); p.R(C.tee, c - h + 1, y + 40, h * 2 - 1, 1); p.R(C.tee2, c - h + 2, y + 41, h * 2 - 3, 1); }
+      p.R(C.S, c - 3, y + 19, 7, 1); p.R(C.S, c - 2, y + 20, 5, 1);
+      if (f < .5) { p.R(C.tee2, c - 7, y + 27, 6, 1); p.R(C.tee2, c + 2, y + 27, 6, 1); }
+    }
     // neck, and the face with what it carries
     p.R(C.S, c - 3 - (fat > 1 ? 1 : 0), y + 16, 7 + (fat > 1 ? 2 : 0), 3);
     if (fat) { p.R(C.s, c - 6 - fat, y + 11, 13 + fat * 2, 3); p.R(C.s, c - 5 - fat, y + 14, 11 + fat * 2, 2); p.R(C.s, c - 5, y + 16, 11, 1); }
@@ -68,10 +77,10 @@
     p.R(C.m, c - 2, y + 14, 5, 1); if (f < .85) { p.R(C.m, c - 3, y + 13, 1, 1); p.R(C.m, c + 3, y + 13, 1, 1); if (fin || busy && f < .6) p.R(C.w, c - 2, y + 13, 5, 1); }
     // arms: flexed at the finish, and otherwise at his sides
     if (fin) {
-      var up = Math.floor(T * 2.4) % 2; pair(C.s, 14, y + 20, 8, 5); pair(C.s, 15, y + 19 - up, 5, 2); pair(C.S, 15, y + 25, 6, 1); pair(C.tee, 9, y + 20, 6, 6); pair(C.tee2, 14, y + 20, 1, 6);
+      var up = Math.floor(T * 2.4) % 2; pair(C.s, 14, y + 20, 8, 5); pair(C.s, 15, y + 19 - up, 5, 2); pair(C.S, 15, y + 25, 6, 1); pair(C.s, 9, y + 20, 6, 6); pair(C.S, 12, y + 22, 1, 5); pair(CUT, 16, y + 24, 4, 1);
       pair(C.s, 18, y + 10, 4, 11); pair(C.s, 16, y + 6, 6, 5); pair(C.S, 16, y + 10, 3, 1); return;
     }
-    for (r = 0; r < 24; r++) { h = Math.round(arm[r]); var skin = r > 8, w = r === 0 ? 3 : r > 21 ? 4 : 5 + (skin ? 0 : thick); pair(skin ? C.s : C.tee, h, y + 20 + r, w, 1); pair(skin ? C.S : C.tee2, h, y + 20 + r, 1, 1); if (r === 8) pair(C.tee2, h, y + 28, w, 1); }
+    for (r = 0; r < 24; r++) { h = Math.round(arm[r]); var skin = bare || r > 8, w = r === 0 ? 3 : r > 21 ? 4 : 5 + (skin ? 0 : thick); pair(skin ? C.s : C.tee, h, y + 20 + r, w, 1); pair(skin ? C.S : C.tee2, h, y + 20 + r, 1, 1); if (r === 8 && !bare) pair(C.tee2, h, y + 28, w, 1); }
   }
 
   // ---------- what is around him ----------
