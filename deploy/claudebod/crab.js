@@ -417,7 +417,7 @@
        pull-ups, the potato pressed overhead, and last a battle on a handheld screen, fought with lunch. The potato
        watches, and his eyes go wide when there is something to see. */
     origin: function () {
-      var px = 1, py = 28, ax = 32, ay = 8, bar = 11;
+      var px = 1, py = 28, ax = 32, ay = 8, bar = 15;      // nothing stands higher than row 4: the box is 40 tall, the battle's own height ("usually dead space")
       // a long, lumpy one: 16 wide, 12 tall, with a tuft of his hair and no enthusiasm
       function spudShape(px, py) {
         return [[5, 0, 5], [3, 1, 9], [1, 2, 13], [0, 3, 15], [0, 4, 16], [0, 5, 16], [0, 6, 16], [0, 7, 16], [1, 8, 15], [1, 9, 14], [2, 10, 12], [4, 11, 8]]
@@ -450,13 +450,17 @@
       // 4 · the six-pack
       var a4 = alexBody(ax, ay, "bare") + face(ay, true) + frames(both(ay, "flex") + shine([[25, 9], [51, 7]]), both(ay, "hip"));
       // 5 · pull-ups: the bar stays put, he goes from a dead hang (y = bar − 1) to chin over it (y = bar − 11)
-      var rig = R(ax - 3, bar, 22, 1, "k") + R(ax - 3, bar, 1, 33, "k") + R(ax + 18, bar, 1, 33, "k") + R(ax - 4, 43, 3, 1, "k") + R(ax + 17, 43, 3, 1, "k");
+      var rig = R(ax - 3, bar, 22, 1, "k") + R(ax - 3, bar, 1, 44 - bar, "k") + R(ax + 18, bar, 1, 44 - bar, "k") + R(ax - 4, 43, 3, 1, "k") + R(ax + 17, 43, 3, 1, "k");
       var a5 = rig + frames(alexBody(ax, bar - 1, "bare", "tuck") + face(bar - 1) + both(bar - 1, "hang"),
         alexBody(ax, bar - 11, "bare", "tuck") + face(bar - 11, true) + both(bar - 11, "pull"));
       function at(dx, dy, html) { return '<g transform="translate(' + dx + " " + dy + ')">' + html + "</g>"; }
-      // 6 · the potato goes overhead: off the palms and up three rows to lockout
-      function lifted(y, pose) { return spudLegs(ax - 1, y) + alexBody(ax, ay, "bare") + spudShape(ax - 1, y) + spudWide(ax - 1, y) + both(ay, pose); }
-      var a6 = frames(lifted(-2, "rack") + face(ay), lifted(-5, "lock") + face(ay, true) + shine([[25, 1], [51, -1]]));
+      // 6 · the potato goes overhead, from the bottom of a deep squat, so that it needs no more room than he does standing.
+      //     b: the row his head starts on; y: the potato's
+      function lifted(b, y, pose) {
+        var legs = R(ax + 2, b + 21, 11, 2, "pa") + [ax - 4, ax + 13].map(function (x) { return R(x, b + 18, 6, 42 - b - 18, "pa") + R(x - 1, 42, 7, 1, "o") + R(x - 1, 43, 7, 1, "m"); }).join("");
+        return spudLegs(ax - 1, y) + alexHead(ax, b) + alexTorso(ax, b, "bare") + legs + spudShape(ax - 1, y) + spudWide(ax - 1, y) + both(b, pose);
+      }
+      var a6 = frames(lifted(19, 9, "rack") + face(19), lifted(18, 6, "lock") + face(18, true) + shine([[25, 9], [51, 7]]));
       // 7 · cut to a handheld: a monster battle, fought with lunch. The screen is 55 squares by 40 and stands on the
       //      floor, over the potato and the arrow. The potato throws a ball and out comes junk food; Alex throws one and
       //      out comes meal prep; Alex uses Claude Bod (the crab crosses the screen), and it is very effective. Every
@@ -510,8 +514,8 @@
           say("tA", "POTATO wants to battle!") + say("tC", "POTATO sent out", "JUNK FOOD!") + say("tF", "Go! MEAL PREP!") +
           say("tG", "ALEX used CLAUDE BOD!") + bt("tI", words(3, 37.9, 4.3, "It is very effective!")) +
           frames(R(49, 36, 3, 1, "r") + R(50, 37, 1, 1, "r"), "")) + "</g>";
-      return { w: 55, h: 44, html: spud + arrow + G("og-scrap", scraps) +
-        [a1, a2, a3, a4, a5, a6, a7].map(function (a, i) { return act(i + 1, a); }).join("") };
+      return { w: 55, h: 40, html: at(0, -4, spud + arrow + G("og-scrap", scraps) +
+        [a1, a2, a3, a4, a5, a6, a7].map(function (a, i) { return act(i + 1, a); }).join("")) };
     },
 
     /* ================= lifting: the logo's arms ================= */

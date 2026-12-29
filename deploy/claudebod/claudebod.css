@@ -486,42 +486,12 @@ h1 .bod { color: var(--crab); }
 .more-btn { display: inline-flex; align-items: center; min-height: 38px; margin-top: 12px; padding: 0 14px; font-family: var(--mono); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink); background: var(--surface); border: 2px solid var(--ink); cursor: pointer; }
 .more-btn:hover { background: var(--ink); color: var(--paper); }
 
-/* ---------- the ruler (216 → 160): the full plan, at the head of Execution ---------- */
-.tape { position: relative; }
-.tape svg.rule { display: block; width: 100%; height: auto; overflow: visible; }
-.tape .walker { position: absolute; pointer-events: none; }
 .tk { stroke: var(--ink); stroke-width: 1; }
 .tk.maj { stroke-width: 2; }
-.tape-cov { fill: var(--crab); }
-.tape-bed { fill: none; stroke: var(--ink); stroke-width: 2; }
-.tape-bg { fill: var(--surface); }
-.tape .bmi { opacity: calc(var(--bmi-a) * 2.2); }
-/* the three phases under the scale: plan blue, like every plan line on the page. The script walks the story (section 3
-   of claudebod.js) and switches each phase .on in turn: its arrow runs out from its start, carrying its finish line
-   along the scale above it (.go, moved by the script in the same eleven steps), then its words appear and the finish
-   line is planted (.on). .done is the finished picture, where nothing plays, so a resize redraws it complete. */
-.ph-shaft, .ph-head, .ph-bar { fill: var(--plan); }
-.ph-drop { stroke: var(--plan); stroke-width: 1; stroke-dasharray: 2 2; }
-.ph-t { font-family: var(--mono); font-size: 12px; fill: var(--ink-2); }
-.ph-n { fill: var(--ink); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.tape .ph:not(.on), .tape .fin:not(.on):not(.go) { visibility: hidden; }
-@media (prefers-reduced-motion: no-preference) {
-  .tape:not(.done) .ph.on .ph-shaft { transform-box: fill-box; transform-origin: 0 50%; animation: ph-grow .55s steps(11, end) both; }
-  .tape:not(.done) .ph-back.on .ph-shaft { transform-origin: 100% 50%; }
-  .tape:not(.done) .ph.on .ph-head { animation: ph-fly .55s steps(11, end) both; }
-  .tape:not(.done) .ph.on .ph-t, .tape:not(.done) .ph.on .ph-drop { animation: ph-pop .01s steps(1, end) .55s both; }
-  .tape:not(.done) .fin.on { animation: fin-in .36s steps(1, end) both; }
-  .tape .walker.hop { animation: tape-hop .5s steps(1, end); }
-}
-@keyframes ph-grow { from { transform: scaleX(0); } }
-@keyframes ph-fly { from { transform: translateX(var(--fly)); } }
 /* hidden, then there. The second keyframe is not decoration: with only a `from`, a one-step animation shows its end value only at
    a progress of exactly 1, and a finished animation with a delay can rest a hair short of it (2.15 s + .01 s came out at
    0.99999999999998 in Chrome, and Safari did the same), which left the blackboard's neck, height and answer hidden for good */
 @keyframes ph-pop { 0% { visibility: hidden; } 50%, 100% { visibility: visible; } }
-@keyframes fin-in { 0% { transform: translateY(-6px); } 34% { transform: translateY(0); } 56% { transform: translateY(-3px); } 78%, 100% { transform: translateY(0); } }
-@keyframes tape-hop { 0%, 80% { transform: translateY(0); } 20%, 60% { transform: translateY(-4px); } 40% { transform: translateY(-6px); } }
-@media print { .tape .ph, .tape .fin { visibility: visible !important; } }
 
 /* ---------- small multiples: the lifts ----------
    A tile is the movement's name, then the latest load with the crab doing that movement beside it, the line under them,
@@ -1177,28 +1147,6 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 }
 @media (min-width: 900px) { .part.has-duo .part-crab { width: 272px; } }   /* four pixels a square as soon as the name leaves it the room */
 
-/* -- the full plan: the ruler, start to finish, straight under the part's name -- */
-.part + .chapter.opener { padding-top: 30px; }
-.plan-fig { padding-bottom: 18px; margin-bottom: 0; }
-.plan-fig .fig-head { align-items: center; margin-bottom: 12px; }
-.plan-fig .fig-head h3 { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: .8; text-transform: uppercase; }
-.replay { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 11px 0 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); background: none; border: 1px solid var(--axis); cursor: pointer; }
-.replay::before { content: ""; border-left: 7px solid currentColor; border-block: 4px solid transparent; }
-.replay:hover { color: var(--ink); border-color: var(--ink); }
-.tape-mark { position: absolute; left: 0; right: 0; top: 56%; height: 0; pointer-events: none; }
-.tape-pin { fill: var(--ink); }
-.tape-rail { fill: var(--ink); }
-.tape .tw { font-family: var(--display); fill: var(--ink); }
-.tape .tape-cap { font-size: 12px; } .tape .ax text { font-size: 12px; }
-.fin-bg { fill: var(--paper); } .fin-ink { fill: var(--ink); }
-@media (max-width: 560px) {
-  .part + .chapter.opener { padding-top: 22px; }
-  .plan-fig { padding-bottom: 12px; }
-  .plan-fig .fig-head { margin-bottom: 8px; }
-  .plan-fig .fig-head h3 { font-size: 34px; }
-  .tape .tape-cap { font-size: 10.5px; } .tape .ax text { font-size: 11px; }
-}
-@media print { .replay { display: none; } }
 
 /* -- the plan tiles. Each card is a picture, a head (which phase, its name, the meter) and its facts. On a desk they
       stand side by side as before. On a phone each lies flat: the picture at two pixels a square beside the head, the
@@ -1240,8 +1188,8 @@ html { scroll-padding-top: 86px; }                          /* the bar, its stri
 /* ==== round 6: food, workouts, steps and body fat in Data ==== */
 /* The head of the Data part carries Alex and the crab the way the head of Execution does: .part.has-duo, with the full plan's rules. */
 
-/* Food, Workouts and Steps each open with the most recent day there is for them (.recent; Body fat's is the
-   game, which rests on the last tape). It is a small tile on the model of the averages tile (Alex, Dec 6
+/* Food, Workouts and Steps each open with the most recent day there is for them (.recent; Body fat has none: its
+   sum works the last tape). It is a small tile on the model of the averages tile (Alex, Dec 6
    2026: "The Yesterday blocks should be smaller, they're too detailed right now ... keep them smaller and less
    bloated"): a white tab on its corner names the day, "Yesterday" only when it was, and under it are that day's
    numbers, each under its own moving picture. Nothing else is in it, so it is the same tile on every day.

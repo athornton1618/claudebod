@@ -643,200 +643,66 @@
   })();
 
   // =====================================================================
-  // 3 · the full plan: the ruler from 216 to 160 on the BMI scale, at the head of Execution. The crab walks
-  //     it from Day 1 to today, then the three phases arrive as arrows under it, each ending on its finish line
+  // 3 · the full plan, one thin strip at the head of The plan: a trail from 216 to 160 with the crab standing at today's
+  //     weight, and a flag for each phase's finish line, 1, 2 and 3 ("The finish lines should have a 1,2,3 flag to indicate
+  //     which is which. Whole thing needs to be thinner"). Phase 3 goes back up, so its flag stands on the way back.
+  //     The same flags are on the three cards under it
   // =====================================================================
   (function () {
-    var box = $("tape"); if (!box) return;
+    var DIG = [["010", "110", "010", "010", "111"], ["110", "001", "010", "100", "111"], ["110", "001", "010", "001", "110"]];
+    // a finish flag at (x, y), the top of its pole, in squares of u: two columns of checks, then the number. d = -1: it flies to the left
+    function flag(n, x, y, u, pole, d, won) {
+      var h = '<rect class="fl-pole" x="' + x + '" y="' + y + '" width="' + u + '" height="' + pole + '"/>', X = function (a, w) { return d < 0 ? x - (a + w) * u + u : x + a * u; }, r, c;
+      function R(a, b, w, q, cls) { h += '<rect class="' + cls + '" x="' + X(a, w) + '" y="' + (y + b * u) + '" width="' + w * u + '" height="' + q * u + '"/>'; }
+      R(1, 0, 2, 7, "fl-w"); for (r = 0; r < 7; r++) R(1 + r % 2, r, 1, 1, "fl-k"); R(3, 0, 7, 7, won ? "fl-won" : "fl-w");
+      for (r = 0; r < 5; r++) for (c = 0; c < 3; c++) if (DIG[n - 1][r][c] === "1") h += '<rect class="' + (won ? "fl-n" : "fl-k") + '" x="' + (X(3, 7) + (2 + c) * u) + '" y="' + (y + (1 + r) * u) + '" width="' + u + '" height="' + u + '"/>';
+      return h;
+    }
+    var g3Hit = false, won = [!!p1Hit, W.some(function (w) { return w.lb <= M.goal2; }), g3Hit];
+    [].forEach.call(document.querySelectorAll("[data-flag]"), function (el) { var n = +el.getAttribute("data-flag"); el.innerHTML = '<svg viewBox="0 0 20 22" aria-hidden="true" shape-rendering="crispEdges">' + flag(n, 0, 0, 2, 22, 1, won[n - 1]) + "</svg>"; });
+
+    var box = $("trail"); if (!box) return;
     var walker = document.createElement("div"); walker.className = "walker"; box.appendChild(walker);
-    var mark = document.createElement("i"); mark.className = "tape-mark"; box.appendChild(mark);                        // the story starts when this line of the drawing is on screen
     // the crab alone walks the plan (Alex, Dec 6 2026: "the full plan visual should be just the claude robot, not both of us")
     var wsvg = window.Crab ? window.Crab.mount(walker, "mini", { label: "The crab, standing at " + f1(last.lb) + " lb" }) : null;
     var SW = wsvg && wsvg.__cb ? wsvg.__cb.w : 35, SH = wsvg && wsvg.__cb ? wsvg.__cb.h : 17;                              // the walker's drawing, in squares
-    var hiW = M.startLb, loW = M.goal2, at = clamp(last.lb, loW, hiW);
-    var g1 = f1(M.goal1).replace(/\.0$/, ""), g2 = Math.round(M.goal2), g3 = Math.round(M.goal3), p1Day = fmt(M.p1End, "md");
-    // what each arrow says, longest first: the drawing takes the first that fits
-    var PH = [
-      { a: M.startLb, b: M.goal1, says: [toGoal > 0 && !p1Hit ? "down to " + g1 + " by " + p1Day + " · " + f1(toGoal) + " lb to go" : "", "down to " + g1 + " by " + p1Day, g1 + " by " + p1Day, "to " + g1, ""] },
-      { a: M.goal1, b: M.goal2, says: ["down to " + g2 + ", or ten percent body fat", "down to " + g2 + ", or 10% body fat", "down to " + g2, "to " + g2, ""] },
-      { a: M.goal2, b: M.goal3, says: ["back up to " + g3 + ", adding muscle", "back up to " + g3, "to " + g3, ""] }
-    ];
-    // The walk, replayed: where the crab stands on each logged morning. A five-day mean of the weigh-ins (the two ends
-    // are the readings themselves), never stepping back (a bad week is a pause, not a retreat) and never past today,
-    // so the walk ends exactly on the latest weight.
-    var path = W.map(function (w, i) {
-      var r = Math.min(2, i, W.length - 1 - i), sum = 0, k;
-      for (k = i - r; k <= i + r; k++) sum += W[k].lb;
-      return sum / (2 * r + 1);
-    });
-    path.forEach(function (v, i) { path[i] = clamp(Math.max(i ? Math.min(v, path[i - 1]) : v, last.lb), loW, hiW); });
-    // the story, in seconds: a beat on Day 1, the walk to today, then one phase at a time: its arrow runs out (GROW)
-    // and carries its finish line along the scale above it, from where the phase starts to where it ends
-    var T0 = 0.5, T1 = 3.3, TP = [3.8, 4.7, 5.6], GROW = 0.55, TEND = 6.6;
-    var geo = null, lastW = 0, now = CALM ? 1e9 : -1, clock = 0, hopT = 0, held = false;                                 // now: where the story is (-1 = not started, 1e9 = over)
+    var hiW = M.startLb, loW = M.goal2, at = clamp(last.lb, loW, hiW), g1 = f1(M.goal1).replace(/\.0$/, ""), g2 = Math.round(M.goal2), g3 = Math.round(M.goal3);
+    var geo = null, lastW = 0, now = CALM ? 1 : 0, raf = 0;                                                                 // now: how much of the walk to today is done, 0 to 1
 
     function draw() {
       var Wd = Math.floor(box.clientWidth); if (!Wd || Wd === lastW) return; lastW = Wd;
-      var old = box.querySelector("svg.rule"); if (old) box.removeChild(old);
-      // Three sizes. On a phone the crab's two lines are written over his head and each phase's words over its
-      // arrow, so everything can be big; from 560 px the words go beside him and beside the arrows.
-      var phone = Wd < 560, mid = Wd < 900, u = phone ? (Wd >= 330 ? 3 : 2) : mid ? 4 : 5, pad = phone ? 10 : 28, ww = SW * u, wh = SH * u, cov = phone ? 6 : 8;
-      var big = phone ? 30 : mid ? 40 : 56, small = phone ? 11 : 12, fs = phone ? (Wd >= 350 ? 12 : 11.5) : mid ? 13 : 14, CH = fs * 0.61;   // CH: the width of a character of the arrows' labels
-      var headH = phone ? big * 0.7 + small + 12 : 0, top = headH + wh + cov + 6, bedH = phone ? 40 : mid ? 48 : 56, cell = phone ? 3 : 4;
-      var base = top + bedH + (phone ? 16 : 20), sh = phone ? 4 : 5, pitch = phone ? fs + 25 : mid ? 30 : 34;
-      var r1 = base + (phone ? fs + 19 : 22), H = r1 + pitch * 2 + 12;
-      var X = function (lb) { return pad + (hiW - lb) / (hiW - loW) * (Wd - 2 * pad); };
-      var x0 = X(hiW), x1 = X(loW);
-      var svg = mk("svg", { class: "rule", viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img",
-        "aria-label": "The full plan on a ruler from " + hiW + " lb to " + loW + " lb, coloured by BMI class. " + f1(S.lost) + " lb covered so far, " + B.pctTotal + "% of the way; " + f1(last.lb) +
-          " lb now, day " + last.n + ". Three arrows under it, each ending at a finish line marked on the ruler: Phase 1 from " + hiW + " down to " + g1 + " by " + p1Day + ", Phase 2 from " + g1 + " down to " + g2 +
-          ", or ten percent body fat if the tape reads it first, and Phase 3 back up to " + g3 + "." + (p1Hit ? " Phase 1 is checked off: " + g1 + " was reached on " + fmt(p1Hit.date, "md") + "." : "") });
-      // a finish line is a chequered strip across the scale, a little taller than it; it stays inside the scale at the far end
-      var FW = cell * 3, finAt = function (lb) { return clamp(Math.round(X(lb) - FW / 2), x0, x1 - FW); }, fin = PH.map(function (p) { return finAt(p.b); });
-      svg.appendChild(mk("rect", { x: x0, y: top, width: x1 - x0, height: bedH, class: "tape-bg" }));
-      BMI.forEach(function (b) {
-        var a = Math.max(loW, b.lo), z = Math.min(hiW, b.hi); if (z <= a) return;
-        var bx = X(z), bw = X(a) - X(z), name = b.name.toUpperCase(), need = name.length * (phone ? 7.15 : 8.2) + (phone ? 1.5 : 8);
-        svg.appendChild(mk("rect", { x: bx, y: top, width: bw, height: bedH, class: "bmi " + b.k }));
-        // the class's name goes in the widest stretch of its band that no finish line crosses
-        var cuts = [bx].concat(fin.filter(function (f) { return f + FW > bx && f < bx + bw; }).sort(function (m, n) { return m - n; })), best = null;
-        cuts.forEach(function (c, i) {
-          var from = i ? c + FW + 3 : c, to = i + 1 < cuts.length ? cuts[i + 1] - 3 : bx + bw;
-          if (to - from > need && (!best || to - from > best[1] - best[0])) best = [from, to];
-        });
-        if (best) svg.appendChild(mk("text", { x: (best[0] + best[1]) / 2, y: top + Math.round(bedH * 0.44), class: "lbl-cap tape-cap", "text-anchor": "middle" }, name));
-        if (b.hi < hiW) svg.appendChild(mk("line", { x1: bx, x2: bx, y1: top, y2: top + bedH, class: "tk maj" }));
-      });
-      // a rail along the top of the scale for him to walk on, and under it the stretch he has covered, filled in as far as the pin
-      svg.appendChild(mk("rect", { x: x0, y: top - cov - 2, width: x1 - x0, height: 2, class: "tape-rail" }));
-      var cover = svg.appendChild(mk("rect", { x: x0, y: top - cov, width: 0, height: cov, class: "tape-cov" }));
-      var pin = svg.appendChild(mk("rect", { x: x0 - 1, y: top - cov - 2, width: 2, height: cov + 2, class: "tape-pin" }));  // the end of the covered stretch: exactly where he is
-      svg.appendChild(mk("rect", { x: x0, y: top, width: x1 - x0, height: bedH, class: "tape-bed" }));
-      var g = svg.appendChild(mk("g", { class: "ax" })), lb, tk = phone ? [12, 8, 5] : [16, 11, 6];
-      for (lb = Math.ceil(loW); lb <= hiW; lb++) {
-        var maj = lb % 10 === 0, mid5 = lb % 5 === 0;
-        svg.appendChild(mk("line", { x1: X(lb), x2: X(lb), y1: top + bedH, y2: top + bedH - (maj ? tk[0] : mid5 ? tk[1] : tk[2]), class: "tk" + (maj ? " maj" : "") }));
-        if (maj && X(lb) - x0 > 44 && x1 - X(lb) > 34) g.appendChild(mk("text", { x: X(lb), y: base, "text-anchor": "middle" }, lb));
-      }
-      g.appendChild(mk("text", { x: x0, y: base, "text-anchor": "start" }, Math.round(hiW)));
-      g.appendChild(mk("text", { x: x1, y: base, "text-anchor": "end" }, Math.round(loW)));
-      var fins = fin.map(function (fx, i) {
-        var grp = svg.appendChild(mk("g", { class: "fin fin-" + (i + 1) })), d = "", r, c, fy = top - cell, rows = Math.ceil((bedH + 2 * cell) / cell);
-        grp.appendChild(mk("rect", { x: fx, y: fy, width: FW, height: rows * cell, class: "fin-bg" }));
-        for (r = 0; r < rows; r++) for (c = 0; c < 3; c++) if ((r + c) % 2 === 0) d += "M" + (fx + c * cell) + " " + (fy + r * cell) + "h" + cell + "v" + cell + "h-" + cell + "z";
-        grp.appendChild(mk("path", { d: d, class: "fin-ink" }));
-        return grp;
-      });
-      // the three phases, one arrow each, stacked: out to the first finish line, on to the second, and back up to the third
-      var phases = PH.map(function (p, i) {
-        var y = r1 + i * pitch, xa = X(p.a), xb = X(p.b), d = xb > xa ? 1 : -1, grp = svg.appendChild(mk("g", { class: "ph ph-" + (i + 1) + (d < 0 ? " ph-back" : "") }));
-        var yPrev = i ? y - pitch : base + 5;
-        if (i || !phone) grp.appendChild(mk("line", { x1: xa, x2: xa, y1: yPrev, y2: y, class: "ph-drop" }));                 // down from the scale, or from the arrow before
-        // the arrow: a bar at its start, a shaft that stretches from there and a head that flies out on the end of it (--fly: how far back the head starts)
-        grp.appendChild(mk("rect", { x: xa - 2, y: y - sh / 2 - 4, width: 4, height: sh + 8, class: "ph-bar" }));
-        grp.appendChild(mk("rect", { x: Math.min(xa, xb - d * 8), y: y - sh / 2, width: Math.abs(xb - d * 8 - xa), height: sh, class: "ph-shaft" }));
-        grp.appendChild(mk("path", { d: "M" + xb + " " + y + "L" + (xb - d * 11) + " " + (y - sh / 2 - 5) + "V" + (y + sh / 2 + 5) + "Z", class: "ph-head", style: "--fly:" + Math.round(xa + d * 11 - xb) + "px" }));
-        // its words: the longest of its forms that the drawing has room for
-        var name = "Phase " + (i + 1), say = "", pick = function (ok) {
-          for (var k = 0; k < p.says.length; k++) {
-            var t = p.says[k]; if (!t && k < p.says.length - 1) continue;                                                   // a long form with nothing to say (no pounds left to go)
-            say = t; if (ok((name.length + (t ? t.length + 3 : 0)) * CH)) return;
-          }
-        };
-        // Phase 1 checked off: the green square with a tick follows its words (okW: the room it takes after them)
-        var lo = Math.min(xa, xb), hi = Math.max(xa, xb), tx, ok = i === 0 && p1Hit, okS = phone ? 12 : 14, okW = ok ? okS + 6 : 0;
-        if (phone) {
-          // over the arrow: from the arrow's start to the right edge if they fit there, otherwise from the left edge to its far end
-          var start = true;
-          pick(function (w) { w += okW; start = lo - 2 + w <= Wd - 2; return start || hi + 2 - w >= 2; });
-          tx = mk("text", { x: start ? lo - 2 : hi + 2 - okW, y: y - sh / 2 - 9, class: "ph-t halo", "text-anchor": start ? "start" : "end", style: "font-size:" + fs + "px" });
-        } else {
-          // beside the arrow, in the empty half of its row: after the first arrow's head, before the start of the other two
-          var after = i === 0;
-          pick(function (w) { return w + okW <= (after ? Wd - 2 - (xb + 12) : lo - 12 - 2); });
-          tx = mk("text", { x: after ? xb + 12 : lo - 12 - okW, y: y + fs / 3, class: "ph-t halo", "text-anchor": after ? "start" : "end", style: "font-size:" + fs + "px" });
-        }
-        tx.appendChild(mk("tspan", { class: "ph-n" }, name));
-        if (say) tx.appendChild(mk("tspan", null, " · " + say));
-        if (ok) {                                                  // the words are monospaced: the name 0.64 em a letter (its letter-spacing), the rest 0.6
-          var tw = name.length * fs * 0.64 + (say ? (say.length + 3) * fs * 0.6 : 0), tx0 = +tx.getAttribute("x");
-          var cx = tx.getAttribute("text-anchor") === "start" ? tx0 + tw + 6 : tx0 + 6, cy = +tx.getAttribute("y") - fs * 0.36 - okS / 2;
-          grp.appendChild(mk("g", { class: "ph-t ph-ok", transform: "translate(" + Math.round(cx) + " " + Math.round(cy) + ") scale(" + (okS / 10) + ")" })).innerHTML = TICK;
-        }
-        grp.appendChild(tx);
-        return grp;
-      });
-      // what is written over the ruler: where it started, and by the crab the weight and the day he has reached
-      var noteY = top - cov - 8, day1 = ["Day 1 · " + fmt(M.start, "md"), "Day 1"];
-      var d1 = label(svg, x0, noteY, day1[0], "lbl2"), say1 = label(svg, 0, 0, "", "tw"), say2 = label(svg, 0, 0, "", "lbl2 tape-say");
-      say1.style.fontSize = big + "px"; say2.style.fontSize = small + "px";
-      walker.style.width = ww + "px"; walker.style.top = (top - cov - 2 - wh) + "px";
-      box.insertBefore(svg, walker);
-      geo = { X: X, Wd: Wd, pad: pad, u: u, ww: ww, phone: phone, big: big, small: small, cover: cover, pin: pin, fins: fins, phases: phases, d1: d1, day1: day1,
-        from: PH.map(function (p, i) { return finAt(p.a) - fin[i]; }),                                                    // how far from its place each finish line sets out
-        say1: say1, say2: say2, y1: phone ? big * 0.7 + 2 : noteY - small - 8, y2: phone ? big * 0.7 + small + 6 : noteY };
-      pose(now);
+      var old = box.querySelector("svg.trail-svg"); if (old) box.removeChild(old);
+      var phone = Wd < 560, u = phone ? 2 : 3, k = phone ? 3 : 4, ww = SW * u, wh = SH * u, fh = 7 * k, top = wh + fh + 4, lane = top + k * 5, y1 = lane + (phone ? 20 : 24), H = y1 + (phone ? 19 : 21);
+      var x0 = 0, x1 = Wd - k, X = function (lb) { return Math.round((x0 + (hiW - lb) / (hiW - loW) * (x1 - x0)) / k) * k; }, xb = X(M.goal3), h = "", x;
+      h += '<rect class="tr-way" x="0" y="' + top + '" width="' + (x1 + k) + '" height="' + k * 2 + '"/><rect class="tr-done" x="0" y="' + top + '" width="0" height="' + k * 2 + '"/>';
+      // the way back up to Phase 3's weight: down off the end of the trail and back under it
+      h += '<rect class="tr-back" x="' + x1 + '" y="' + (top + k * 2) + '" width="' + k + '" height="' + k * 4 + '"/>';
+      for (x = x1 - k * 2; x > xb + k * 5; x -= k * 3) h += '<rect class="tr-back" x="' + (x - k) + '" y="' + lane + '" width="' + k * 2 + '" height="' + k + '"/>';
+      for (x = 1; x < 4; x++) h += '<rect class="tr-back" x="' + (xb + k * x) + '" y="' + (lane - k * (x - 1)) + '" width="' + k + '" height="' + k * (x * 2 - 1) + '"/>';          // its head, pointing back
+      h += flag(1, X(M.goal1), 0, k, top, 1, won[0]) + flag(3, xb, 0, k, lane + k, 1, won[2]) + flag(2, x1, 0, k, top, -1, won[1]);
+      // under it, each flag's weight and date
+      function say(x, a, b, anchor) { h += '<text class="tr-lb" x="' + x + '" y="' + y1 + '" text-anchor="' + anchor + '">' + a + ' lb</text><text class="tr-day" x="' + x + '" y="' + (y1 + (phone ? 15 : 17)) + '" text-anchor="' + anchor + '">' + b + "</text>"; }
+      say(0, Math.round(hiW), fmt(M.start, "md"), "start"); say(X(M.goal1), g1, fmt(M.p1End, "md"), "middle"); say(xb - (phone ? 8 : 0), g3, MON[+M.end.slice(5, 7) - 1] + " " + M.end.slice(0, 4), "middle"); say(Wd, g2, fmt(M.p2Low, "md"), "end");
+      var svg = mk("svg", { class: "trail-svg", viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img", "shape-rendering": "crispEdges",
+        "aria-label": "The full plan as a trail from " + hiW + " lb to " + loW + " lb, with a numbered flag at each phase's finish line. " + f1(last.lb) + " lb now, day " + last.n + ", " + f1(S.lost) + " lb down. Flag 1: " + g1 + " lb by " + fmt(M.p1End, "md") +
+          (p1Hit ? ", reached on " + fmt(p1Hit.date, "md") : "") + ". Flag 2: " + g2 + " lb, or ten percent body fat, about " + fmt(M.p2Low, "md") + ". Flag 3: back up to " + g3 + " lb, adding muscle, by " + M.end.slice(0, 4) + "." });
+      svg.innerHTML = h; box.insertBefore(svg, walker); box.style.height = H + "px";
+      walker.style.width = ww + "px"; walker.style.top = top - wh + "px";
+      geo = { X: function (lb) { return (hiW - lb) / (hiW - loW) * x1; }, ww: ww, top: top, wh: wh, done: svg.querySelector(".tr-done"), Wd: Wd }; pose();
     }
-
-    // the whole figure at second t of the story. Everything that moves is set from here, so a redraw at a new width,
-    // the replay and the finished picture are all the same code
-    function pose(t) {
-      var o = geo; if (!o) return;
-      var n = W.length - 1, k = n > 0 ? clamp((t - T0) / (T1 - T0), 0, 1) : 1, f = k * n, i = Math.floor(f), j = Math.min(n, i + 1), there = k >= 1;
-      var lb = there ? at : path[i] + (path[j] - path[i]) * (f - i), day = W[Math.round(f)], x0 = o.X(hiW), x = Math.round(o.X(lb));
-      o.cover.setAttribute("width", Math.max(0, x - x0)); o.pin.setAttribute("x", x - 1);
-      // the crab's frame slides along with him, its left edge on the start and its right edge on the far end, so it never leaves the ruler
-      var left = Math.round((x - o.pad) / (o.Wd - 2 * o.pad) * (o.Wd - o.ww) / o.u) * o.u;
-      walker.style.left = left + "px";
-      if (wsvg) wsvg.classList.toggle("is-walking", t > T0 && !there);
-      var l1 = (there ? f1(last.lb) + " lb now" : f1(day.lb) + " lb").toUpperCase();
-      var l2 = there ? "Day " + last.n + " · " + B.pctTotal + "% of the way" : "Day " + day.n + " · " + fmt(day.date, "md");
-      var lw = Math.max(l1.length * o.big * 0.44, l2.length * o.small * 0.61), right = true, lx, edge;
-      if (o.phone) {                                                    // over his head, as near the middle of him as the edges allow
-        lx = clamp(left + o.ww / 2, lw / 2 + 2, o.Wd - lw / 2 - 2); edge = left;
-        [o.say1, o.say2].forEach(function (e) { e.setAttribute("text-anchor", "middle"); });
-      } else {                                                          // beside them: on their right while there is room
-        right = left + o.ww + 10 + lw < o.Wd; lx = right ? left + o.ww + 10 : left - 10; edge = right ? left : lx - lw;
-        [o.say1, o.say2].forEach(function (e) { e.setAttribute("text-anchor", right ? "start" : "end"); });
-      }
-      [[o.say1, l1, o.y1], [o.say2, l2, o.y2]].forEach(function (r) {
-        if (r[0].textContent !== r[1]) r[0].textContent = r[1];
-        r[0].setAttribute("x", lx); r[0].setAttribute("y", r[2]);
-      });
-      // "Day 1" is written over the start once the crab (and his words, when those are on his left) is clear of it: with the date if there is room
-      var room = edge - x0 - 10, d1 = room > o.day1[0].length * 6.7 ? o.day1[0] : room > o.day1[1].length * 6.7 ? o.day1[1] : "";
-      if (o.d1.textContent !== d1) o.d1.textContent = d1;
-      // each phase: its arrow from TP, its finish line carried along the scale in step with the arrow's head (eleven steps), and planted when they get there
-      o.phases.forEach(function (g, q) { g.classList.toggle("on", t >= TP[q]); });
-      o.fins.forEach(function (g, q) {
-        var p = (t - TP[q]) / GROW, go = p >= 0 && p < 1;
-        g.classList.toggle("go", go); g.classList.toggle("on", p >= 1);
-        g.setAttribute("transform", go ? "translate(" + Math.round(o.from[q] * (1 - Math.floor(p * 11) / 11)) + " 0)" : "");
-      });
+    var read = document.createElement("p"); read.className = "tr-now"; read.setAttribute("aria-hidden", "true"); read.innerHTML = "<b></b><span></span>"; box.appendChild(read);
+    // the crab's front is at the weight, so he stands short of the flag until he is past it. The weight he is at is written behind him
+    function pose() {
+      var o = geo; if (!o) return; var i = Math.round(now * (W.length - 1)), w = now >= 1 ? last : W[i], x = o.X(hiW + (at - hiW) * now), left = clamp(x - o.ww + 4, 0, o.Wd - o.ww);
+      o.done.setAttribute("width", Math.round(x)); walker.style.transform = "translateX(" + Math.round(left) + "px)"; if (wsvg) wsvg.classList.toggle("is-walking", now > 0 && now < 1);
+      read.firstChild.textContent = f1(w.lb) + " lb"; read.lastChild.textContent = now >= 1 ? "Day " + last.n : "Day " + w.n;
+      read.style.top = o.top - 8 + "px"; read.style.visibility = left > read.offsetWidth + 10 ? "visible" : "hidden"; read.style.left = Math.round(left - 10) + "px";
     }
-    function finish() { clearInterval(clock); clock = 0; now = 1e9; pose(now); box.classList.add("done"); }
-    function play() {
-      clearInterval(clock); clearTimeout(hopT); box.classList.remove("done"); walker.classList.remove("hop");
-      var t0 = Date.now(), hopped = false;
-      now = 0; pose(0);
-      clock = setInterval(function () {
-        now = (Date.now() - t0) / 1000;
-        if (now >= TEND) return finish();
-        pose(now);
-        if (!hopped && now >= T1) { hopped = true; walker.classList.add("hop"); hopT = setTimeout(function () { walker.classList.remove("hop"); }, 600); }   // he is at today: a small jump
-      }, 40);
-    }
+    function play() { var t0 = performance.now(); cancelAnimationFrame(raf); (function f(t) { now = clamp((t - t0) / 2600, 0, 1); pose(); if (now < 1) raf = requestAnimationFrame(f); })(t0); }
     if ("ResizeObserver" in window) new ResizeObserver(draw).observe(box); else window.addEventListener("resize", draw);
-    draw();
-    window.addEventListener("beforeprint", finish);
-    // for checking the drawing: the figure held as it stands t seconds into the story
-    box.__story = { T0: T0, T1: T1, TP: TP, GROW: GROW, TEND: TEND };
-    box.__at = function (t) { held = true; clearInterval(clock); clock = 0; now = t; box.classList.toggle("done", t >= TEND); pose(t); return t; };
-    if (CALM) { box.classList.add("done"); return; }
-    // the story plays once, when the ruler is first on screen; the button plays it again
-    var again = $("planReplay");
-    if (again) { again.hidden = false; again.addEventListener("click", function () { held = false; play(); }); }
-    arrive(mark, function () { if (!held) play(); });
+    draw(); window.addEventListener("beforeprint", function () { cancelAnimationFrame(raf); now = 1; pose(); });
+    box.__at = function (k) { cancelAnimationFrame(raf); now = k; pose(); };                                                // for a picture of a moment
+    if (!CALM) arrive(box, play);                                                                                          // once, when it is first on screen
   })();
 
   // =====================================================================
@@ -915,9 +781,9 @@
       var val = loaded ? function (e) { return e.lb; } : k === "Pull-up" ? function (e) { return bestSet(e.reps) || 0; } : a.some(function (e) { return hold(e.reps); }) ? function (e) { return hold(e.reps); } : function (e) { return sum(e.reps); };
       if (!loaded) t.unit = k === "Pull-up" ? "best set" : val(a[a.length - 1]) === hold(a[a.length - 1].reps) ? "seconds" : "reps";
       else if (/s$/.test(a[a.length - 1].load)) t.unit = "lb each";
-      else if (/^BW./.test(a[a.length - 1].load)) t.unit = "";                 // "BW+15" says it all
+      else if (/^BW./.test(a[a.length - 1].load)) t.unit = "lb added";         // "BW+15" is written "+15", with the unit under it: the whole of it ran into the picture
       t.a = a.map(function (e) {
-        return { date: e.date, v: val(e), say: loaded ? String(e.load).replace(/s$/, "") : val(e), tip: loaded ? e.load + (e.lb ? " lb" : "") + (e.reps ? " × " + e.reps : "") : e.reps + (hold(e.reps) ? "" : " reps"), note: e.note };
+        return { date: e.date, v: val(e), say: loaded ? String(e.load).replace(/s$/, "").replace(/^BW\+/, "+") : val(e), tip: loaded ? e.load + (e.lb ? " lb" : "") + (e.reps ? " × " + e.reps : "") : e.reps + (hold(e.reps) ? "" : " reps"), note: e.note };
       }).filter(function (e) { return e.v != null; });
       return t;
     }
@@ -936,7 +802,7 @@
           esc(fmt(e.date, "md") + ": " + e.tip + (e.note ? " (" + e.note + ")" : "")) + "</title></circle>";
       }).join("");
       var delta = end.v - first.v;
-      return '<div class="lift' + (t.idle ? " idle" : "") + '"><h4>' + esc(t.k) + '</h4><div class="lv">' + esc(String(end.say)) + "<small>" + t.unit + '</small></div><span class="lp" data-pic="' + (PIC[t.k] || "gymBell") + '"></span>' +
+      return '<div class="lift' + (t.idle ? " idle" : "") + '"><h4>' + esc(t.k) + '</h4><div class="lv' + (String(end.say).length > 4 ? " long" : "") + '">' + esc(String(end.say)) + "<small>" + t.unit + '</small></div><span class="lp" data-pic="' + (PIC[t.k] || "gymBell") + '"></span>' +
         '<div class="ld">' + (t.idle ? "last done " + fmt(end.date, "md") : t.line || "from " + esc(String(first.say)) + " · " + (delta ? signed(delta, delta % 1 !== 0) : "no change")) + "</div>" +
         '<svg class="sm" viewBox="0 0 ' + Wd + " " + H + '" role="img" aria-label="' + esc(t.k + ", " + a.length + (t.k === "Ride" ? " rides, " : " sessions, ") + "from " + first.say + " to " + end.say + " " + t.unit) + '"><polyline class="sm-line" points="' +
           a.map(function (e) { return X(e) + "," + Y(e); }).join(" ") + '"/>' + dots + "</svg></div>";
@@ -1056,9 +922,19 @@
     return svg;
   });
 
-  // The body, tape by tape, is a game (#bout, drawn and played by bodyfat.js): what it needs from here is every tape taken on
-  // a morning with a weigh-in, the forecast's last row (the finish: 10%, and when), his height, and how a date is written.
-  D.bout = { tapes: D.tape.filter(function (t) { return t.lb != null && t.bf != null; }), goal: FC.length ? bfEnd : null, heightIn: M.heightIn, day: function (iso) { return fmt(iso, "md"); } };
+  // Alex on a slider (#shrink, drawn by bodyfat.js), from Day 1 to the end of Phase 2. What it needs from here, by day:
+  // his weight, which is the morning's own weigh-in up to today (a missed one is read off its neighbours) and Phase 2's
+  // line after it, eased from today's weight so that nothing jumps at New Year; the body fat the chart above draws for that day;
+  // and the last tape there was by then
+  D.body = (function () {
+    var W = D.weights.filter(function (w) { return dn(w.date) >= D0; }).map(function (w) { return [dn(w.date), w.lb]; }), B2 = EST.concat(FC).map(function (r) { return [r.d, r.bf]; }), p2 = D.plan.p2, slope = (p2[0] - p2[14]) / 14;
+    function read(a, d) { var i = 0; if (d <= a[0][0]) return a[0][1]; while (i < a.length - 1 && a[i + 1][0] <= d) i++; if (i === a.length - 1) return a[i][1]; return a[i][1] + (a[i + 1][1] - a[i][1]) * (d - a[i][0]) / (a[i + 1][0] - a[i][0]); }
+    function line(d) { var k = d - P2START; return k < 0 ? p2[0] - k * slope : p2[Math.min(k, p2.length - 1)]; }
+    var T = D.tape.map(function (t) { return { d: dn(t.date), waist: t.waist, neck: t.neck, bf: t.bf }; });
+    return { start: D0, today: TODAY, end: P2LOW, heightIn: M.heightIn, sep: D0 - dn(M.start.slice(0, 4) + "-09-01"), day: function (d) { return fmt(isoOf(d), "md"); },
+      lb: function (d) { return d <= TODAY ? read(W, d) : line(d) + (last.lb - line(TODAY)) * (P2LOW - d) / Math.max(1, P2LOW - TODAY); },
+      bf: function (d) { return read(B2, d); }, tape: function (d) { return T.filter(function (t) { return t.d <= d; }).pop() || T[0]; } };
+  })();
 
   // =====================================================================
   // 8 · today, the averages, the milestones
@@ -1675,7 +1551,7 @@
   // 12 · the most recent day, at the head of Food, Workouts and Steps; the Kit Kat counter; a new day in an open tab
   // =====================================================================
   // Each of the three opens with the latest day there is for it (.recent in index.html): the last tallied day's food,
-  // the last session in the gym, the last day with a step count. (Body fat's is the game: the last tape, worked
+  // the last session in the gym, the last day with a step count. (Body fat's is the sum under the slider: the last tape, worked
   // through the formula.) It is a small tile on the model of the averages tile: a tab that names the day against
   // today's date where the log is kept, then that day's numbers, each under its own moving picture. The numbers and
   // nothing else (Alex, Dec 6 2026: "The Yesterday blocks should be smaller, they're too detailed right now"): no

@@ -217,12 +217,12 @@ data for one, read that piece and bring it over.
 
 | When they have | The real page has | Where to read it |
 |---|---|---|
-| a long plan with several phases | the Full plan: a ruler the robot walks from Day 1 to today, then each phase's arrow | `deploy/claudebod/claudebod.js`, section 3 |
+| a long plan with several phases | the full plan: a thin trail the robot walks from Day 1 to today, with a numbered flag at each phase's finish line | `deploy/claudebod/claudebod.js`, section 3 |
 | weigh-ins against a plan line, over months or years | one chart with three windows on it and a switch between them | `claudebod.js`, sections 1 and 2 |
 | a grade for every day | the report card grid, and "a typical day" (each graded day a brick, stacked into bins) | `claudebod.js`, sections 4 and 10 |
 | a daily deficit or surplus | a bar a day against the planned deficit | `claudebod.js`, section 5 |
 | months of lifting | small multiples: one little chart a movement | `claudebod.js`, section 6 |
-| tape measurements | body fat by the Navy formula, with its margin, a forecast, and a small game that plays the tapes back | `claudebod.js`, section 7, and `bodyfat.js`; the formula in `claudebod/tools/build_site.py` |
+| tape measurements | body fat by the Navy formula, with its margin, a forecast, and a slider that shows the person from Day 1 to the end of the plan | `claudebod.js`, section 7, and `bodyfat.js`; the formula in `claudebod/tools/build_site.py` |
 | mornings without a report | a Today card that says so: the robot asleep, then cobwebs | `claudebod.js`, section 8; scenes `doze` and `cobweb` in `crab.js` |
 | a few milestones worth telling a friend | a timeline | `claudebod.js`, section 8 |
 | a long page | a bar that lights the section being read | `claudebod.js`, section 11 |

@@ -74,22 +74,19 @@
     b: R(3, 22, 9, 2, "pa") + R(4, 24, 4, 10, "pa") + shoes(3, 34) + R(8, 24, 5, 4, "pa") + R(9, 28, 4, 4, "pa") + shoes(8, 32)
   };
   var FWD = [[13, 15, 3, 4], [15, 17, 4, 2], [18, 14, 2, 4]], AFT = [[13, 15, 2, 4], [14, 18, 3, 2]];
-  // each of his three figures can be had in parts: "b" without the arms, "l" and "r" one arm (bodyfat.js puts a waist and a tape between them)
-  function parts(part, body, l, r) { return part === "b" ? body : part === "l" ? l : part === "r" ? r : body + r + l; }
-  function alexRun(n, part) {
-    return sprite("ar" + n + (part || ""), function () { var leg = n % 2 ? RUN.b : RUN.a, r = n < 2; return parts(part, K.alexHead(0, 0) + leg + K.alexTorso(0, 0, "tee") + K.alexEyes(0, 0, "r") + K.alexMouth(0, 0, n === 2), K.alexArm(-1, 0, 0, n % 2 ? "swing" : r ? AFT : FWD), K.alexArm(1, 0, 0, n % 2 ? "swing" : r ? FWD : AFT)); });
+  function alexRun(n) {
+    return sprite("ar" + n, function () { var leg = n % 2 ? RUN.b : RUN.a, r = n < 2; return K.alexHead(0, 0) + leg + K.alexTorso(0, 0, "tee") + K.alexEyes(0, 0, "r") + K.alexMouth(0, 0, n === 2) + K.alexArm(1, 0, 0, n % 2 ? "swing" : r ? FWD : AFT) + K.alexArm(-1, 0, 0, n % 2 ? "swing" : r ? AFT : FWD.map(function (q) { return [q[0], q[1], q[2], q[3]]; })); });
   }
   function crabRun(n, mood) {
     return sprite("cr" + n + (mood || ""), function () { var up = n % 2; return [0, 3, 18, 21].map(function (lx, i) { var fwd = (i % 2 === (n >> 1)); return R(lx + (up ? 0 : fwd ? 2 : -1), 13, 2, up ? (i % 2 === (n >> 1) ? 2 : 4) : 3, "o"); }).join("") + K.shell(0, 0) + (mood === "happy" ? K.eyes(0, 0, "happy") + K.blush(0, 0) : K.gaze(0, 0, 1, 0)) + K.sweatband(0, 0) + K.arm(-1, 0, 0, n < 2 ? "pumpUp" : "pumpDn") + K.arm(1, 0, 0, n < 2 ? "pumpDn" : "pumpUp"); });
   }
-  function alexStand(kind, part) { var a = kind.slice(2).split("/"); return sprite("as" + kind + (part || ""), function () { return parts(part, K.alexBody(0, 0) + K.alexEyes(0, 0, kind[0]) + K.alexMouth(0, 0, kind[1] === "g"), K.alexArm(-1, 0, 0, a[0]), K.alexArm(1, 0, 0, a[1])); }); }
+  function alexStand(kind, y) { return sprite("as" + kind, function () { return K.alexBody(0, 0) + K.alexEyes(0, 0, kind[0]) + K.alexMouth(0, 0, kind[1] === "g") + K.alexArm(-1, 0, 0, kind.slice(2).split("/")[0]) + K.alexArm(1, 0, 0, kind.slice(2).split("/")[1]); }); }
   // knees bent, d rows lower: drawn from its own (0, 0), so that the feet are on row 35 - d
-  function alexSquat(d, arms, strain, part) { return sprite("aq" + d + arms + strain + (part || ""), function () {
-    return parts(part, K.alexHead(0, 0) + K.alexTorso(0, 0, "tee") + R(3, 22, 9, 2, "pa") + R(1, 24, 5, 10 - d, "pa") + R(9, 24, 5, 10 - d, "pa") + shoes(0, 34 - d) + shoes(10, 34 - d) +
-      (strain ? R(4, 6, 2, 1, "e") + R(9, 6, 2, 1, "e") + R(6, 7, 3, 2, "e") : K.alexEyes(0, 0, "f") + K.alexMouth(0, 0)), arms ? K.alexArm(-1, 0, 0, arms) : "", arms ? K.alexArm(1, 0, 0, arms) : ""); }); }
+  function alexSquat(d, arms, strain) { return sprite("aq" + d + arms + strain, function () {
+    return K.alexHead(0, 0) + K.alexTorso(0, 0, "tee") + R(3, 22, 9, 2, "pa") + R(1, 24, 5, 10 - d, "pa") + R(9, 24, 5, 10 - d, "pa") + shoes(0, 34 - d) + shoes(10, 34 - d) +
+      (strain ? R(4, 6, 2, 1, "e") + R(9, 6, 2, 1, "e") + R(6, 7, 3, 2, "e") : K.alexEyes(0, 0, "f") + K.alexMouth(0, 0)) + (arms ? K.alexArm(-1, 0, 0, arms) + K.alexArm(1, 0, 0, arms) : ""); }); }
   function crab(legs, face, l, r) { return sprite("cb" + [legs, face, l, r].join(), function () { return K.legsN(0, 0, legs, legs < 3) + K.shell(0, 0) + (face === "happy" ? K.eyes(0, 0, "happy") + K.blush(0, 0) : face === "shut" ? K.eyes(0, 0, "closed") : face === "l" ? K.gaze(0, 0, -2, 0) : face === "up" ? K.gaze(0, 0, 0, -2) : face === "r" ? K.gaze(0, 0, 2, 0) : K.eyes(0, 0)) + (l ? K.arm(-1, 0, 0, l) : "") + (r ? K.arm(1, 0, 0, r) : ""); }); }
   function puff(p, x, y, k, col) { if (k <= 0 || k >= 1) return; for (var i = 0; i < 16; i++) { var a = Math.PI * (i / 15), d = 8 + 30 * ease(k) * (i % 2 ? 1 : .72), s = Math.max(1, Math.round((1 - k) * (i % 3 ? 7 : 10))); p.R(i % 2 ? col[0] : col[1], x + Math.cos(a) * d - s / 2, y - Math.sin(a) * d * .8 - s / 2, s, s); } }
-
 
   // ---------- the engine ----------
   function Land(host, o) {
@@ -114,7 +111,7 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { p = null; size(); });
     size(); look(); return L;
   }
-  window.Scenery = { Land: Land, Pen: Pen, sprite: sprite, put: put, alexRun: alexRun, crabRun: crabRun, alexStand: alexStand, alexSquat: alexSquat, crab: crab, clamp: clamp, ease: ease, lerp: lerp, mod: mod };      // for the scenes that live in files of their own (walk.js, bodyfat.js)
+  window.Scenery = { Land: Land, Pen: Pen, sprite: sprite, put: put, crab: crab, clamp: clamp, ease: ease, lerp: lerp, mod: mod };      // for the scenes that live in files of their own (walk.js, bodyfat.js)
   function starfield(p, n, y1, col) { var s = []; for (var i = 0; i < n; i++) { var x = Math.floor(p.rnd() * p.w), y = Math.floor(p.rnd() * y1); if (p.clear(x, y)) s.push([x, y, p.rnd() < .25 ? "#ffffff" : col, p.rnd()]); } return s; }
   function stars(p, S, now, amt) { S.forEach(function (s, i) { if (amt != null && s[3] > amt) return; p.R(s[2], s[0], s[1], 1, 1); if (now && i % 7 === 0 && Math.floor(now * 2.4 + i * 1.7) % 11 === 0) { p.R("#8fa3d9", s[0] - 1, s[1], 3, 1); p.R("#8fa3d9", s[0], s[1] - 1, 1, 3); p.R("#ffffff", s[0], s[1], 1, 1); } }); }
   function shooting(p, now, y) { if (!now) return; var k = mod(now, 9) / .7, n = Math.floor(now / 9); if (k > 1) return; var x = p.w * (.35 + .6 * mod(n * .37, 1)) - k * 46, q = y + k * 20; for (var i = 0; i < 9; i++) if (p.clear(x + i * 2, q - i)) p.R(i < 2 ? "#ffffff" : i < 5 ? "#b9c6ec" : "#5b6fa8", x + i * 2, q - i, 2, 1); }
@@ -152,9 +149,10 @@
     // ---------- training clothes, the tailcoat, the robe, the chef's hat ----------
     // training clothes: the same drawing in a grey sleeveless top and black trousers. The suit stays on its stand
     var INK = null;                                          // the colours of his trousers and his tee
-    function gym(s, key) {
-      return SP["gym" + key] || (SP["gym" + key] = (function () {
-        var c = canvas(100, 80), g = c.getContext("2d", { willReadFrequently: true }), was = INK || (INK = (function () { var d = alexStand("f-down/down").getContext("2d").getImageData(0, 0, 100, 80).data; return [[5, 23], [7, 13], [5, 16]].map(function (q) { var o = ((Y0 + q[1]) * 100 + X0 + q[0]) * 4; return [d[o], d[o + 1], d[o + 2]]; }); })()), to = [[31, 35, 45], [122, 131, 150], [98, 106, 124]]; g.drawImage(s, 0, 0);
+    function gym(s, key) { return redress(s, "gym" + key, [[31, 35, 45], [122, 131, 150], [98, 106, 124]]); }
+    function redress(s, key, to) {                           // to: his trousers, his top and the shade on it. The arms are bare
+      return SP[key] || (SP[key] = (function () {
+        var c = canvas(100, 80), g = c.getContext("2d", { willReadFrequently: true }), was = INK || (INK = (function () { var d = alexStand("f-down/down").getContext("2d").getImageData(0, 0, 100, 80).data; return [[5, 23], [7, 13], [5, 16]].map(function (q) { var o = ((Y0 + q[1]) * 100 + X0 + q[0]) * 4; return [d[o], d[o + 1], d[o + 2]]; }); })()); g.drawImage(s, 0, 0);
         var im = g.getImageData(0, 0, 100, 80), a = im.data; for (var i = 0; i < a.length; i += 4) for (var k = 0; k < 3; k++) if (a[i + 3] && a[i] === was[k][0] && a[i + 1] === was[k][1] && a[i + 2] === was[k][2]) { var x = i / 4 % 100 - X0, y = Math.floor(i / 400) - Y0, n = k && y < 15 && (x < 2 || x > 12) ? [240, 197, 160] : to[k]; a[i] = n[0]; a[i + 1] = n[1]; a[i + 2] = n[2]; break; }
         g.putImageData(im, 0, 0); return c; })());
     }
@@ -172,9 +170,48 @@
     function master(legs, mood, l) {
       return dress("mas" + [legs, mood, l].join(), face("m" + mood, legs, mood === "shut" ? K.eyes(0, 0, "closed") : mood === "peek" ? R(5, 4, 3, 3, "e") + R(16, 5, 3, 1, "e") : mood === "happy" ? K.eyes(0, 0, "happy") : K.gaze(0, 0, mood === "l" ? -2 : 1, 1, 2), l, "down"), function (q) {
         var a = "#cdb285", b = "#8f744a", g = "#9dbb5c"; q.R(a, 1, -2, 21, 1); q.R(a, 0, -1, 23, 1); q.R(a, 0, 0, 1, 8); q.R(a, 22, 0, 1, 8); q.R(a, 0, 8, 23, 7); q.R(b, 0, 12, 23, 1); q.R(b, 13, 8, 2, 1); q.R(b, 11, 9, 2, 1); q.R(b, 9, 10, 2, 2);
-        [[-2, 1, 2, 3], [-4, 1, 2, 2], [-6, 0, 2, 2], [23, 1, 2, 3], [25, 1, 2, 2], [27, 0, 2, 2]].forEach(function (e) { q.R(g, e[0], e[1], e[2], e[3]); }); });
+        [[-2, 1, 2, 3], [-4, 1, 2, 2], [-6, 0, 2, 2], [23, 1, 2, 3], [25, 1, 2, 2], [27, 0, 2, 2]].forEach(function (e) { q.R(g, e[0], e[1], e[2], e[3]); });
+        q.R("#a8713d", 25, 6, 2, 11); q.R("#a8713d", 24, 4, 4, 2); q.R("#74491f", 24, 4, 1, 1); q.R("#74491f", 25, 13, 1, 1); q.R("#74491f", 24, 16, 4, 1); q.R(a, 23, 7, 2, 3); q.R("#ef8532", 25, 8, 2, 1); });   // "Have him wearing a tan robe and holding a walking stick"
     }
-    function pupil(s, key) { return dress("pup" + key, s, function (q) { q.R("#e8e2cc", 2, 12, 11, 6); q.R("#e8e2cc", 3, 11, 9, 1); q.R("#e8e2cc", 3, 18, 9, 3); q.R("#8a5a34", 3, 21, 9, 1); }); }
+    // the pupil: "have the Alex wearing a outfit like Luke has in that scene, with lightsaber dupe on belt". A sleeveless sand
+    // top, khaki trousers, a belt with a buckle, and the hilt hanging on his hip, in every pose he strikes here
+    function pupil(s, key, drawn) {                          // drawn: the hilt is in his hand, not on his belt
+      return dress("pup" + key + (drawn ? "x" : ""), redress(s, "sand" + key, [[169, 157, 104], [232, 226, 204], [203, 194, 164]]), function (q) {
+        q.R("#7a4a24", 3, 21, 9, 1); q.R("#ffd23f", 7, 21, 1, 1); if (drawn) return; q.R("#46568f", 4, 21, 1, 2); q.R("#46568f", 3, 23, 3, 1); q.R(WHITE, 3, 24, 3, 7); q.R("#1b2030", 3, 26, 3, 1); q.R("#1b2030", 3, 28, 3, 1); q.R("#e5383b", 4, 25, 1, 1); q.R("#46568f", 3, 31, 3, 1); });
+    }
+    // the lesson before the lesson ("Throw a lightsaber animation in there too before picking up the dumbbell"): Alex charges
+    // with a blue blade, the crab goes clean over him and back with a green one, and Alex has not touched it once
+    var BLUE = ["#2f7bff", "#e4f1ff"], GREEN = ["#35c94a", "#eaffdf"];
+    function blade(p, x, y, deg, len, col) {
+      var a = deg * Math.PI / 180, dx = Math.cos(a), dy = -Math.sin(a), i; if (len < 1) { p.R("#dfe6fb", x - 1, y - 1, 2, 3); return; }
+      for (i = 3; i < 3 + len; i++) p.R(col[0], Math.round(x + dx * i) - 1, Math.round(y + dy * i) - 1, 3, 3);
+      for (i = 3; i < 2 + len; i++) p.R(col[1], Math.round(x + dx * i), Math.round(y + dy * i), 1, 1);
+      for (i = -1; i < 3; i++) p.R(i === 1 ? "#1b2030" : "#dfe6fb", Math.round(x + dx * i) - 1, Math.round(y + dy * i) - 1, 2, 2);
+    }
+    function spark(p, x, y, k) { if (k < 0 || k > 1) return; var r = 2 + Math.round(k * 5); p.R("#ffffff", x - 1, y - 1, 3, 3); [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [1, -1], [-1, 1]].forEach(function (d, i) { p.R(i % 2 ? "#ffd23f" : "#ffffff", x + d[0] * r, y + d[1] * r, 1, 1); }); }
+    var duel = {
+      at: function (f, m) { var a = .75, b = a + Math.max(.5, (m - 36 - f) / 75), c = b + 1.26, d = c + .7, e = d + 1.26, g = e + .7, h = g + .7; return [a, b, c, d, e, g, h, h + Math.max(.45, (m - 36 - f) / 62)]; },
+      len: function (f, m) { return this.at(f, m)[7] + .25; },
+      play: function (p, u, X, f, m, T) {                    // u: seconds since they stood still; f, m: where Alex and the crab stand, and where they are again at its end
+        var q = this.at(f, m), G = p.G, xa = m - 36, x2 = Math.max(7, xa - 30), xb = x2 + 43, left = u >= q[2] + .35 && u < q[4] + .35, len = 15 * ease((u - .3) / .3) * (1 - ease((u - q[5] - .45) / .25)), cl = len * 12 / 15, hit, k, n = Math.floor(T * 9), ax, up = 0, deg = 58, legs = null, look = left ? "l" : "r", mouth = "", cx, cu = 0, cd = 112, flip = false, roll = 0;
+        ax = u < q[0] ? f : u < q[1] ? lerp(f, xa, (u - q[0]) / (q[1] - q[0])) : u < q[2] ? xa : u < q[3] ? lerp(xa, xb, (u - q[2]) / (q[3] - q[2])) : u < q[4] ? xb : u < q[5] ? lerp(xb, xa, (u - q[4]) / (q[5] - q[4])) : xa;
+        if (u >= q[0] && u < q[1] || u >= q[2] && u < q[3] || u >= q[4] && u < q[5]) { legs = n % 2 ? "b" : "a"; up = n % 2 ? 0 : 2; mouth = "o"; deg = 52; }
+        cx = u < q[2] ? m : u < q[3] ? lerp(m, x2, (u - q[2]) / (q[3] - q[2])) : u < q[4] ? x2 : u < q[5] ? lerp(x2, m, (u - q[4]) / (q[5] - q[4])) : m;
+        [[q[2], q[3], -1], [q[4], q[5], 1]].forEach(function (z) { k = (u - z[0]) / (z[1] - z[0]); if (k > 0 && k < 1) { cu = 20 * Math.sin(k * Math.PI); roll = z[2] * Math.floor(k * 4 + .5); mouth = "o"; } });
+        [[q[1], q[2]], [q[3], q[4]]].forEach(function (z) { if (u < z[0] || u >= z[1]) return; k = ((u - z[0]) % .42) / .42; var w = k < .45 ? ease(k / .45) : 1 - ease((k - .55) / .45); deg = lerp(62, 4, w); cd = lerp(128, 96, w); mouth = "x"; hit = k > .4 ? (k - .4) / .4 : -1; });
+        if (u >= q[5]) { k = (u - q[5]) / .45; if (k < 1) { up = 9 * Math.sin(k * Math.PI); mouth = "o"; look = "x"; deg = 14; } cd = lerp(170, 112, ease(k)); }     // prodded, on the way past
+        flip = u >= q[3] && u < q[4] || u >= q[4] && u < q[4] + .35;
+        // the crab goes behind him, turning over once
+        var cs = master(cu ? 3 : 4, u > q[5] ? "happy" : "l", "vee"), cy = G - 17 - cu, over = X + cx;
+        if (roll) { p.g.save(); var t4 = mod(roll, 4), M = [[1, 0, 0, 1], [0, 1, -1, 0], [-1, 0, 0, -1], [0, -1, 1, 0]][t4]; p.g.transform(M[0], M[1], M[2], M[3], Math.round(over + 11), Math.round(cy + 8)); p.g.drawImage(cs, -11 - X0, -8 - Y0); p.g.restore(); blade(p, over + 11 + 4 * Math.cos(u * 13), cy + 8 - 4 * Math.sin(u * 13), u * 13 * 57.3, Math.min(cl, 11), GREEN); }
+        else { mirror(p, cs, over, cy, 23, flip); blade(p, flip ? over + 27 : over - 5, cy + 5, flip ? 180 - cd : cd, cl, GREEN); }
+        // Alex: drawn facing right, and turned over when the crab is behind him
+        if (u >= q[6]) { if (u < q[7]) { jog(p, X + lerp(xa, f, (u - q[6]) / (q[7] - q[6])), T, true, function (s, key) { return pupil(s, "du" + key); }); return; } he(p, pupil(alexStand("r-hip/hip"), "h"), X + f); return; }
+        var out = len >= 1, sp = fig("du" + [look, mouth, legs, out].join(), left && look === "l" ? "r" : look, mouth, out ? [[13, 15, 2, 3], [11, 17, 3, 2]] : "hip", out ? [[15, 13, 3, 2], [18, 12, 3, 2]] : "hip", legs ? RUN[legs] : null);
+        ax = Math.round(X + ax); mirror(p, pupil(sp, "du" + [look, mouth, legs, out].join(), out), ax, G - 36 - Math.round(up), 15, left);
+        if (out) blade(p, left ? ax - 6 : ax + 21, G - 24 - Math.round(up), left ? 180 - deg : deg, len, BLUE);
+        if (hit >= 0) spark(p, left ? ax - 16 : ax + 31, G - 25, hit);
+      } };
     function chef(legs, mood, l, r) { return dress("chf" + [legs, mood, l, r].join(), crab(legs, mood, l, r), function (q) { q.R(WHITE, 4, -6, 15, 4); q.R(WHITE, 6, -8, 4, 2); q.R(WHITE, 12, -8, 5, 2); q.R("#c6cde0", 5, -2, 13, 2); q.R(WHITE, 5, 9, 13, 5); }); }
 
     // ---------- the things ----------
@@ -225,9 +262,9 @@
           [.3, t3 + 1.7].forEach(function (z) { flash(p, x + 7, G - 14, (t - z) / .5); flash(p, c + 11, G - 8, (t - z) / .5); });
         } },
       // the small one lifts it: the barbell, the stones, a frog, and Alex, over its own head and all the way across
-      lift: { zone: "swamp", from: function () { return [Math.round(Z * .05), Math.round(Z * .05) + 24]; }, walk: function () { return Math.max(.5, (Z / 2 - 12 - this.from()[1]) / 62); }, air: function () { return Z < 200 ? 2.8 : 2 + Z / 170; }, d: function () { return this.walk() + this.air() + 5.4; }, rest: 4.4,
+      lift: { zone: "swamp", from: function () { return [Math.round(Z * .05), Math.round(Z * .05) + 24]; }, walk: function () { return Math.max(.5, (Z / 2 - 12 - this.from()[1]) / 62); }, air: function () { return Z < 200 ? 2.8 : 2 + Z / 170; }, duel: function () { return duel.len(this.from()[0], Math.round(Z / 2) - 12); }, d: function () { return this.walk() + this.duel() + this.air() + 5.4; }, get rest() { return 4.4 + this.duel(); },
         play: function (p, t, X, T) {
-          var f = this.from(), w = this.walk(), m = Math.round(Z / 2) - 12, a1 = Z - (Z < 200 ? 28 : Math.round(Z * .2)), t1 = .4 + w, t2 = t1 + 1.1, t3 = t2 + this.air() + .8, t4 = t3 + .5, G = p.G, W = G + 4, i, k = clamp((t - t2 - .6) / (t3 - t2 - .6), 0, 1), up = ease((t - t2) / .8), down = ease((t - t3) / .45);
+          var f = this.from(), w = this.walk(), m = Math.round(Z / 2) - 12, a1 = Z - (Z < 200 ? 28 : Math.round(Z * .2)), t1 = .4 + w, t2 = t1 + 1.1, t3 = t2 + this.air() + .8, t4 = t3 + .5, G = p.G, W = G + 4, i, held = t - t1, k, up, down; if (held > 0) t = Math.max(t1, t - this.duel()); k = clamp((t - t2 - .6) / (t3 - t2 - .6), 0, 1); up = ease((t - t2) / .8); down = ease((t - t3) / .45);
           A = lerp(f[0], a1, ease(k)); C = lerp(f[1], m, clamp((t - .4) / w, 0, 1)); var x = X + A, c = X + C, on = t > .3 && t < t4 + 2;
           // the stones and the frog come up out of the water, each in its own time, and go back all at once
           for (i = 0; i < 8; i++) { var fx = X + Z * [.05, .17, .29, .4, .62, .72, .84, .95][i], u = ease((t - t2 - i * .09) / 1) * (1 - ease((t - t4 - 1) / .35)), hh = [15, 34, 22, 38, 36, 20, 38, 24][i], sy = W + 5 - u * hh + (u > .9 ? Math.round(1.5 * Math.sin(t * 2.4 + i * 2)) : 0), r = [4, 3, 5, 3, 3, 5, 3, 4][i];
@@ -236,7 +273,8 @@
           var bx = X + a1 + 7, by = lerp(lerp(W - 1, G - (Z < 200 ? 40 : 43), up), G - 39, down) + (up === 1 && !down ? Math.round(Math.sin(t * 2.4)) : 0); if (t > t1 + .2 && t < t2 && Math.floor(t * 14) % 2) by -= 1;
           if (t > t4 + 1) by = Math.min(W + 14, G - 39 + 90 * Math.pow(t - t4 - 1, 2)); bell(p, bx, by, t > t4 + 1 || up < 1 ? W : null); splash(p, bx, W, (t - t2) / .6); splash(p, bx, W, (t - t4 - 1.7) / .5);
           // the two of them
-          if (!on) { he(p, t < 1 ? alexStand("r-hip/hip") : alexStand("rghip/palm"), x); it(p, crab(4, t < 1 ? "r" : "happy", "down", t < 1 ? "down" : "vee"), c); }
+          if (held > 0 && held < this.duel()) duel.play(p, held, X, f[0], m, T);
+          else if (!on) { he(p, t < 1 ? alexStand("r-hip/hip") : alexStand("rghip/palm"), x); it(p, crab(4, t < 1 ? "r" : "happy", "down", t < 1 ? "down" : "vee"), c); }
           else {
             if (t < t2) he(p, pupil(t < t1 ? alexStand("r-hip/hip") : fig("reach", "x", "x", "hip", [[15, 13, 3, 2], [18, 12, 3, 2], [21, 11, 3, 3]]), t < t1 ? "h" : "rc"), x + (t > t1 && Math.floor(t * 14) % 2));
             else if (k < 1 || down < 1) { var n = Math.floor(t * 5) % 2, q = k < .06 ? 0 : k < .24 ? 3 : k < .32 ? 2 : k < .86 ? 1 : 0; turned(p, pupil(fig("fl" + n, "f", "o", n ? "cheer1" : "cheer2", n ? "cheer2" : "cheer1"), "fl" + n), x + 7, lerp(G - 18, G - (q === 0 ? 24 : 30), up * (1 - down)) + Math.round(1.4 * Math.sin(t * 2.6)), q); }

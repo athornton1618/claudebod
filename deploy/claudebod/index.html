@@ -63,7 +63,6 @@
       <li><a href="#plan">The plan</a></li>
     </ul>
     <ul data-for="execution" aria-label="In Execution" hidden>
-      <li><a href="#fullplan">Full plan</a></li>
       <li><a href="#phase1">Phase 1</a></li>
       <li><a href="#phase2">Phase 2</a></li>
       <li><a href="#phase3">Phase 3</a></li>
@@ -98,7 +97,7 @@
             <li>All natural, all earned</li>
           </ul>
         </div></div>
-  <div class="b2-c"><div class="stage"><span data-crab="origin" data-max="7" data-h="51" data-label="A potato with Alex's hair, an arrow, and Alex: flexing, tearing off his tee to show a six-pack, doing pull-ups, pressing the potato overhead, then a monster battle on a handheld screen: the potato sends out junk food, Alex sends out meal prep, and the text reads &quot;Alex used Claude Bod! It is very effective!&quot;"></span></div><p class="cap"><b>The brief</b> <span>potato in, fitness model out</span></p></div>
+  <div class="b2-c"><div class="stage"><span data-crab="origin" data-max="7" data-label="A potato with Alex's hair, an arrow, and Alex: flexing, tearing off his tee to show a six-pack, doing pull-ups, pressing the potato overhead from a deep squat, then a monster battle on a handheld screen: the potato sends out junk food, Alex sends out meal prep, and the text reads &quot;Alex used Claude Bod! It is very effective!&quot;"></span></div><p class="cap"><b>The brief</b> <span>potato in, fitness model out</span></p></div>
   <div class="story brief-goal">
         <blockquote class="vow">&ldquo;No shortcuts or drugs, we&rsquo;re rawdogging this shit.&rdquo;<cite>Alex</cite></blockquote>
         <p>The goal, in his words: go from looking like a potato to Christian Bale in <i>American Psycho</i>.</p>
@@ -125,11 +124,12 @@
         <p class="standfirst">What came out was a plan in three phases: a winter cut, a push to ten percent body fat, then the build.</p>
       </div>
     </div>
+    <div class="trail" id="trail"></div>
     <div class="cards3">
       <div class="card is-now">
         <div class="stage"><span data-crab="walk" data-max="4" data-h="30" data-label="The crab walking on a treadmill in headphones"></span></div>
         <div class="chead">
-          <div class="ck">Phase 1 &middot; now</div>
+          <div class="ck"><span class="fl" data-flag="1"></span>Phase 1 &middot; now</div>
           <h4>The cut<span class="p1ok" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="ok-bg" width="10" height="10"/><path class="ok-tk" d="M8 2h1v1h-1zM7 3h2v1h-2zM6 4h2v1h-2zM1 5h1v1h-1zM5 5h2v1h-2zM1 6h2v1h-2zM4 6h2v1h-2zM2 7h3v1h-3zM3 8h1v1h-1z"/></svg><span class="vh"> (finish line reached)</span></span></h4>
           <div class="meter" role="img" aria-label="Phase 1 progress"><i id="p1meter" style="width:83%"></i></div>
         </div>
@@ -138,7 +138,7 @@
       <div class="card">
         <div class="stage"><span data-crab="run" data-max="4" data-h="30" data-label="The crab running on a treadmill in a sweatband"></span></div>
         <div class="chead">
-          <div class="ck">Phase 2 &middot; from Jan 1</div>
+          <div class="ck"><span class="fl" data-flag="2"></span>Phase 2 &middot; from Jan 1</div>
           <h4>Ten percent</h4>
         </div>
         <ul class="pf pf3"><li><span>Finish line</span><span><span class="nb"><span data-b="goal2">160</span> lb</span> <span class="nb">(or 10% by tape)</span></span></li><li><span>Pace</span><span><span class="nb">2.2 lb a week,</span> <span class="nb">1.9 below 175</span></span></li><li><span>Target</span><span><span class="nb">about <span data-b="p2Low">Mar 25</span></span></span></li></ul>
@@ -146,7 +146,7 @@
       <div class="card">
         <div class="stage"><span data-crab="press" data-build data-max="4" data-h="30" data-label="The crab pressing a heavier barbell"></span></div>
         <div class="chead">
-          <div class="ck">Phase 3 &middot; to March 2028</div>
+          <div class="ck"><span class="fl" data-flag="3"></span>Phase 3 &middot; to March 2028</div>
           <h4>The build</h4>
         </div>
         <ul class="pf pf3"><li><span>New lean mass</span><span><span class="nb">+8 lb</span></span></li><li><span>Ceiling</span><span><span class="nb">11% body fat</span></span></li><li><span>Finish</span><span><span class="nb">about <span data-b="goal3">173</span> lb</span></span></li></ul>
@@ -159,24 +159,12 @@
 <div class="land land-execution" id="execution">
   <canvas class="scenery" role="img" aria-label="Alex and the crab sled down a snowy slope drawn from his weight, then take the ski lift back up"></canvas>
   <div class="wrap land-in">
-    <div class="land-say"><h2 class="part-t" id="h-execution">Execution</h2><p class="part-d">The full plan, the three phases, and a grade for every day.</p></div>
+    <div class="land-say"><h2 class="part-t" id="h-execution">Execution</h2><p class="part-d">The three phases, and a grade for every day.</p></div>
     <button type="button" class="again">Sled again</button>
   </div>
 </div>
 
-<section class="chapter zone t-snow first opener" id="fullplan" aria-labelledby="h-fullplan">
-<div class="wrap">
-    <figure class="fig plan-fig">
-      <div class="fig-head">
-        <div><h3 id="h-fullplan">Full plan</h3></div>
-        <button type="button" class="replay" id="planReplay" hidden>Replay</button>
-      </div>
-      <div class="tape" id="tape"></div>
-    </figure>
-  </div>
-</section>
-
-<section class="chapter zone t-snow" id="phase1" aria-labelledby="h-phase1">
+<section class="chapter zone t-snow first" id="phase1" aria-labelledby="h-phase1">
 <div class="wrap">
     <div class="chapter-head">
       <div>
@@ -446,35 +434,22 @@
       <h3 class="sec-t" id="h-body">Body fat</h3>
       <p class="standfirst">The scale weighs everything. The tape measure says how much of it is fat.</p>
     </div>
-    <!-- the bout: Alex and the crab against the fat itself, one square a pound. It plays his tapes back and then it is the
-         reader's move. bodyfat.js draws the picture, runs the game and writes every number here from the tape table -->
-    <div class="bf-game">
-    <figure class="bout" id="bout">
-      <div class="bout-pic" id="boutPic">
+    <!-- Alex on a slider, Day 1 to the end of Phase 2: a box on him for every pound still to come off. bodyfat.js draws the
+         picture, moves the slider and writes every number here from the log and the plan -->
+    <figure class="shrink" id="shrink">
+      <div class="sh-pic" id="shrinkPic">
         <canvas aria-hidden="true"></canvas>
-        <div class="bout-top" aria-hidden="true">
-          <p class="bout-name">Alex vs. the belly<span id="boutLb"></span></p>
-          <p class="bout-num" id="boutNum"><b><i></i><small>&plusmn;3</small></b><span></span></p>
-        </div>
-        <span class="bout-tag" id="boutTen" aria-hidden="true">10%</span><span class="bout-tag" id="boutOne" aria-hidden="true"></span>
-        <span class="bout-belt" id="boutBelt" aria-hidden="true"></span>
-        <p class="bout-say" id="boutSay" aria-hidden="true"></p>
+        <div class="sh-read" aria-hidden="true"><p id="shDay"></p><p class="sh-lb"><b id="shLb"></b> lb</p><p><b id="shBf"></b> body fat <small>&plusmn;3</small></p><p id="shOff"></p></div>
       </div>
-      <div class="bout-moves" id="boutMoves">
-        <div class="bout-set" role="group" aria-label="Your move">
-          <button type="button" data-move="walk"><i></i><span>Walk</span></button>
-          <button type="button" data-move="lift"><i></i><span>Lift</span></button>
-          <button type="button" data-move="shake"><i></i><span>Shake</span></button>
-        </div>
-        <div class="bout-end"><p id="boutEnd"></p><button type="button" id="boutAgain">Play again</button></div>
+      <div class="sh-bar" id="shrinkBar" role="slider" tabindex="0" aria-label="Alex from Day 1 to the end of Phase 2" aria-valuemin="0" aria-valuemax="192" aria-valuenow="0">
+        <div class="sh-rail"><i></i><span class="sh-knob"></span></div>
+        <div class="sh-ends" aria-hidden="true"><span><b>Day 1</b><em id="shT0"></em></span><span id="shNow"><b>Today</b><em id="shT1"></em></span><span><b>Phase 2 ends</b><em id="shT2"></em></span></div>
       </div>
-      <p class="vh" id="boutLive" role="status"></p>
     </figure>
-    <!-- the sum behind every number up there, with the numbers of the moment in it -->
     <div class="bf-sum">
-      <div class="nf" id="boutSum" role="math" aria-label="The US Navy formula, in inches: body fat percent = 86.010 × log10(waist − neck) − 70.041 × log10(height) + 36.76"><span>86.010</span><span>log<sub>10</sub>(</span><i class="k-w"><b class="f-w"></b><em>waist</em></i><span>&minus;</span><i class="k-n"><b class="f-n"></b><em>neck</em></i><span>)</span><span>&minus;</span><span>70.041</span><span>log<sub>10</sub></span><i class="k-h"><b class="f-h"></b><em>height</em></i><span>+</span><span>36.76</span><span>=</span><i class="k-a"><b class="f-a"></b><em>body fat</em></i></div>
+      <p class="bf-tape" id="shTape"></p>
+      <div class="nf" id="shSum" role="math" aria-label="The US Navy formula, in inches: body fat percent = 86.010 × log10(waist − neck) − 70.041 × log10(height) + 36.76"><span>86.010</span><span>log<sub>10</sub>(</span><i class="k-w"><b class="f-w"></b><em>waist</em></i><span>&minus;</span><i class="k-n"><b class="f-n"></b><em>neck</em></i><span>)</span><span>&minus;</span><span>70.041</span><span>log<sub>10</sub></span><i class="k-h"><b class="f-h"></b><em>height</em></i><span>+</span><span>36.76</span><span>=</span><i class="k-a"><b class="f-a"></b><em>body fat</em></i></div>
       <p class="bf-say">That is the US Navy formula, in inches. It is good to about three points either way. Phase 2 ends at <b>160 lb</b>, or when the tape reads <b>10%</b> two Mondays running, whichever comes first.</p>
-    </div>
     </div>
     <figure class="fig">
       <div class="fig-head">
