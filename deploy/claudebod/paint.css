@@ -120,7 +120,7 @@ body.paint { background-image: none; }
 .tr-lb { font-weight: 600; font-size: 15px; fill: var(--ink); } .tr-day { font-size: 14px; fill: var(--ink-2); }
 .tr-now { position: absolute; margin: 0; transform: translate(-100%, -100%); display: grid; justify-items: end; gap: 5px; white-space: nowrap; line-height: 1; color: var(--ink-2); font-size: 14px; }
 .tr-now b { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: .8; color: var(--ink); text-transform: uppercase; }
-.card .ck { display: flex; align-items: center; gap: 9px; } .fl { flex: none; width: 20px; height: 22px; } .fl svg { display: block; width: 20px; height: 22px; }
+.card .ck { display: flex; align-items: center; gap: 9px; } .ph-flag { flex: none; width: 20px; height: 22px; } .ph-flag svg { display: block; width: 20px; height: 22px; }
 @media (max-width: 760px) { .trail { margin-top: 14px; } .tr-lb { font-size: 14px; } .tr-day { font-size: 12.5px; } .tr-now { font-size: 12.5px; } .tr-now b { font-size: 26px; } }
 .cards3 { position: relative; gap: 22px; margin-top: 26px; }
 .card .stage, .card .chead { border-color: var(--rule); } .card.is-now { box-shadow: none; }
