@@ -1406,7 +1406,7 @@
       }).join("") + "</tr>";
     }
     function render() {
-      var t = T[cur], rows = t.rows(), q = (filter && filter.value || "").trim().toLowerCase(), shown = 0, total = 0, pending = null, LIMIT = t.limit;
+      var t = T[cur], rows = t.rows(), q = (filter && filter.value || "").trim().toLowerCase(), shown = 0, total = 0, pending = null, LIMIT = window.innerWidth < 760 ? Math.ceil(t.limit / 2) : t.limit;
       var h = '<table class="k-' + cur + '"><thead><tr>' + t.head.map(function (c) { return '<th scope="col"' + (c[1] ? ' class="' + c[1] + '"' : "") + ">" + c[0] + "</th>"; }).join("") + "</tr></thead><tbody>";
       rows.forEach(function (r) {
         if (r.head) { pending = r; return; }
