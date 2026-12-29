@@ -1,6 +1,6 @@
 /* The walk in Steps: the crab out walking at night in headphones, and over its head a wide thought bubble in which the
    audiobook plays. The bubble is a stage of its own (V, 28 squares high and as wide as the scene lets it), and seven acts
-   take turns on it in a shuffled order; a press goes on to the next. An act is {d, play(t)}: its seconds, and a function that
+   take turns on it in the order of the books; a press goes on to the next. An act is {d, play(t)}: its seconds, and a function that
    draws the whole stage for the moment t. The same two are in all of them: a cat in a tiara with laser eyes, and a man in a
    leather vest, a cape, a bandana over his mouth, heart boxers and one spiked gauntlet. Every drawing is our own, made from
    what happens in the books: no name, no lettering and no artwork of theirs is in it. Drawn with scenery.js's engine. */
@@ -240,8 +240,9 @@
   var wob = document.createElement("canvas");
 
   // ---------- which act, and the street under it ----------
-  var ACTS = [[masque, 8.6], [bedlam, 8.6], [fight, 7.2], [trains, 6.2], [bombing, 6], [bubbles, 6.6], [club, 8]], order = [0, 1, 2, 3, 4, 5, 6], at = 0, t0 = 0, L, S = {};
-  if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) for (var i = 6; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), z = order[i]; order[i] = order[j]; order[j] = z; }
+  // in the order of the books: the fight (the first), the club (second), the trains and then the bomb (third), the bubbles
+  // (fourth), the ball (fifth), the bride (sixth). A new act goes in at its own book's place
+  var ACTS = [[fight, 7.2], [club, 8], [trains, 6.2], [bombing, 6], [bubbles, 6.6], [masque, 8.6], [bedlam, 8.6]], N = ACTS.length, at = 0, t0 = 0, L, S = {};
   function gait(n, happy) {
     return E.sprite("wk" + n + happy, function () { var up = n % 2, f = n >> 1; return [0, 3, 18, 21].map(function (x, i) { var a = i % 2 === f; return K.R(x + (up ? 0 : a ? 2 : -1), 13, 2, up ? (a ? 3 : 4) : 4, "o"); }).join("") + K.shell(0, 0) + (happy ? K.eyes(0, 0, "happy") + K.blush(0, 0) : K.gaze(0, 0, 1, -1)) + K.arm(-1, 0, 0, f ? "low" : "out") + K.arm(1, 0, 0, f ? "out" : "low") +
       K.R(-2, -1, 27, 1, "k") + K.R(-3, 0, 3, 6, "k") + K.R(23, 0, 3, 6, "k") + K.R(-3, 1, 1, 4, "t") + K.R(25, 1, 1, 4, "t"); });
@@ -261,7 +262,7 @@
   function next() { at++; t0 = L.T; L.draw(); }
   function strip(p, im, off, y) { for (var x = -mod(Math.round(off), im.width); x < p.w; x += im.width) p.g.drawImage(im, x, y); }
   function frame(p, T, real) {
-    now = T; shake = 0; var A = ACTS[order[mod(at, 7)]], t = T - t0; if (real && t > A[1]) { at++; t0 = T; t = 0; A = ACTS[order[mod(at, 7)]]; }
+    now = T; shake = 0; var A = ACTS[mod(at, N)], t = T - t0; if (real && t > A[1]) { at++; t0 = T; t = 0; A = ACTS[mod(at, N)]; }
     if (!real) t = A[0] === masque ? 7.6 : A[1] * .8;
     p.g.clearRect(0, 0, p.w, p.h); V.g.globalAlpha = 1; A[0](t);
     var s = shake ? (Math.floor(T * 30) % 2 ? shake : -shake) : 0, cv = Math.min(t / .22, (A[1] - t) / .22);
@@ -272,9 +273,9 @@
     [0, 1].forEach(function (i) { var k = mod(T * .7 + i * .5, 1), nx = X - 9 - i * 4 + Math.round(Math.sin(T * 3 + i * 2)), ny = p.G - 9 - Math.round(k * 9); if (k < .85) { p.R("#c6cde0", nx + 2, ny, 1, 4); p.R("#c6cde0", nx, ny + 3, 2, 2); p.R("#c6cde0", nx + 3, ny, 1, 1); } });
     p.R("#f3f6fd", 2, 0, p.w - 4, BH + 2); p.R("#f3f6fd", 1, 1, p.w - 2, BH); p.R("#f3f6fd", 0, 2, p.w, BH - 2); p.g.save(); p.g.beginPath(); p.g.rect(2, 1, W - 2, BH); p.g.rect(1, 2, W, BH - 2); p.g.clip(); p.g.drawImage(V.cv, 1, 1); p.g.drawImage(V.cv, 1 + s, 1 + (s ? Math.floor(T * 17) % 2 : 0)); p.g.restore();
     p.R("#f3f6fd", X + 27, BH + 3, 4, 3); p.R("#f3f6fd", X + 26, BH + 7, 2, 2);                                                                                        // the two puffs down to its head
-    for (var i = 0; i < 7; i++) p.R(i === mod(at, 7) ? "#f58a3c" : "#33456f", p.w - 21 + i * 3, BH + 4, 2, 2);                                                   // which of the seven this is
+    for (var i = 0; i < N; i++) p.R(i === mod(at, N) ? "#f58a3c" : "#33456f", p.w - N * 3 + i * 3, BH + 4, 2, 2);                                                   // how far through the books this is
   }
   L = E.Land(host, { cell: function (w) { return Math.max(2, Math.min(6, Math.floor(w * .625 / 57))); }, seed: 5, start: .3, rest: 7.6, make: make, frame: frame });
   host.addEventListener("click", next); host.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } });
-  host.__film = { show: function (n, t) { order = [0, 1, 2, 3, 4, 5, 6]; at = n; L.hold = true; L.T = 40 + t; t0 = 40; L.draw(); } };                                     // for a picture of one moment: act n at t seconds
+  host.__film = { show: function (n, t) { at = n; L.hold = true; L.T = 40 + t; t0 = 40; L.draw(); } };                                     // for a picture of one moment: act n at t seconds
 })();
