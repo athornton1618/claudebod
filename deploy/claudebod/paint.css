@@ -13,6 +13,8 @@ body.paint { background-image: none; }
 .halo { stroke-width: 3px; }
 
 /* ---------- lands: a landscape the width of the window, the title in its sky, the two of them on its ground ---------- */
+/* the page never slides sideways: on an iPhone, 4 px too much anywhere let the whole page be dragged off its edges */
+@supports (overflow: clip) { html { overflow-x: hidden; } body { overflow-x: clip; } }
 .land { position: relative; isolation: isolate; overflow: hidden; }
 .scenery { position: absolute; left: 0; bottom: 0; z-index: -1; image-rendering: pixelated; display: block; }
 .land-in { display: grid; align-content: space-between; }
@@ -111,7 +113,8 @@ body.paint { background-image: none; }
 
 /* The plan: three stops on one trail */
 .cards3 { position: relative; gap: 22px; margin-top: 26px; }
-.card .stage { border-color: var(--rule); } .card.is-now { box-shadow: none; }
+.card .stage, .card .chead { border-color: var(--rule); } .card.is-now { box-shadow: none; }
+@media (max-width: 760px) { .card.is-now { padding-top: 6px; } }   /* beside each other: the divider stays off the orange strip */
 .card.is-now::after { background: linear-gradient(var(--crab) 6px, var(--lift) 6px); }
 .card .ck { font-size: 14px; } .card h4 { font-size: 50px; }
 .card .meter { border: 0; background: #0b132b; height: 10px; }
@@ -162,7 +165,7 @@ body.paint { background-image: none; }
 .lift.idle { background: color-mix(in srgb, var(--lift) 45%, var(--surface)); }
 #workouts .fig { padding: 0; } #workouts .fig::after { display: none; }
 @media (max-width: 559px) {                                    /* a phone: two rows of machines that swipe, not ten rows down the page */
-  #liftGrid { grid-template-columns: none; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: 158px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 20px; margin-inline: -20px; padding: 2px 20px 8px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  #liftGrid { grid-template-columns: none; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: 158px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: var(--pad); margin-inline: calc(var(--pad) * -1); padding: 2px var(--pad) 8px; scrollbar-width: none; overscroll-behavior-x: contain; }
   #liftGrid::-webkit-scrollbar { display: none; } .lift { scroll-snap-align: start; } .lift .lp { width: 64px; height: 48px; }
 }
 .tiles.t1 .tk, .tiles .ts { font-size: 14.5px; } .tile .tv { color: color-mix(in srgb, var(--step) 65%, white); }

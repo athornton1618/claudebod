@@ -328,10 +328,41 @@
         for (x = 0; x < Z; x++) { var top = Math.round(H - ROOF + 2 + 1.6 * Math.sin(x / 9) + 1.2 * Math.sin(x / 3.1)), roof = Math.round(H - ROOF + 8 + 1.4 * Math.sin(x / 6) + Math.sin(x / 2.2)), wall = Math.min(x, Z - 1 - x) < 5 + 2 * Math.sin(x); q.R("#3a4a70", x, roof, 1, H - roof); q.R("#26315a", x, top, 1, roof - top); q.R("#566594", x, top, 1, 1); q.R("#1b2447", x, roof, 1, 1); if (wall) q.R("#26315a", x, top + 1, 1, H - top); }
         for (x = 9; x < Z - 9; x += 7 + Math.floor(r() * 11)) { var sl = 3 + Math.floor(r() * 7); for (i = 0; i < sl; i++) { var sw = Math.max(1, Math.round((1 - i / sl) * 5)); q.R("#26315a", x - (sw >> 1), H - ROOF + 8 + i, sw, 1); } }
         for (i = 0; i < Z / 7; i++) { x = Math.floor(8 + r() * (Z - 24)); y = H - 30 + Math.floor(r() * 26); q.R("#46568a", x, y, 4 + r() * 6, 1); q.R("#2f3d63", x + 1, y + 1, 5, 1); }
-        for (i = 0, j = Math.max(3, Math.round(Z / 62)); i < j; i++) { x = Math.round((i + .28) / j * Z); [[0, 7], [3, 11], [6, 5]].forEach(function (s) { var c = i % 2 ? ["#a06cf5", "#6f43c4"] : ["#57d3f0", "#2a7fa8"]; q.R(c[1], x + s[0], H - s[1], 3, s[1]); q.R(c[0], x + s[0], H - s[1], 1, s[1]); q.R("#ffffff", x + s[0], H - s[1], 1, 1); }); x = Math.round((i + .78) / j * Z); if (Math.abs(x - ACTS.train.from()[0] - 25) > 14) L.lit.push(["torch", x, H - 27]); }
-        x = Math.round(Z * .5) - 6; q.pic(["...#.....#...", "...#.....#...", "...#######...", "...#######...", "...#..#..#...", "...#######...", "...#######...", "....#####....", "..#########..", "..#########..", ".###########.", ".###########.", ".###########.", "#############", "#############", "#############", "#############", "##.###.###.##", "#...#...#...#"], { "#": "#55679a" }, x, H - 28); q.R("#55679a", x + 6, H - 9, 1, 8); q.R("#55679a", x + 3, H - 1, 7, 1);
+        // whose cave it is ("the batcave scene isn't screaming batcave to me, there's just the one costume")
+        if (Z < 200) { penny(q, 9, H - 12, 11); car(q, L, 38, H, 50); q.R("#26315a", 41, H - 17, 46, 2); q.R("#7f8fc0", 41, H - 18, 46, 1); [0, 1, 2].forEach(function (n) { suit(q, 42 + n * 15, H - 18, n, 18); }); computer(q, L, Z - 43, H, 40); }
+        else {
+          var u = Z / 320; penny(q, Math.round(6 * u) + 9, H - 14, 13); [0, 1, 2].forEach(function (n) { suit(q, Math.round(60 * u) + n * 18, H - 3, n, 22); }); q.R("#26315a", Math.round(60 * u) - 2, H - 3, 55, 3); q.R("#7f8fc0", Math.round(60 * u) - 2, H - 3, 55, 1);
+          car(q, L, Math.round(119 * u), H, 62); var cx = Math.round(Z * .86) - 59; rex(q, cx - 29, H); computer(q, L, cx, H, 76); if (Z - cx > 98) suit(q, cx + 82, H, 0, 22, true);
+        }
       }
       return L;
+    }
+    // what stands in the cave
+    var BAT = ["#.......#.#.......#", "##.....#####.....##", "####..#######..####", "###################", ".#################.", "..###.#######.###..", "...#....###....#...", ".........#........."];
+    function suit(q, x, base, n, h, plain) {                 // a lit glass case, 14 wide: the black one, the grey and blue one, the black and red one
+      var k = [["#0b1020", "#1d2440", "#ffd166"], ["#2f4fa8", "#9aa3b8", "#ffd166"], ["#0b1020", "#0b1020", "#d8362f"]][plain ? (n ? 1 : 2) : n], y = base - h; q.R("#8fa3d9", x, y, 14, h); q.R("#5b8fb8", x + 1, y + 1, 12, h - 2); q.R("#dff4ff", x + 1, y + 1, 12, 1); q.R("#7fb4d6", x + 1, y + 2, 2, h - 4); q.R("#46568f", x, base - 2, 14, 2);
+      q.pic(["..c.....c..", "..ccccccc..", "..cwwcwwc..", "..ccccccc..", "cccbbbbbccc", "ccbbbbbbbcc", "ccbeebeebcc", "ccbbeeebbcc", "c.bbbbbbb.c", "c.yyyyyyy.c", "c.bbbbbbb.c", "c.bb...bb.c", "c.bb...bb.c", "..cc...cc.."], { c: k[0], b: k[1], w: "#f3f6fd", e: n === 1 && !plain ? k[0] : k[2], y: k[2] }, x + 2, base - 16);
+    }
+    function car(q, L, x, base, w) {                         // long, black and finned, on its turntable. Its nose is on the right
+      var b = "#0b1020", e = "#4a5c96", m = Math.round(w * .42), y = base - 2; q.R("#7f8fc0", x - 2, base - 2, w + 4, 1); q.R("#26315a", x - 2, base - 1, w + 4, 1);
+      for (var i = 0; i < 13; i++) { q.R(b, x + 1, y - 14 + i * .6, 13 - i, 1); } for (i = 0; i < 8; i++) { q.R(b, x + 1 + Math.floor(i / 2), y - 15 + i, 5 + i * 2, 1); q.R(e, x + 1 + Math.floor(i / 2), y - 15 + i, 1, 1); }
+      q.R(b, x, y - 8, w - 3, 6); q.R(b, x + w - 3, y - 6, 3, 4); q.R(e, x + 16, y - 8, w - 20, 1); q.R("#d8362f", x + 6, y - 5, w - 12, 1);
+      q.R(b, x + m - 7, y - 12, 18, 4); q.R(b, x + m - 5, y - 13, 13, 1); q.R("#9fd4ee", x + m, y - 12, 4, 3); q.R("#9fd4ee", x + m + 5, y - 11, 4, 2); q.R("#ffe6a0", x + w - 3, y - 6, 2, 2);
+      [x + 11, x + w - 13].forEach(function (c) { q.disc(c, y - 3, 4, "#05070f"); q.disc(c, y - 3, 2, "#8fa3d9"); q.R("#0b1020", c, y - 3, 1, 1); }); L.lit.push(["jet", x - 1, y - 6]);
+    }
+    function penny(q, x, y, r) { q.disc(x, y, r, "#8a4a24"); q.disc(x, y, r - 1, "#c97a3e"); q.disc(x, y, r - 3, "#a8602e"); q.pic(["...###...", "..#####..", ".######..", ".#######.", ".########", ".#######.", ".######..", "..#####..", "...###...", "..#####..", ".#######."], { "#": "#e09a5a" }, x - 4, y - 6); }
+    function rex(q, x, base) { q.pic(["................gggggggg", "...............gggggggggg", "...............ggkgggggggg", "...............ggggggggggg", "...............gggggwgwgwg", "...............ggggggg", "...............gggggwgwg", "..............gggggggggg", ".............ggggggg", "g............gggggggg", "gg..........gggggggggg", "gg.........gggggggg..gg", "ggg.......ggggggggg..g", "gggg....ggggggggggg", ".gggggggggggggggggg", "..ggggggggggggggggg", "...gggggggggggggggg", "....ggggggggggggggg", "......gggggggggggg", "........gggggggggg", "........ggggg.gggg", "........dddd...ggg", ".........ddd...ggg", ".........dd....gg", ".........dd....gg", ".........ddd...ggg"], { g: "#4f8f6a", d: "#3a6e54", k: "#ffd166", w: "#f3f6fd" }, x, base - 26); }
+    function computer(q, L, x, base, w) {                    // a wall of screens over a long desk; what is on them moves (lit "comp")
+      var mw = w < 60 ? 24 : 36, mx = x + ((w - mw) >> 1), t = base - 36; q.R("#1b2447", x, t, w, 24); q.R("#5566a0", x, t, w, 1); q.R("#8fa3d9", mx - 1, t + 1, mw + 2, 20); q.R("#0d3350", mx, t + 2, mw, 18);
+      var sw = ((w - mw) >> 1) - 3; [x + 1, mx + mw + 2].forEach(function (a) { [t + 2, t + 12].forEach(function (b) { q.R("#5566a0", a, b, sw, 9); q.R("#0d3350", a + 1, b + 1, sw - 2, 7); }); });
+      q.R("#5566a0", x - 2, base - 12, w + 4, 2); q.R("#26315a", x, base - 10, w, 10); for (var i = 0; i < w - 6; i += 4) q.R(["#57d3f0", "#ffd166", "#57d3f0", "#d8362f", "#a5e08c"][i / 4 % 5], x + 3 + i, base - 8 + (i % 3) * 2, 2, 1); L.lit.push(["comp", x, t, w, mw, mx, sw]);
+    }
+    function screens(p, l, X, Y, now) {
+      var x = X + l[1], t = Y + l[2], w = l[3], mw = l[4], mx = X + l[5], sw = l[6], c = "#57d3f0", i, T = now || 2, big = mw > 30, bx = mx + ((mw - 19) >> 1);
+      p.R("#12486c", mx, t + 2 + Math.floor(T * 7) % 18, mw, 1); p.pic(BAT, { "#": "#ffd166" }, Math.round(bx), t + 6); if (big) { for (i = 0; i < 5; i++) { p.R(c, mx + 2, t + 4 + i * 3, 2 + mod(Math.floor(T * 1.5) + i * 3, 4), 1); p.R(c, mx + mw - 6, t + 4 + i * 3, 2 + mod(Math.floor(T * 1.2) + i * 5, 3), 1); } }
+      var a = Math.round(x + 2), b = Math.round(mx + mw + 3), n = sw - 2; for (i = 0; i < n; i++) p.R("#a5e08c", a + i, t + 4 + Math.round(i / n * 4), 1, 1);                                        // his weight, going down
+      for (i = 0; i < n; i++) { var u = mod(i - Math.floor(T * 8), 8); p.R(c, a + i, t + 17 - (u === 3 ? 3 : u === 4 ? -1 : 0), 1, 1); }
+      for (i = 0; i < Math.floor(n / 2); i++) { var h = 1 + Math.floor(3 + 2.9 * Math.sin(T * 2 + i * 1.7)); p.R("#ffb46a", b + i * 2, t + 10 - h, 1, h); } for (i = 0; i < 3; i++) p.R(c, b, t + 14 + i * 2, 1 + mod(Math.floor(T * 2) + i * 4, n), 1);
     }
     function zone(kind) { return zones[kind] || (zones[kind] = build(kind)); }
 
@@ -362,10 +393,10 @@
           var X = z[0] * Z - cam, Y = G - 64, kind = z[1].zone, L = zone(kind); p.g.drawImage(L.cv, X, Y);
           if (kind === "swamp") { p.R("#1e6a6e", X, G + 3, Z, p.h - G); p.R("#3a9a92", X, G + 3, Z, 1); for (w = 0; w < Z - 5; w += 13) p.R("#7fc8bf", X + w + Math.round(3 * Math.sin((now || 0) * 1.3 + w)), G + 5 + (w % 2), 5, 1); p.R("#a8713d", X, G, Z, 1); p.R("#74491f", X, G + 1, Z, 2); for (w = 2; w < Z; w += 6) p.R("#4a2f1a", X + w, G + 1, 1, 2); }
           else { var gc = kind === "town" ? ["#7487c4", "#2b3a75"] : kind === "park" ? ["#3f8a78", "#1c4650"] : ["#7f8fc0", "#2b3560"]; p.R(gc[0], X, G, Z, 1); p.R(gc[1], X, G + 1, Z, p.h - G); for (w = 4; w < Z; w += kind === "town" ? 16 : 11) p.R(kind === "town" ? "#8fa3d9" : gc[0], X + w, G + (kind === "town" ? 4 : 2 + w % 3), kind === "town" ? 7 : 2, 1); }
-          L.lit.forEach(function (l, j) { var x = X + l[1], y = Y + l[2]; if (x < -12 || x > p.w + 12) return;
+          L.lit.forEach(function (l, j) { if (l[0] === "comp") return screens(p, l, X, Y, now); var x = X + l[1], y = Y + l[2]; if (x < -12 || x > p.w + 12) return;
             if (l[0] === "bulb") { p.R(l[3], x, y, 2, 2); if (now && Math.floor(now * 2 + j) % 3 === 0) { p.R("#ffffff", x, y, 1, 1); p.R(l[3], x - 1, y, 4, 1); p.R(l[3], x, y - 1, 1, 4); } }
             else if (l[0] === "smoke") for (w = 0; w < 3; w++) { var q = mod((now || 1) * .35 + w / 3 + j * .3, 1); if (p.clear(x + 2, y - 2 - q * 7)) p.R("#4a5b98", x + Math.round(5 * q * q * 2 + Math.sin(q * 8)), y - 1 - q * 7, q > .5 ? 3 : 2, 2); }
-            else if (l[0] === "torch") { p.R("#74491f", x, y, 2, 9); var fl = Math.floor((now || 0) * 9 + j) % 3; p.glow(x + 1, y - 3, 3, 9, "#7a5a68", .6); p.R("#ff6a1a", x - 1, y - 4, 4, 4); p.R("#ffd166", x, y - 5 - fl, 2, 4 + fl); }
+            else if (l[0] === "jet") { var jf = Math.floor((now || 0) * 10) % 3; p.R("#ff6a1a", x - 2 - jf, y, 3 + jf, 3); p.R("#ffd166", x - 1, y + 1, 2, 1); }
             else if (l[0] === "who") { var on = Math.floor((now || 0) / 1.7 + j * 1.3) % 4; if (on < 2) { p.R("#7a4a24", x + on, y + 1, 2, 1); p.R("#0b132b", x + on, y + 2, 2, 3); } }
             else if (Math.floor((now || 0) * .5 + j * 2.1) % 6 === 0) p.R("#111a40", x, y, 4, 5); });
           L.bugs.forEach(function (b) { var t = now || 0; if (Math.sin(t * 1.6 + b[2] * 3) < -.1) return; var x = X + b[0] + 7 * Math.sin(t * .5 + b[2]), y = Y + b[1] + 4 * Math.sin(t * .8 + b[2] * 2); p.R("#e8ff8a", x, y, 1, 1); if (b[3] > .5) { p.R("#7da04a", x - 1, y, 3, 1); p.R("#7da04a", x, y - 1, 1, 3); p.R("#e8ff8a", x, y, 1, 1); } });
