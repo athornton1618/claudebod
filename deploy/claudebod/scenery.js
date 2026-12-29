@@ -127,7 +127,7 @@
   // belongs to the place and is there before and after. Nothing may stand higher than 46 squares: the words are over it.
   // ====================================================================================================================
   (function () {
-    var LIST = ["glide", "truck", "lift", "pass", "glide", "dinner", "lift", "tug"], FIRST = Math.random() < .5 ? 0 : 2, land, Z, ROOF = 45, far, mid, sky, S, zones, ends, A = 0, C = 0, NAVY = "#1c2748", WHITE = "#f3f6fd";
+    var LIST = ["train", "truck", "lift", "pass", "train", "dinner", "lift", "tug"], FIRST = Math.random() < .5 ? 0 : 2, land, Z, ROOF = 45, far, mid, sky, S, zones, ends, A = 0, C = 0, NAVY = "#1c2748", WHITE = "#f3f6fd";
     function name(n) { return LIST[mod(n + FIRST, LIST.length)]; }
 
     // ---------- the two of them, dressed ----------
@@ -145,10 +145,21 @@
     function face(key, legs, eyes, l, r) { return sprite("fc" + [key, legs, l, r].join(), function () { return K.legsN(0, 0, legs) + K.shell(0, 0) + eyes + (l ? K.arm(-1, 0, 0, l) : "") + (r ? K.arm(1, 0, 0, r) : ""); }); }
     function flash(p, x, g, k) { puff(p, x, g, k, ["#dfe6fb", "#8fa3d9"]); }
 
-    // ---------- the cape, the tailcoat, the robe, the chef's hat ----------
-    function cowl(q) { q.R("#0b1020", 3, -1, 9, 7); q.R("#0b1020", 3, -4, 2, 3); q.R("#0b1020", 10, -4, 2, 3); q.R(WHITE, 5, 4, 2, 1); q.R(WHITE, 9, 4, 2, 1); q.R("#0b1020", 2, 11, 11, 2); q.R("#ffd166", 3, 21, 9, 1); }
-    function caped(s, key) { return dress("cape" + key, s, cowl, function (q) { q.R("#0b1020", -1, 11, 17, 6); q.R("#0b1020", -3, 17, 21, 12); q.R("#0b1020", -4, 29, 5, 3); q.R("#0b1020", 3, 29, 9, 2); q.R("#0b1020", 14, 29, 5, 3); }); }
-    function flying(n) { return dress("fly" + n, fig("fly", "r", "g", "down", "lock"), cowl, function (q) { for (var i = 0; i < 30; i++) q.R(i % 7 === 6 ? "#22305c" : "#0b1020", -2 - Math.round(3 + 2.4 * Math.sin(i / 4 + n * 1.6)) - (i > 24 ? -(i - 24) : 0), 11 + i, 9 + Math.round(2 * Math.sin(i / 4 + n * 1.6)), 1); }); }
+    // ---------- training clothes, the tailcoat, the robe, the chef's hat ----------
+    // training clothes: the same drawing in a grey sleeveless top and black trousers. The suit stays on its stand
+    var INK = null;                                          // the colours of his trousers and his tee
+    function gym(s, key) {
+      return SP["gym" + key] || (SP["gym" + key] = (function () {
+        var c = canvas(100, 80), g = c.getContext("2d", { willReadFrequently: true }), was = INK || (INK = (function () { var d = alexStand("f-down/down").getContext("2d").getImageData(0, 0, 100, 80).data; return [[5, 23], [7, 13], [5, 16]].map(function (q) { var o = ((Y0 + q[1]) * 100 + X0 + q[0]) * 4; return [d[o], d[o + 1], d[o + 2]]; }); })()), to = [[31, 35, 45], [122, 131, 150], [98, 106, 124]]; g.drawImage(s, 0, 0);
+        var im = g.getImageData(0, 0, 100, 80), a = im.data; for (var i = 0; i < a.length; i += 4) for (var k = 0; k < 3; k++) if (a[i + 3] && a[i] === was[k][0] && a[i + 1] === was[k][1] && a[i + 2] === was[k][2]) { var x = i / 4 % 100 - X0, y = Math.floor(i / 400) - Y0, n = k && y < 15 && (x < 2 || x > 12) ? [240, 197, 160] : to[k]; a[i] = n[0]; a[i + 1] = n[1]; a[i + 2] = n[2]; break; }
+        g.putImageData(im, 0, 0); return c; })());
+    }
+    // a push-up from the side, his head turned to us: x is his heel, 42 long. down: the bottom of it
+    function plank(p, x, down, look) {
+      var G = p.G - 37, top = "#7a8396", tr = "#1f232d", sk = "#f0c5a0", r = function (c, a, b, w, h) { p.R(c, x + a, G + b, w, h); }; x = Math.round(x); r("#f58a3c", 2, 31, 2, 6); r("#4a5880", 1, 31, 1, 6);
+      if (down) { r(tr, 4, 31, 13, 4); r(top, 17, 30, 7, 6); r(top, 24, 29, 7, 7); r(sk, 22, 31, 5, 2); r(sk, 27, 31, 2, 5); } else { r(tr, 4, 31, 4, 4); r(tr, 8, 29, 4, 4); r(tr, 12, 27, 5, 4); r(top, 17, 26, 3, 5); r(top, 20, 24, 4, 6); r(top, 24, 22, 7, 7); r(sk, 27, 25, 2, 11); }
+      r(sk, 27, 36, 3, 1); put(p, sprite("hd" + look, function () { return K.alexHead(0, 0) + (look === "x" ? R(4, 6, 2, 1, "e") + R(9, 6, 2, 1, "e") + R(6, 7, 3, 2, "e") : K.alexEyes(0, 0, look) + K.alexMouth(0, 0)); }), x + 27, G + (down ? 25 : 18));
+    }
     function butler(legs, mood, l, r) {
       return dress("but" + [legs, mood, l, r].join(), face("b" + mood, legs, mood === "happy" ? K.eyes(0, -2, "happy") : mood === "up" ? K.gaze(0, 0, 1, -3) : K.gaze(0, 0, mood === "l" ? -2 : 1, -2), l, r), function (q) {
         q.R(WHITE, 8, 5, 3, 1); q.R(WHITE, 12, 5, 3, 1); q.R(WHITE, 6, 6, 3, 1); q.R(WHITE, 14, 6, 3, 1); q.R(NAVY, 0, 9, 23, 4); q.R(NAVY, 5, 13, 5, 2); q.R(NAVY, 13, 13, 5, 2); q.R(WHITE, 7, 9, 9, 4); q.R(NAVY, 9, 9, 2, 3); q.R(NAVY, 12, 9, 2, 3); q.R(NAVY, 11, 10, 1, 1); });
@@ -184,28 +195,30 @@
     function splash(p, x, y, k) { if (k <= 0 || k >= 1) return; for (var i = -3; i <= 3; i++) p.R("#bfeee6", x + i * (2 + k * 4), y - Math.sin(k * Math.PI) * (13 - Math.abs(i) * 3), 2, 2); }
 
     var ACTS = {
-      // the cape. He goes the length of the cave in the air, and the butler keeps up with the drink
-      glide: { zone: "cave", from: function () { return [Math.round(Z * .05), Math.round(Z * .05) + 24]; }, air: function () { return Z < 200 ? 3 : 2.2 + Z / 190; }, d: function () { return this.air() + 5.2; }, rest: 3,
+      // training in the cave ("I shouldn't be Batman, I should be Bruce Wayne training"): the bag, cartwheels the length of the
+      // cave, and push-ups with the drink on his back. The suit only hangs there. Never put him in it
+      train: { zone: "cave", from: function () { var a = Math.round(Z * .05); return [a, a + 46]; }, end: function () { return Z < 200 ? Z - 70 : Math.round(Z * .86) - 68; }, go: function () { return 1 + (this.end() - this.from()[0]) / 95; }, d: function () { return this.go() + 9.6; }, rest: 7,
+        prop: function (p, t, X) {
+          var x = X + this.from()[0] + 25, G = p.G, hit = 0; if (t > .7 && t < 4) { var u = mod(t - .7, .4), amp = t < 2.5 ? 1 : Math.exp(-(t - 2.5) * 2); hit = t < 2.5 ? 5 * Math.sin(Math.min(1, u / .4) * Math.PI) : 4 * amp * Math.sin((t - 2.5) * 9); }
+          for (var i = 0; i < 9; i++) p.R("#8792ab", x + hit * i / 26, G - ROOF + 8 + i, 1, 1); for (i = 0; i < 21; i++) p.R(i === 3 || i === 16 ? "#6b1f2a" : "#a63242", x - 4 + hit * (9 + i) / 26, G - ROOF + 17 + i, 9, 1); for (i = 1; i < 20; i++) p.R("#cf5563", x - 3 + hit * (9 + i) / 26, G - ROOF + 17 + i, 1, 1);
+        },
         play: function (p, t, X, T) {
-          var f = this.from(), a1 = Z - (Z < 200 ? 63 : Math.round(Z * .22)), g = this.air(), t0 = 1.7, t1 = t0 + g, k = clamp((t - t0) / g, 0, 1), G = p.G, i; A = lerp(f[0], a1, k); C = lerp(f[1], a1 + 25, k);
-          var off = t > t1 + 3.2, x = X + A, c = X + C;
-          if (t < .3 || off) { he(p, off ? alexStand("rgflex/flex") : alexStand("r-hip/hip"), x); it(p, crab(4, off ? "happy" : "l", off ? "vee" : "down", off ? "vee" : "down"), c); }
+          var f = this.from(), e = this.end(), g = this.go(), t0 = 2.7, t1 = t0 + g, t2 = t1 + .45, t3 = t2 + 4.1, G = p.G, k = clamp((t - t0) / g, 0, 1), i, off = t > t3 + 1.7, on = t > .3 && !off; A = t < t1 ? lerp(f[0], e + 12, k) : e + 12; C = lerp(f[1], e + 45, k); var x = X + A, c = X + C, tx = c - 14, ty = G - 12, full = true;
+          if (!on) { he(p, off ? alexStand("rgflex/flex") : alexStand("r-hip/hip"), x); it(p, crab(4, off ? "happy" : "l", off ? "vee" : "down", off ? "vee" : "down"), c); }
           else {
-            var glass = [c + 26, G - 13], full = t < t1 + .5, up = 0;
-            if (t < t0) { var sq = t > t0 - .4 ? 7 : 0; if (sq) put(p, caped(alexSquat(sq, "", false), "sq"), x, G - 36 + sq); else he(p, caped(alexStand("rghip/hip"), "h"), x); it(p, butler(4, "l", "down", "out"), c); }
-            else if (k < 1) {
-              var h = 22 * ease(Math.min(1, k / .16)) * (1 - ease((k - .84) / .16)), tilt = k > .05 && k < .95, y = G - 18 - (tilt ? Math.max(9, h * .5) : h * .4) - Math.round(1.6 * Math.sin(t * 3.2));
-              for (i = 0; i < 6; i++) { var w = mod(i * .19 + t * .11, 1) * (Z + 30) - 15, by = G - 40 + 5 * Math.sin(t * 2 + i * 2) + (i % 3) * 5, fl = Math.floor(t * 8 + i) % 2; p.pic(fl ? ["#.....#", "##.#.##", ".#####.", "...#..."] : ["...#...", ".#####.", "##.#.##", "#.....#"], { "#": "#0b1020" }, Math.round(X + w), Math.round(by)); }
-              if (tilt) { turned(p, flying(Math.floor(t * 7) % 4), x + 7, y, 1); for (i = 0; i < 4; i++) p.R("#aab8dc", x - 16 - mod(t * 60 + i * 9, 26), y - 5 + i * 4, 6, 1); } else put(p, caped(fig("jump", "r", "g", "down", "lock"), "jump"), x, y - 18);
-              it(p, butler(step(t), "up", Math.floor(t * 4) % 2 ? "low" : "out", "out"), c, step(t) - 3);
-            } else {
-              var q = t - t1; if (q < .5) put(p, caped(alexSquat(Math.round(7 * (1 - q * 2)), "", false), "sq" + Math.round(7 * (1 - q * 2))), x, G - 36 + Math.round(7 * (1 - q * 2)));
-              else if (q < 2) { he(p, caped(fig("sip", "r", "", "hip", [[13, 14, 2, 3], [11, 11, 3, 3]]), "sip"), x); drink(p, x + 9, G - 23, q < 1.6); } else he(p, caped(alexStand("rgflex/flex"), "fx"), x, 0);
-              it(p, butler(4, q > 1.6 ? "happy" : "l", "down", "out"), c);
-            }
-            if (full) drink(p, glass[0] + 1, G - 12 - (k > 0 && k < 1 ? step(t) - 3 : 0), true); p.R("#dfe6fb", glass[0] - 3, G - 12 - (k > 0 && k < 1 ? step(t) - 3 : 0), 12, 1);
+            if (k > 0 && k < 1) for (i = 0; i < 6; i++) { var w = mod(i * .19 + t * .13, 1) * (Z + 30) - 15, fl = Math.floor(t * 8 + i) % 2; p.pic(fl ? ["#.....#", "##.#.##", ".#####.", "...#..."] : ["...#...", ".#####.", "##.#.##", "#.....#"], { "#": "#0b1020" }, Math.round(X + w), Math.round(G - ROOF + 11 + 4 * Math.sin(t * 2 + i * 2) + (i % 3) * 3)); }
+            var guard = [[13, 14, 3, 2], [14, 9, 3, 5]], over = [[8, 13, 5, 2], [-2, 9, 3, 5]], jab = [[13, 12, 8, 2], [20, 11, 3, 4]], cross = [[-6, 12, 21, 2], [-8, 11, 3, 4]];
+            if (t < t0) { var n = Math.floor((t - .7) / .4), out = t > .7 && t < 2.5 && mod(t - .7, .4) < .17; he(p, gym(fig("bx" + (out ? n % 2 : 2), "r", out ? "x" : "", out && n % 2 ? cross : over, out && !(n % 2) ? jab : guard), "bx" + (out ? n % 2 : 2)), x + (out ? 1 : 0), t < .7 || out ? 0 : 1); }
+            else if (k < 1) { var turns = Math.max(1, Math.round((e - f[0]) / 52)), q = Math.floor(k * turns * 4 + .5); turned(p, gym(fig("cw", "r", "g", "lock", "lock"), "cw"), x + 7, G - (q % 2 ? 19 : q % 4 === 2 ? 21 : 18) - Math.round(3 * Math.abs(Math.sin(k * turns * 4 * Math.PI))), q); dust(p, x + 2, Math.floor(t * 9)); }
+            else if (t < t2) put(p, gym(alexSquat(8, "", false), "sq"), x, G - 28);
+            else if (t < t3) {
+              var r = (t - t2) / .82, down = mod(r, 1) > .5, lay = ease(clamp((t - t2 - .45) / .5, 0, 1)); plank(p, X + e, down, down ? "x" : r < 1 ? "r" : "f"); tx = lerp(tx, X + e + 17, lay); ty = lerp(ty, G - (down ? 9 : 16), lay);
+              if (!down && r > 1.4) { p.R("#9fd4ee", X + e + 24, G - 20, 1, 2); p.R("#9fd4ee", X + e + 43, G - 17, 1, 2); }
+            } else { full = t < t3 + 1.1; he(p, gym(fig("sip", "r", "", "hip", [[13, 14, 2, 3], [11, 11, 3, 3]]), "sip"), x); drink(p, x + 9, G - 23, full); full = null; }
+            var held = t < t2 + .95 || t >= t3, walk = k > 0 && k < 1, bob = walk ? step(t) - 3 : 0; it(p, butler(walk ? step(t) : 4, t >= t2 + 1 ? "happy" : "l", held ? "out" : "down", "down"), c, bob);
+            p.R("#dfe6fb", tx, ty - bob, 12, 1); if (full) drink(p, Math.round(tx) + 4, Math.round(ty) - bob, true);
           }
-          [[.3, 0], [t1 + 3.2, 0]].forEach(function (z) { flash(p, x + 7, G - 14, (t - z[0]) / .5); flash(p, c + 11, G - 8, (t - z[0]) / .5); });
+          [.3, t3 + 1.7].forEach(function (z) { flash(p, x + 7, G - 14, (t - z) / .5); flash(p, c + 11, G - 8, (t - z) / .5); });
         } },
       // the small one lifts it: the barbell, the stones, a frog, and Alex, over its own head and all the way across
       lift: { zone: "swamp", from: function () { return [Math.round(Z * .05), Math.round(Z * .05) + 24]; }, walk: function () { return Math.max(.5, (Z / 2 - 12 - this.from()[1]) / 62); }, air: function () { return Z < 200 ? 2.8 : 2 + Z / 170; }, d: function () { return this.walk() + this.air() + 5.4; }, rest: 4.4,
@@ -315,7 +328,7 @@
         for (x = 0; x < Z; x++) { var top = Math.round(H - ROOF + 2 + 1.6 * Math.sin(x / 9) + 1.2 * Math.sin(x / 3.1)), roof = Math.round(H - ROOF + 8 + 1.4 * Math.sin(x / 6) + Math.sin(x / 2.2)), wall = Math.min(x, Z - 1 - x) < 5 + 2 * Math.sin(x); q.R("#3a4a70", x, roof, 1, H - roof); q.R("#26315a", x, top, 1, roof - top); q.R("#566594", x, top, 1, 1); q.R("#1b2447", x, roof, 1, 1); if (wall) q.R("#26315a", x, top + 1, 1, H - top); }
         for (x = 9; x < Z - 9; x += 7 + Math.floor(r() * 11)) { var sl = 3 + Math.floor(r() * 7); for (i = 0; i < sl; i++) { var sw = Math.max(1, Math.round((1 - i / sl) * 5)); q.R("#26315a", x - (sw >> 1), H - ROOF + 8 + i, sw, 1); } }
         for (i = 0; i < Z / 7; i++) { x = Math.floor(8 + r() * (Z - 24)); y = H - 30 + Math.floor(r() * 26); q.R("#46568a", x, y, 4 + r() * 6, 1); q.R("#2f3d63", x + 1, y + 1, 5, 1); }
-        for (i = 0, j = Math.max(3, Math.round(Z / 62)); i < j; i++) { x = Math.round((i + .28) / j * Z); [[0, 7], [3, 11], [6, 5]].forEach(function (s) { var c = i % 2 ? ["#a06cf5", "#6f43c4"] : ["#57d3f0", "#2a7fa8"]; q.R(c[1], x + s[0], H - s[1], 3, s[1]); q.R(c[0], x + s[0], H - s[1], 1, s[1]); q.R("#ffffff", x + s[0], H - s[1], 1, 1); }); L.lit.push(["torch", Math.round((i + .78) / j * Z), H - 27]); }
+        for (i = 0, j = Math.max(3, Math.round(Z / 62)); i < j; i++) { x = Math.round((i + .28) / j * Z); [[0, 7], [3, 11], [6, 5]].forEach(function (s) { var c = i % 2 ? ["#a06cf5", "#6f43c4"] : ["#57d3f0", "#2a7fa8"]; q.R(c[1], x + s[0], H - s[1], 3, s[1]); q.R(c[0], x + s[0], H - s[1], 1, s[1]); q.R("#ffffff", x + s[0], H - s[1], 1, 1); }); x = Math.round((i + .78) / j * Z); if (Math.abs(x - ACTS.train.from()[0] - 25) > 14) L.lit.push(["torch", x, H - 27]); }
         x = Math.round(Z * .5) - 6; q.pic(["...#.....#...", "...#.....#...", "...#######...", "...#######...", "...#..#..#...", "...#######...", "...#######...", "....#####....", "..#########..", "..#########..", ".###########.", ".###########.", ".###########.", "#############", "#############", "#############", "#############", "##.###.###.##", "#...#...#...#"], { "#": "#55679a" }, x, H - 28); q.R("#55679a", x + 6, H - 9, 1, 8); q.R("#55679a", x + 3, H - 1, 7, 1);
       }
       return L;
