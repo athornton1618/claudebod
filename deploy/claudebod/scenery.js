@@ -111,6 +111,7 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { p = null; size(); });
     size(); look(); return L;
   }
+  window.Scenery = { Land: Land, Pen: Pen, sprite: sprite, put: put, clamp: clamp, ease: ease, lerp: lerp, mod: mod };      // for the scenes that live in files of their own (walk.js)
   function starfield(p, n, y1, col) { var s = []; for (var i = 0; i < n; i++) { var x = Math.floor(p.rnd() * p.w), y = Math.floor(p.rnd() * y1); if (p.clear(x, y)) s.push([x, y, p.rnd() < .25 ? "#ffffff" : col, p.rnd()]); } return s; }
   function stars(p, S, now, amt) { S.forEach(function (s, i) { if (amt != null && s[3] > amt) return; p.R(s[2], s[0], s[1], 1, 1); if (now && i % 7 === 0 && Math.floor(now * 2.4 + i * 1.7) % 11 === 0) { p.R("#8fa3d9", s[0] - 1, s[1], 3, 1); p.R("#8fa3d9", s[0], s[1] - 1, 1, 3); p.R("#ffffff", s[0], s[1], 1, 1); } }); }
   function shooting(p, now, y) { if (!now) return; var k = mod(now, 9) / .7, n = Math.floor(now / 9); if (k > 1) return; var x = p.w * (.35 + .6 * mod(n * .37, 1)) - k * 46, q = y + k * 20; for (var i = 0; i < 9; i++) if (p.clear(x + i * 2, q - i)) p.R(i < 2 ? "#ffffff" : i < 5 ? "#b9c6ec" : "#5b6fa8", x + i * 2, q - i, 2, 1); }
