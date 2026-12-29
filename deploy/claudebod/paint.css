@@ -173,6 +173,24 @@ body.paint { background-image: none; }
 .tablebox th { background: var(--lift) !important; color: var(--ink-2) !important; font-size: 13.5px !important; font-weight: 600; } .tablebox input { border: 0; background: var(--paper); font-size: 16px; min-height: 44px; }
 .tablebox td { font-size: 14.5px; }
 .take-card.yours::after { background: linear-gradient(var(--crab) 6px, var(--lift) 6px); }
+/* Data on a phone ("Data layout and animations are too big on mobile and use too much space"): every picture stands beside its words,
+   never on a floor of its own, a chart is as tall as it needs, and a section starts one breath after the last */
+@media (max-width: 760px) {
+  .plain { padding-top: 40px; } .plain-in.has-duo { grid-template-columns: minmax(0, 1fr) 136px; gap: 0 14px; } .plain-in.has-duo .part-crab { width: 136px; } .plain-in.has-duo .part-d { margin: 10px 0 0; }
+  .zone#food.first { padding: 20px 0 30px !important; } #workouts.chapter, #steps.chapter, #body.chapter, #logs.chapter, #take.chapter { padding: 30px 0 32px; }
+  #food .story, #workouts .story, #steps .story { font-size: 16px; line-height: 1.45; } .day-head { gap: 14px; } .dh-top .standfirst { min-height: 76px; }
+  #food .say { font-size: 27px; } #typical { margin-top: 22px; } #food .sub-d { margin-bottom: 10px; }
+  .histos .fig, #defFig, #stepFig { padding: 12px 12px 8px; margin-bottom: 10px; } .hc-head { gap: 10px; margin-bottom: 4px; } .hc-i { width: 48px; } .hc-head h4 { font-size: 32px; } .hc-head p, .hc-def .mo-say, .hc-step .mo-say { margin-top: 3px; font-size: 14px; }
+  .mo > .seg { margin: 6px 0; } .mo > .legend { margin: 0; }
+  .walk-row { grid-template-columns: 188px minmax(0, 1fr); gap: 12px 14px; margin-bottom: 0; } #steps .walk-row .ch-crab { display: contents; } .walk-row .stage { grid-column: 1; grid-row: 1 / 3; }
+  .walk-row .cap { grid-column: 2; grid-row: 2; display: grid; gap: 2px; align-self: start; margin: 0; } .walk-row .cap span { white-space: normal; overflow: visible; text-wrap: balance; } .walk-row > .tiles { grid-column: 2; grid-row: 1; align-self: end; background: none; } .walk-row > .tiles::after { display: none; }
+  .walk-row .t1 > .tile, .walk-row > .t1 > .tile { display: block; padding: 0; } .walk-row .tv { font-size: min(40px, 9.6vw); margin: 4px 0; } .walk-row > .hcard { grid-column: 1 / -1; }
+  #workouts .fig { margin-top: 16px !important; margin-bottom: 0; } #logs .chapter-head { margin-bottom: 14px; }
+  #logs .thead { flex-wrap: nowrap; padding: 6px 10px; } #logs .thead > span { flex: none; } #logs .thead label { flex: 1; } #logs .thead input { min-width: 0; width: 100%; }
+  #take .dl-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; } #take .dl-list a { min-height: 44px; } #take .dl-list a b { font-size: 15px; } #take .take { gap: 12px; } #take .take-card { padding: 16px 16px 14px; } #take .take-card p { font-size: 15.5px; line-height: 1.42; margin-bottom: 10px; }
+  #take .take-card.yours { padding-top: 20px; grid-template-columns: 96px minmax(0, 1fr); gap: 12px 14px; } #take .yours > .stage { width: 94px; align-self: start; } #take .yours > div:nth-child(2) { display: contents; } #take .yours h4 { grid-column: 2; grid-row: 1; align-self: center; margin: 0; }
+  #take .yours > .stage { grid-column: 1; grid-row: 1; } #take .yours > div:nth-child(2) > p { grid-column: 1 / -1; margin: 0; } #take .yours > div:nth-child(2) > .btn { grid-column: 1 / -1; justify-self: start; } #take .src { padding-top: 12px; }
+}
 
 /* ---------- the end ---------- */
 .dawn-in { min-height: 540px; padding-top: 58px; }

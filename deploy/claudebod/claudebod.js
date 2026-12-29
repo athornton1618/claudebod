@@ -962,7 +962,7 @@
   // =====================================================================
   var ZONES = [[25, "Obese · 25%+", "r", true], [25, "Average · 18–24%", "r"], [18, "Fitness · 14–17%", "l"], [14, "Athlete · 6–13%", "l"]];
   chart("bfChart", function (Wd, api) {
-    var phone = Wd < 560, H = phone ? 350 : 480, m = { l: 36, r: phone ? 52 : 62, t: 10, b: 28 };
+    var phone = Wd < 560, H = phone ? 280 : 480, m = { l: 36, r: phone ? 52 : 62, t: 10, b: 28 };
     var all = EST.concat(FC), d0 = D0, d1 = all[all.length - 1].d, lo = 5, hi = 34, x1 = Wd - m.r, ERR = 3;
     var X = function (d) { return m.l + (d - d0) / (d1 - d0) * (x1 - m.l); };
     var Y = function (v) { return m.t + (hi - v) / (hi - lo) * (H - m.t - m.b); };
@@ -1647,7 +1647,7 @@
   function bricks(id, o) {
     var W = wallStats(id, o); if (!W) return;
     chart(id, function (Wd, api) {
-      var m = { l: 26, r: 8, t: 40, b: 24 }, H = m.t + 150 + m.b;
+      var m = { l: 26, r: 8, t: 40, b: 24 }, H = m.t + (Wd < 440 ? 104 : 150) + m.b;
       var svg = mk("svg", { viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img", "aria-label": W.label });
       var under = svg.appendChild(mk("g")), hl = svg.appendChild(mk("rect", { class: "band", visibility: "hidden" }));
       var wall = svg.appendChild(mk("g", { class: "wall", "shape-rendering": "crispEdges" })), f = wallFrame(under, svg, W, o, Wd, H, m, " fade"), seq = 0;
@@ -1692,7 +1692,7 @@
       if (v == null) none.push(r); else if (inWall[r.date]) fly.push(byDate[r.date] = { r: r, v: v, q: inWall[r.date] }); else only.push({ r: r, v: v });
     });
     var api = chart(id, function (Wd, capi) {
-      var phone = Wd < 560, H = o.height ? o.height(Wd) : phone ? 250 : 320, first = !box.classList.contains("in");
+      var phone = Wd < 560, H = o.height ? o.height(Wd) : phone ? 196 : 320, first = !box.classList.contains("in");
       var svg = mk("svg", { viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img" });
       var wU = svg.appendChild(mk("g")), dU = svg.appendChild(mk("g")), hl = svg.appendChild(mk("rect", { class: "band", visibility: "hidden" }));
       var marks = svg.appendChild(mk("g", { class: "wall" })), dO = svg.appendChild(mk("g")), dX = svg.appendChild(mk("g")), wO = svg.appendChild(mk("g"));
@@ -1841,7 +1841,7 @@
     // beside the walk and its total, and as tall as both: the plot takes what the card's head leaves, whatever size the walk is drawn at
     height: function (Wd) {
       var row = $("walking"), walk = row && row.querySelector(".ch-crab"), tot = row && row.querySelector(".tiles"), plot = $("hSteps");
-      if (!walk || !tot || !plot || !(window.matchMedia && window.matchMedia("(min-width: 761px)").matches)) return Wd < 560 ? 250 : 320;
+      if (!walk || !tot || !plot || !(window.matchMedia && window.matchMedia("(min-width: 761px)").matches)) return Wd < 560 ? 196 : 320;
       var card = plot.parentNode, cs = getComputedStyle(card), top = card.getBoundingClientRect().top, above = 0;
       [].forEach.call(card.children, function (el) { if (el !== plot) above = Math.max(above, el.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(el).marginBottom) || 0) - top); });
       var want = walk.offsetHeight + (parseFloat(getComputedStyle(row).rowGap) || 0) + tot.offsetHeight - above - (parseFloat(cs.paddingBottom) || 0) - (parseFloat(cs.borderBottomWidth) || 0);
