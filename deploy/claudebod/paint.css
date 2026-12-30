@@ -208,7 +208,7 @@ body.paint { background-image: none; }
 .dawn-in { min-height: 540px; padding-top: 58px; }
 .land-dawn .fin { font-family: var(--display); font-size: clamp(64px, 12vw, 150px); line-height: .78; text-transform: uppercase; margin: 0; color: var(--ink); }
 .land-dawn p { margin: 16px 0 0; color: #f7ecf6; font-size: 18px; max-width: 28rem; }
-.end2 { background: #0b132b; padding: 22px 0 40px; color: var(--ink-2); font-size: 16px; } .end2 p { margin: 0; } .end2 p + p { margin-top: 18px; } .end2 a { padding-block: 12px; white-space: nowrap; }
+.end2 { background: #0b132b; padding: 22px 0 40px; color: var(--ink-2); font-size: 16px; } .end2 p { margin: 0; } .end2 a { padding-block: 12px; white-space: nowrap; }
 @media (max-width: 760px) { .dawn-in { min-height: 480px; padding-top: 40px; } .zone.chapter { padding: 44px 0 48px; } .zone.first { padding-top: 28px; } .fig { margin-inline: -8px; padding: 18px 14px 14px; } }
 
 /* ---------- arrivals: a panel comes up three steps, a heading is wiped on ---------- */
