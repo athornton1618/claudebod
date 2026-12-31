@@ -1,5 +1,5 @@
 {
- "built": "2026-12-30T19:48:20Z",
+ "built": "2026-12-31T04:50:03Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -4656,6 +4656,63 @@
     }
    ],
    "note": "First Lift B in 15 days. The shoulder press machine was busy, so triceps went first."
+  },
+  {
+   "date": "2026-12-30",
+   "n": 108,
+   "session": "Lift A",
+   "moves": [
+    {
+     "m": "Goblet squat",
+     "load": "70",
+     "lb": 70.0,
+     "reps": "3x12",
+     "note": "good"
+    },
+    {
+     "m": "Leg extension",
+     "load": "115",
+     "lb": 115.0,
+     "reps": "3x12",
+     "note": "foot 11, seat 4; good"
+    },
+    {
+     "m": "Seated leg curl",
+     "load": "100",
+     "lb": 100.0,
+     "reps": "3x10",
+     "note": "seat 3, thigh bar 6, leg bar 1; tough, good"
+    },
+    {
+     "m": "Back extension",
+     "load": "BW+20",
+     "lb": 20.0,
+     "reps": "3x12",
+     "note": "good"
+    },
+    {
+     "m": "Abdominal",
+     "load": "90",
+     "lb": 90.0,
+     "reps": "3x12",
+     "note": "good"
+    },
+    {
+     "m": "Standing calf raise",
+     "load": "40",
+     "lb": 40.0,
+     "reps": "3x15",
+     "note": "one 40-lb dumbbell; good"
+    },
+    {
+     "m": "Pull-up",
+     "load": "BW",
+     "lb": 0.0,
+     "reps": "6/4",
+     "note": "neutral grip"
+    }
+   ],
+   "note": ""
   }
  ],
  "tape": [
