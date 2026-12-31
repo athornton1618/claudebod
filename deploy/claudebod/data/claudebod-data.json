@@ -1,5 +1,5 @@
 {
- "built": "2026-12-31T04:50:03Z",
+ "built": "2026-12-31T06:11:05Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2694,6 +2694,23 @@
    "kind": "Ride + walk",
    "assumed": false,
    "note": "Long walk, then a Peloton class cut short on low energy. Three Fairlife shakes, brisket with rice and sauce, blueberries, five caramel rice cakes. 47 kJ on the bike, 13,368 steps."
+  },
+  {
+   "date": "2026-12-30",
+   "n": 108,
+   "intake": 1765,
+   "protein": 173,
+   "burn": 816,
+   "base": 2170,
+   "deficit": 1221,
+   "plan": 1175,
+   "grade": "A",
+   "sub": "deficit A, protein A",
+   "steps": 18689,
+   "kj": null,
+   "kind": "Lift A",
+   "assumed": false,
+   "note": "The last Lift A of Phase 1, every set finished, and a long walk day. Two and a half Fairlife shakes, brisket with rice and sauce, blueberries, an apple and five caramel rice cakes. 18,689 steps."
   }
  ],
  "exercise_log": [
