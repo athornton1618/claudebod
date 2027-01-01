@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01T14:46:10Z",
+ "built": "2027-01-01T19:13:23Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2727,6 +2727,23 @@
    "kind": "Lift A",
    "assumed": false,
    "note": "The last Lift A of Phase 1, every set finished, and a long walk day. Two and a half Fairlife shakes, brisket with rice and sauce, blueberries, an apple and five caramel rice cakes. 18,689 steps."
+  },
+  {
+   "date": "2026-12-31",
+   "n": 109,
+   "intake": 2430,
+   "protein": 170,
+   "burn": 223,
+   "base": 2170,
+   "deficit": -37,
+   "plan": 0,
+   "grade": "B−",
+   "sub": "deficit C vs break-even, protein A",
+   "steps": 9949,
+   "kj": null,
+   "kind": "Holiday",
+   "assumed": false,
+   "note": "New Year's Eve, a break-even day. Pulled chicken, 2.5 Fairlife shakes, rice cakes, a Kit Kat, an apple and drinks in the evening. 9,949 steps."
   }
  ],
  "exercise_log": [
