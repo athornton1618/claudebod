@@ -61,6 +61,14 @@
   // Phase 1 closes on Dec 31 and Phase 2 opens on Jan 1 (his call, Dec 17). The Phase 1 line runs on to P1END, the Jan 1
   // weigh-in, which is Phase 1's final number against its finish line (goal1); the Phase 2 line starts at P2START
   var P1CLOSE = dn(M.p1Close), P2OPEN = dn(M.p2Open);
+  // Phase 1's result is the last weigh-in up to New Year's morning. It is also what Phase 2 starts from. Everything the page
+  // says about Phase 1 reads it here, so none of it moves once Phase 2 is running
+  var W1 = W.filter(function (w) { return dn(w.date) <= P1END; }), W2 = W.filter(function (w) { return dn(w.date) >= P2OPEN; });
+  var P1FIN = W1[W1.length - 1], P1LOW = W1.reduce(function (n, w) { return Math.min(n, w.lb); }, 1e9), IN2 = TODAY >= P2OPEN;
+  // Phase 2 is counted from the weight its line is drawn from. That is New Year's reading, unless the reading stood well off the
+  // weight under it: then the line starts from the weight under it, and the meter and the pace go by the line. (The line's own
+  // first day is Jan 2, one step down from there.)
+  var P2FROM = Math.round((2 * D.plan.p2[0] - D.plan.p2[1]) * 10) / 10;
   // "Today" is today where the log is kept, not where the reader is. The data file only changes when he logs, so the
   // reader's browser works out the date there and sets it against the last weigh-in. Three states:
   //   in    he has weighed in today: the weight, with the crab on the scale
@@ -140,7 +148,8 @@
   var bfEnd = FC.length ? FC[FC.length - 1] : bfNow;
 
   // ---------- numbers quoted on the page: <span data-b="key"> ----------
-  var daysLeft = P1CLOSE - TODAY, toGoal = Math.max(0, last.lb - M.goal1);
+  var daysLeft = P1CLOSE - TODAY, toGoal = Math.max(0, last.lb - M.goal1), left2 = Math.max(0, last.lb - M.goal2);
+  function against(vs) { return Math.abs(vs) < 0.05 ? "exactly on the line" : f1(Math.abs(vs)) + " lb " + (vs < 0 ? "under" : "over") + " the line"; }
   // Phase 1 is checked off (a green check on its card and its arrow) from the first weigh-in at its finish line or under
   var p1Hit = W.filter(function (w) { return w.lb <= M.goal1 + 1e-9; })[0] || null;
   var tape0 = D.tape[0], tapeN = D.tape[D.tape.length - 1];
@@ -152,35 +161,40 @@
     day: S.day, latest: f1(last.lb), latestDate: fmt(last.date),
     lost: f1(S.lost), toGoal: f1(toGoal), daysLeft: Math.max(0, daysLeft),
     pace: f1(S.lost / Math.max(1, S.day - 1) * 7),
-    vsLine: last.vs == null ? "past the end of the line" : Math.abs(last.vs) < 0.05 ? "exactly on the line" : f1(Math.abs(last.vs)) + " lb " + (last.vs < 0 ? "under" : "over") + " the line",
+    vsLine: last.vs == null ? "past the end of the line" : against(last.vs),
+    p1Final: f1(P1FIN.lb), p1Lost: f1(M.startLb - P1FIN.lb), p1Pace: f1((M.startLb - P1FIN.lb) / Math.max(1, P1FIN.n - 1) * 7), p1Days: P1CLOSE - D0 + 1,
+    p2ToGo: f1(left2), p2Left: Math.max(0, P2LOW - NOW), p2Pace: f1((P2FROM - last.lb) / Math.max(1, TODAY - P2OPEN) * 7),
     logged: S.logged, span: S.span, streakNote: S.missed.length ? S.missed.length + " missed since Day 1" : "none missed since Day 1",
     tallied: S.tallied, reported: S.reported, deficit: int(S.deficit), planned: int(S.planned), fat: f1(S.deficit / 3500),
     avgIntake: int(S.avgIntake), avgProtein: S.avgProtein, avgSteps: int(S.avgSteps), totalSteps: int(S.totalSteps),
     sessions: S.sessions, kitkatDays: S.kitkatDays, pizzaDays: S.pizzaDays, fairlife: S.fairlife,
     gA: S.grades.A || 0, gB: S.grades.B || 0, gC: S.grades.C || 0, gD: S.grades.D || 0, gF: S.grades.F || 0,
-    graded: (S.grades.A || 0) + (S.grades.B || 0) + (S.grades.C || 0) + (S.grades.D || 0) + (S.grades.F || 0), toP2: Math.max(0, P2OPEN - TODAY), p2Low: fmt(M.p2Low, "md"),
+    graded: (S.grades.A || 0) + (S.grades.B || 0) + (S.grades.C || 0) + (S.grades.D || 0) + (S.grades.F || 0), p2Low: fmt(M.p2Low, "md"),
     goal2: Math.round(M.goal2), goal3: Math.round(M.goal3), stepDays: S.stepDays, avg7: f1(bfNow.lb),
     gaps: S.gaps, gapsHeavier: S.gapsHeavier, longGap: D.gaps.length ? Math.max.apply(null, D.gaps.map(function (g) { return g.days; })) : 0,
     histLow: f1(lowPast.lb), histLowDate: fmt(lowPast.iso, "my"), peak: f1(M.peak[1]), peakDate: fmt(M.peak[0], "my"),
     bmi: f1(bmiOf(last.lb)), bmiClass: nowClass.name.toLowerCase(),
     waist0: f1(tape0.waist), waist: f1(tapeN.waist), tapeLb: tapeN.lb != null ? f1(tapeN.lb) : "\u2013", neck: f1(tapeN.neck), bfTape: f1(tapeN.bf), tapeWhen: dayWord(tapeN.date) + (NOW - dn(tapeN.date) < 7 ? ", " + fmt(tapeN.date, "md") : ""), heightIn: M.heightIn, bf0: f1(tape0.bf), bfNow: f1(bfNow.bf), fatLost: f1(BFW[0].fat - bfNow.fat), bfEnd: fmt(bfEnd.iso, "mdy"),
     bestKj: kjs.length ? Math.max.apply(null, kjs.map(function (r) { return r.kj; })) : 0,
-    pctTotal: Math.round(clamp(S.lost / (M.startLb - M.goal2), 0, 1) * 100), pctP1: Math.round(clamp(S.lost / (M.startLb - M.goal1), 0, 1) * 100),
+    pctTotal: Math.round(clamp(S.lost / (M.startLb - M.goal2), 0, 1) * 100), pctP1: Math.round(clamp((M.startLb - P1FIN.lb) / (M.startLb - M.goal1), 0, 1) * 100), pctP2: TODAY < P2START ? 0 : Math.round(clamp((P2FROM - last.lb) / (P2FROM - M.goal2), 0, 1) * 100),
     lastGrade: lastDay.grade || "–", lastGradeDate: fmt(lastDay.date, "md")
   };
   var nMoves = D.lifts.reduce(function (a, s) { return a + s.moves.length; }, 0);
   B.rowsAll = int(D.weights.length + D.days.length + nMoves + OLD.length);
   each("[data-b]", function (n) { var k = n.getAttribute("data-b"); if (B[k] != null) n.textContent = B[k]; });
-  var meter = $("p1meter"); if (meter) meter.style.width = B.pctP1 + "%";
+  var meter = $("p1meter"), meter2 = $("p2meter"); if (meter) meter.style.width = B.pctP1 + "%"; if (meter2) meter2.style.width = B.pctP2 + "%";
   if (p1Hit) {                                                  // the finish line is reached: check Phase 1 off
     each(".p1ok", function (n) { n.hidden = false; n.setAttribute("title", "Reached " + fmt(p1Hit.date, "md")); });
     if (meter) meter.parentNode.classList.add("done");
   }
-  // Phase 2's sign counts the days down; once it has started there is nothing to count
+  // Phase 2 as it stands. On New Year's morning there is only the weight it starts from: its line begins the day after, and a
+  // pace is worth saying after the first week
   (function () {
-    var wrap = $("toP2wrap"), sign = document.querySelector('[data-crab="soon2"]');
-    if (wrap && B.toP2 < 1) wrap.hidden = true;
-    if (sign && window.Crab) window.Crab.mount(sign, "soon2", { value: B.toP2, max: 5, label: sign.getAttribute("data-label") });
+    var say = $("p2Say"), pace = $("p2PaceSay"), sign = document.querySelector('[data-crab="togo"]');
+    if (say) say.innerHTML = TODAY < P2START ? "He starts at <b>" + B.p1Final + "</b> with <b>" + B.p2Left + (B.p2Left === 1 ? " day" : " days") + "</b> to go." : "He is <b>" + B.vsLine + "</b> with <b>" + B.p2Left + (B.p2Left === 1 ? " day" : " days") + "</b> to go.";
+    if (pace && TODAY - P2OPEN < 7) pace.innerHTML = "<span>Day <b>" + (NOW - P2OPEN + 1) + "</b> of about " + (P2LOW - P2OPEN + 1) + "</span>";
+    else if (pace && last.lb > P2FROM) pace.innerHTML = "<span>So far <b>up " + f1((last.lb - P2FROM) / (TODAY - P2OPEN) * 7) + " lb a week</b></span>";
+    if (sign && window.Crab) window.Crab.mount(sign, "togo", { value: B.p2ToGo, max: 5, label: sign.getAttribute("data-label") });
   })();
 
   // ---------- things arrive when you scroll to them ----------
@@ -338,26 +352,29 @@
   }
 
   // =====================================================================
-  // 1 + 2 · the Phase 1 figure: weigh-ins against the plan, on the BMI scale. One plot, three views of it:
-  //     p1    the phase, Day 1 to its finish line
+  // 1 + 2 · weigh-ins against the plan, on the BMI scale. One plot, and four windows on it:
+  //     p1    Phase 1, Day 1 to New Year's morning
+  //     p2    Phase 2, New Year's Day to its finish line
   //     full  all three phases, to the end of the plan
   //     hs    every reading on file since 2011 ("Since high school")
+  //   Two figures draw it (weightFig, called at the end of this section): Phase 1's, which is over and has the one view and
+  //   no buttons, and the running phase's, which has its own view, all three phases and since high school on one control.
   //   A view is a window on the same plot (a range of days, a range of pounds) with its own labels. Going from one
   //   to another is one motion: the window eases from the first range to the second, the marks stay where they
   //   belong, the first view's labels leave and the next one's arrive. Nothing is hidden and shown, nothing is
   //   drawn in afresh, and the figure keeps its height. Alex, Dec 6 2026: "There is a little jank switching between
   //   the 3 tab views for that one, give it a makeover."
   // =====================================================================
-  var MODES = ["p1", "full", "hs"];
-  var lineView = { mode: "p1", tw: null, now: null, cap: 0 };  // tw: { from: the state it left, k: 0..1 } while it moves
   var HS0 = dn("2011-06-01"), HS1 = dn("2028-04-30");
   var HSROWS = OLD.filter(function (r) { return r.d >= HS0; }).concat(W.map(function (w) { return { d: dn(w.date), iso: w.date, lb: w.lb, src: "b", n: w.n }; }));
+  var P2TOP = W2.reduce(function (n, w) { return Math.max(n, w.lb); }, Math.max(P1FIN.lb, D.plan.p2[0])), P2BOT = W2.reduce(function (n, w) { return Math.min(n, w.lb); }, M.goal2);
   function easeIO(k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2; }
   function lineWin(mode, phone) {                             // a view's window, and the room it needs round the plot
     var r = phone ? 46 : 60;
     return mode === "hs" ? { d0: HS0, d1: HS1, lo: 105, hi: 235, mt: 10, mr: phone ? 14 : r, step: 20 }
       : mode === "full" ? { d0: D0, d1: END, lo: 150, hi: 220, mt: 26, mr: r, step: 10 }
-      : { d0: D0, d1: Math.max(P1END, TODAY), lo: Math.floor((Math.min(M.goal1, S.low) - 1.5) / 5) * 5, hi: 220, mt: 10, mr: r, step: 5 };
+      : mode === "p2" ? { d0: P2OPEN - (phone ? 4 : 3), d1: Math.max(P2LOW, TODAY), lo: Math.floor((P2BOT - 2.5) / 5) * 5, hi: Math.ceil((P2TOP + 2) / 5) * 5, mt: 10, mr: phone ? 54 : r, step: 5 }
+      : { d0: D0, d1: P1END, lo: Math.floor((Math.min(M.goal1, P1LOW) - 1.5) / 5) * 5, hi: 220, mt: 10, mr: r, step: 5 };
   }
   // one range easing into another that holds it (or the other way round): a zoom about the point that stays put,
   // at an even pace, so the small range does not vanish in the first frames
@@ -367,6 +384,9 @@
     var f = (a0 - b0) / den, c = a0 + sa * f, s = sa * Math.pow(sb / sa, k);
     return [c - s * f, c + s * (1 - f)];
   }
+  function weightFig(o) {
+  var MODES = o.modes, HOME = MODES[0];                        // HOME: the phase's own view. The seven-day average is drawn there
+  var lineView = { mode: HOME, tw: null, now: null, cap: 0 }; // tw: { from: the state it left, k: 0..1 } while it moves
   // what to draw now: the window, how much of each view's marks (w) and labels (a) shows, and how much of the two
   // sets of words round the plot (v). Labels leave in the first part of the motion and arrive in the last
   function lineState(phone) {
@@ -386,8 +406,8 @@
     ["plan", "hs"].forEach(function (x) { s.v[x] = to.v[x] ? fr.v[x] + (1 - fr.v[x]) * inn : fr.v[x] * out; });
     return s;
   }
-  function lineCapRoom() { var c = $("lineCap"); return c && c.offsetHeight ? c.offsetHeight + 10 : 0; }
-  var lineApi = chart("lineChart", function (Wd, api) {
+  function lineCapRoom() { var c = o.cap && $(o.cap); return c && c.offsetHeight ? c.offsetHeight + 10 : 0; }
+  var lineApi = chart(o.chart, function (Wd, api) {
     var V = lineView, phone = Wd < 560, HF = phone ? 344 : 460, ml = 34, mb = 28;
     if (!V.tw) V.cap = lineCapRoom();
     var st = V.now = lineState(phone), H = Math.round(HF - st.cut);
@@ -395,6 +415,7 @@
     var X = function (d) { return x0 + (d - d0) / (d1 - d0) * (x1 - x0); };
     var Y = function (v) { return y0 + (hi - v) / (hi - lo) * (y1 - y0); };
     function mix(f) { return MODES.reduce(function (n, m) { return n + st.w[m] * f(m); }, 0); }   // a size that belongs to the view
+    var w2 = st.w.p2 || 0, hsW = st.w.hs || 0, own = st.w[HOME];   // w2: how much of what stands on the plot is Phase 2's own view, where nothing of Phase 1 is drawn
     function layer(a, into) { return (into || svg).appendChild(mk("g", { opacity: a < .995 ? a.toFixed(3) : null })); }
     var first = !V.tw && !api.box.classList.contains("in");    // only the arrival is drawn in; a switch never replays it
     function ent(c, a) { return first ? c + " " + a : c; }
@@ -403,8 +424,11 @@
     var svg = mk("svg", { viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img", "aria-label": V.mode === "hs"
       ? "Every weight reading from " + fmt(OLD[0].iso, "my") + " to today: " + B.histLow + " lb at the lightest, " + B.peak + " at the peak in " + B.peakDate +
         ", " + B.latest + " now. The plan line runs on to " + Math.round(M.goal2) + " lb in 2027 and " + Math.round(M.goal3) + " in 2028."
-      : "Morning weigh-ins from " + f1(M.startLb) + " lb on Day 1 to " + f1(last.lb) + " lb on day " + S.day + ", against the plan line. The plan line was redrawn once in Phase 1, at a re-planning session on " + fmt(isoOf(D0 + M.reanchor), "md") +
-        ". On New Year's Day the line steps down for Phase 2: the New Year's Recalibration." });
+      : V.mode === "p1" ? "Morning weigh-ins of Phase 1, from " + f1(M.startLb) + " lb on Day 1 to " + B.p1Final + " lb on " + fmt(P1FIN.date, "md") + ", against the plan line, which ends at " + f1(M.goal1) +
+        ". The line was redrawn once, at a re-planning session on " + fmt(isoOf(D0 + M.reanchor), "md") + "."
+      : V.mode === "p2" ? "Morning weigh-ins of Phase 2, from " + B.p1Final + " lb on New Year's Day to " + B.latest + " lb on " + fmt(last.date, "md") + ", against the plan line, which reaches " + Math.round(M.goal2) + " lb about " + B.p2Low + "."
+      : "All three phases: morning weigh-ins from " + f1(M.startLb) + " lb on Day 1 to " + f1(last.lb) + " lb on day " + S.day + ", against the plan line down to " + Math.round(M.goal2) + " lb and back up to " + Math.round(M.goal3) +
+        ". On New Year's Day the line is redrawn for Phase 2: the New Year's Recalibration." });
     svg.style.setProperty("--pop-step", V.mode === "hs" ? "2.5ms" : "9ms");
 
     // the BMI classes behind everything; each view names them where it has room (l / r under the band's top edge, bl bottom left)
@@ -412,14 +436,14 @@
       var a = Math.max(lo, b.lo), z = Math.min(hi, b.hi);
       if (z > a) svg.appendChild(mk("rect", { x: x0, y: Y(z), width: x1 - x0, height: Y(a) - Y(z), class: "bmi " + b.k }));
     });
-    var SIDES = { p1: { ob: "r", ov: "bl" }, full: { ob: "r", ov: "r", ok: "l" }, hs: { ob: "l", ov: "l", ok: "l", un: "bl" } };
+    var SIDES = { p1: { ob: "r", ov: "bl" }, p2: { ov: "bl", ok: "bl" }, full: { ob: "r", ov: "r", ok: "l" }, hs: { ob: "l", ov: "l", ok: "l", un: "bl" } };
     MODES.forEach(function (mode) {
       if (st.a[mode] < .01) return;
       var g = layer(st.a[mode]);
       BMI.forEach(function (b) {
         var a = Math.max(lo, b.lo), z = Math.min(hi, b.hi), s = SIDES[mode][b.k]; if (!s || z <= a || Y(a) - Y(z) < 16) return;
         var right = s.charAt(s.length - 1) === "r";
-        g.appendChild(mk("text", { x: right ? x1 - 6 : x0 + 6, y: s.charAt(0) === "b" ? Y(a) - 6 : Y(z) + 13, class: "lbl-cap", "text-anchor": right ? "end" : "start" },
+        g.appendChild(mk("text", { x: right ? x1 - 6 : x0 + 6, y: s.charAt(0) === "b" ? Y(a) - (mode === "p2" ? 11 : 6) : Y(z) + 13, class: "lbl-cap", "text-anchor": right ? "end" : "start" },
           phone ? (b.k === "un" ? "Under" : b.name) : b.name + " · " + bmiRange(b)));
       });
     });
@@ -437,7 +461,7 @@
       g.appendChild(mk("line", { x1: x0, x2: x1, y1: y, y2: y, class: "gridl" }));
       g.appendChild(mk("g", { class: "ax" })).appendChild(mk("text", { x: x0 - 7, y: y + 3.5, "text-anchor": "end" }, s));
     });
-    // days: months in the two plan views, years since 2011. A view's ticks cover its own window only, so they close up as it shrinks
+    // days: months in the plan views, years since 2011. A view's ticks cover its own window only, so they close up as it shrinks
     MODES.forEach(function (mode) {
       if (st.a[mode] < .01) return;
       var w = lineWin(mode, phone), g = layer(st.a[mode]), a = Math.max(d0, w.d0), b = Math.min(d1, w.d1);
@@ -452,23 +476,24 @@
     svg.appendChild(mk("line", { x1: x0, x2: x1, y1: y1, y2: y1, class: "basel" }));
 
     // the marks, kept inside the plot: what lies outside the window slides in from its edge as the window opens
-    var g = clip(svg, "lineClip", x0 - 5, y0 - 7, x1 - x0 + 6, y1 - y0 + 8), p1 = D.plan.p1, p2 = D.plan.p2, ra = M.reanchor, hsW = st.w.hs;
+    var g = clip(svg, o.chart + "Clip", x0 - 5, y0 - 7, x1 - x0 + 6, y1 - y0 + 8), p1 = D.plan.p1, p2 = D.plan.p2, ra = M.reanchor;
     if (hsW > .005) {                                          // before this log: the trend through every source
       var K = PAST.trend.map(function (q) { return { x: X(dn(q[0])), y: Y(q[1]), gap: !!q[2] }; }), tg = layer(hsW, g);
       W.forEach(function (w, i) { if (w.avg7 != null && (w.n % 7 === 0 || i === W.length - 1)) K.push({ x: X(dn(w.date)), y: Y(w.avg7), gap: false }); });
       trendPaths(K).forEach(function (p) { tg.appendChild(mk("path", { d: p[0], class: p[1] ? ent("s-trend gap", "fade") : ent("s-trend", "draw"), pathLength: first && !p[1] ? 1 : null })); });
     }
     // the plan: two segments in Phase 1 (re-anchored on Day 65) with a dotted step where the line was redrawn, then Phases
-    // 2 and 3 on a line of their own. That one was drawn at a second re-planning session (Dec 18) and starts below Phase 1's
-    // finish line, so the drop from the one to the other is dotted too, at New Year (his call: Phase 1 keeps its line to 187)
-    var thin = V.tw || hsW > .005 ? 3 : 1;
-    line(g, ent("s-plan", "draw"), p1.slice(0, ra).map(function (q, i) { return [D0 + i, q]; }), X, Y);
-    line(g, ent("s-plan", "draw"), p1.slice(ra).map(function (q, i) { return [D0 + ra + i, q]; }), X, Y);
-    line(g, ent("s-plan", "draw"), p2.map(function (q, j) { return [P2START + j, q]; }).filter(function (q, j, a) { return j % thin === 0 || j === a.length - 1; }), X, Y);
-    var rx0 = X(D0 + ra - 1), ry0 = Y(p1[ra - 1]), rx1 = X(D0 + ra), ry1 = Y(p1[ra]);
-    g.appendChild(mk("line", { x1: rx0, y1: ry0, x2: rx1, y2: ry1, class: "s-replan" }));
-    var nx0 = X(P1END), ny0 = Y(p1[p1.length - 1]), nx1 = X(P2START), ny1 = Y(p2[0]);
-    g.appendChild(mk("line", { x1: nx0, y1: ny0, x2: nx1, y2: ny1, class: "s-replan" }));
+    // 2 and 3 on a line of their own. That one was redrawn from the New Year's weigh-in and starts below Phase 1's
+    // finish line, so the drop from the one to the other is dotted too (his call: Phase 1 keeps its line to 187)
+    var thin = V.tw || hsW > .005 ? 3 : 1, gp = layer(1 - w2, g);   // gp: what belongs to Phase 1. It leaves as Phase 2's own view arrives
+    var rx0 = X(D0 + ra - 1), ry0 = Y(p1[ra - 1]), rx1 = X(D0 + ra), ry1 = Y(p1[ra]), nx0 = X(P1END), ny0 = Y(p1[p1.length - 1]), nx1 = X(P2START), ny1 = Y(p2[0]);
+    if (w2 < .995) {
+      line(gp, ent("s-plan", "draw"), p1.slice(0, ra).map(function (q, i) { return [D0 + i, q]; }), X, Y);
+      line(gp, ent("s-plan", "draw"), p1.slice(ra).map(function (q, i) { return [D0 + ra + i, q]; }), X, Y);
+      gp.appendChild(mk("line", { x1: rx0, y1: ry0, x2: rx1, y2: ry1, class: "s-replan" }));
+      gp.appendChild(mk("line", { x1: nx0, y1: ny0, x2: nx1, y2: ny1, class: "s-replan" }));
+    }
+    if (HOME !== "p1") line(g, ent("s-plan", "draw"), p2.map(function (q, j) { return [P2START + j, q]; }).filter(function (q, j, a) { return j % thin === 0 || j === a.length - 1; }), X, Y);
     if (hsW > .005) {                                          // clinic visits and the home scale
       var og = layer(hsW, g);
       OLD.forEach(function (r, i) {
@@ -476,17 +501,22 @@
           : mk("circle", { cx: X(r.d), cy: Y(r.lb), r: phone ? 1.3 : 1.7, class: ent("s-hist", "pop") }), i));
       });
     }
-    // weigh-ins, and their seven-day average in the view that has room for it
-    if (st.w.p1 > .005) line(g, ent("s-avg", "draw"), W.filter(function (w) { return w.avg7 != null; }).map(function (w) { return [dn(w.date), w.avg7]; }), X, Y).setAttribute("opacity", st.w.p1.toFixed(3));
+    // weigh-ins, and their seven-day average in the phase's own view, which has room for it
+    var mine = o.marks;
+    if (own > .005) line(g, ent("s-avg", "draw"), mine.filter(function (w) { return w.avg7 != null && (HOME === "p1" || dn(w.date) >= P2OPEN + 6); }).map(function (w) { return [dn(w.date), w.avg7]; }), X, Y).setAttribute("opacity", own.toFixed(3));
     // each weigh-in is a square, as big as its view has room for, on a thread that joins one morning to the next (a missed morning breaks it)
-    var ds = mix(function (m) { return m === "p1" ? (phone ? 6 : 9) : m === "full" ? (phone ? 3.4 : 4.6) : (phone ? 3.4 : 4.4); }), run = [], tw = st.w.p1;
-    if (tw > .005) W.forEach(function (w, i) {
+    var ds = mix(function (m) { return m === "p2" ? (phone ? 7 : 10) : m === "p1" ? (phone ? 6 : 9) : m === "full" ? (phone ? 3.4 : 4.6) : (phone ? 3.4 : 4.4); }), run = [];
+    if (own > .005) mine.forEach(function (w, i) {
+      if (HOME !== "p1" && dn(w.date) < P2OPEN) return;
       run.push([dn(w.date), w.lb]);
-      if (i === W.length - 1 || dn(W[i + 1].date) - dn(w.date) > 1) { if (run.length > 1) line(g, ent("s-thread", "draw"), run, X, Y).setAttribute("stroke-opacity", (tw * .6).toFixed(3)); run = []; }
+      if (i === mine.length - 1 || dn(mine[i + 1].date) - dn(w.date) > 1) { if (run.length > 1) line(g, ent("s-thread", "draw"), run, X, Y).setAttribute("stroke-opacity", (own * .6).toFixed(3)); run = []; }
     });
-    W.forEach(function (w, i) { g.appendChild(stagger(mk("rect", { x: (X(dn(w.date)) - ds / 2).toFixed(2), y: (Y(w.lb) - ds / 2).toFixed(2), width: ds.toFixed(2), height: ds.toFixed(2), class: ent("s-wi", "pop"), "stroke-opacity": tw < .995 ? tw.toFixed(2) : null }), i + (hsW > .5 ? OLD.length : 0))); });
-    var lx = X(TODAY), ly = Y(last.lb);
-    var ls = mix(function (m) { return m === "p1" ? (phone ? 12 : 15) : m === "full" ? 9 : 10; });
+    mine.forEach(function (w, i) {
+      var before = HOME !== "p1" && dn(w.date) < P2OPEN; if (before && w2 > .995) return;
+      (before ? gp : g).appendChild(stagger(mk("rect", { x: (X(dn(w.date)) - ds / 2).toFixed(2), y: (Y(w.lb) - ds / 2).toFixed(2), width: ds.toFixed(2), height: ds.toFixed(2), class: ent("s-wi", "pop"), "stroke-opacity": own < .995 ? own.toFixed(2) : null }), i + (hsW > .5 ? OLD.length : 0)));
+    });
+    var end = mine[mine.length - 1], lx = X(dn(end.date)), ly = Y(end.lb);
+    var ls = mix(function (m) { return m === "p1" || m === "p2" ? (phone ? 12 : 15) : m === "full" ? 9 : 10; });
     svg.appendChild(mk("rect", { x: lx - ls / 2, y: ly - ls / 2, width: ls, height: ls, class: "s-wi big" }));
 
     // each view's own labels
@@ -494,6 +524,15 @@
     function pin(q, d, lb) {                                   // a group for what hangs on one point: it fades as the point leaves the plot, so no label flies across the page while the window moves
       var x = X(d), y = lb == null ? y0 : Y(lb), a = clamp(1 - Math.max(x0 - x, x - x1, y0 - y, y - y1, 0) / 24, 0, 1);
       return a > .995 ? q : layer(a, q);
+    }
+    // a label's baseline that clears every weigh-in it would otherwise lie on: under them, to the left of the last one, or over them from x on
+    function under(room) { var y = ly + 21; mine.forEach(function (w) { var x = X(dn(w.date)); if (x > lx - room && x < lx) y = Math.max(y, Y(w.lb) + ds / 2 + 15); }); return y; }
+    // (and over Phase 2's line, which a weigh-in can lie well under)
+    function over(x, room) {
+      var y = 1e9, i, a;
+      mine.forEach(function (w) { a = X(dn(w.date)); if (a > x - 4 && a < x + room) y = Math.min(y, Y(w.lb) - (w === end ? ls : ds) / 2); });
+      for (i = 0; i < p2.length && (a = X(P2START + i)) < x + room; i++) if (a > x - 4) y = Math.min(y, Y(p2[i]) - 3);
+      return Math.max(y0 + 34, y);
     }
     var q, n;
     if (st.a.p1 > .01) {
@@ -509,12 +548,31 @@
       n.appendChild(mk("line", { x1: rx1, x2: rx1, y1: ry1 - 5, y2: rtop - 14 * rt.length + 3, class: "s-ref over" }));
       n.appendChild(mk("circle", { cx: rx1, cy: ry1, r: 3, class: "s-pring" }));
       rt.forEach(function (s, i) { label(n, rx1 + 6, rtop - 14 * (rt.length - 1 - i), s, i === rt.length - 1 ? "lbl2" : "lbl"); });
-      var low = ly + 21;                                       // under every weigh-in it would otherwise lie on
-      W.forEach(function (w) { var x = X(dn(w.date)); if (x > lx - 108 && x < lx) low = Math.max(low, Y(w.lb) + ds / 2 + 15); });
-      label(pin(q, TODAY, last.lb), lx - 7, Math.min(low, y1 - 6), f1(last.lb) + " · " + fmt(last.date, "md"), "lbl", "end");
+      label(pin(q, dn(end.date), end.lb), lx - 7, Math.min(under(108), y1 - 6), f1(end.lb) + " · " + fmt(end.date, "md"), "lbl", "end");
       n = pin(q, P1END, M.goal1); ring(n, P1END, M.goal1);
+      label(n, X(P1END) + 9, Y(M.goal1) - 10, "goal", "lbl2");  // over its number: the last weigh-in stands just under it
       label(n, X(P1END) + 9, Y(M.goal1) + 4, f1(M.goal1));
-      label(n, X(P1END) + 9, Y(M.goal1) + 18, "Jan 1", "lbl2");
+    }
+    if (st.a.p2 > .01) {                                       // Phase 2's own labels: where it started, where he is, where it ends
+      q = layer(st.a.p2);
+      var s0 = W2[0] || end, sx = X(dn(s0.date)), first2 = f1(s0.lb) + " · " + fmt(s0.date, "md"), at2 = f1(end.lb) + " · " + fmt(end.date, "md");
+      // the first reading's name stands over the line; when the reading lies well under it, a staff leads from the one to the other
+      function named(q) {
+        var top = over(sx, 96) - 6, edge = Y(s0.lb) - (s0 === end ? ls : ds) / 2, far = edge - top > 16;
+        if (far) q.appendChild(mk("line", { x1: sx, x2: sx, y1: edge - 2, y2: top - 10, class: "s-ref over" }));
+        label(q, sx + (far ? 6 : s0 === end ? 12 : 9), top, first2);
+      }
+      if (end === s0) named(q);
+      else if (lx - sx < (phone ? 104 : 130)) {                // in its first weeks today stands close to the start: one name over the line for both
+        var up2 = over(sx, lx - sx + 110) - 6;
+        label(q, lx + 10, up2 - 14, at2); label(q, lx + 10, up2, "from " + f1(s0.lb) + " on " + fmt(s0.date, "md"), "lbl2");
+      } else {
+        named(q);
+        label(q, lx - 7, Math.min(under(108), y1 - 6), at2, "lbl", "end");
+      }
+      n = pin(q, P2LOW, M.goal2); ring(n, P2LOW, M.goal2);
+      label(n, X(P2LOW) + 9, Y(M.goal2) + 4, String(Math.round(M.goal2)));
+      label(n, X(P2LOW) + 9, Y(M.goal2) + 18, fmt(M.p2Low, "md"), "lbl2");
     }
     if (st.a.full > .01) {
       q = layer(st.a.full);
@@ -523,8 +581,14 @@
         if (i) n.appendChild(mk("line", { x1: X(b[0]), x2: X(b[0]), y1: y0 - 14, y2: y1, class: "s-ref over", "stroke-dasharray": "2 4" }));
         n.appendChild(mk("text", { x: X(b[0]) + (i ? 5 : 0), y: y0 - 8, class: "lbl-cap" }, phone ? b[2] : b[1]));
       });
-      // "now" rides above the Phase 1 finish line's own label, however close the two weights come
-      label(pin(q, TODAY, last.lb), lx + 9, Math.min(ly - 8, Y(M.goal1) - 23), f1(last.lb) + " now");
+      // the drop at New Year has its bracket and its name to the right of it (drawn below); where they stand is needed first
+      var bx = nx1 + 9, bm = Math.round((ny0 + ny1) / 2), nx = Math.max(bx + 16, X(P2LOW) + 9), nt = ["New Year's Recalibration"];
+      if (nx + 7 * nt[0].length > Wd - 4) nt = ["New Year's", "Recalibration"];        // one line if it fits before the figure's edge, else two
+      // "now" stands by its own square. Under the line it goes to the left and under it (the line would run through it on the
+      // right), or, with no room on the left, to the right and under the drop's name. Over the line it rides above the
+      // Phase 1 finish line's own label while it stands near it, and on the right once it is clear of the drop
+      var below = IN2 && last.vs < -.05, left = below && (TODAY - D0) / (END - D0) * (x1 - x0) > 86, clear = below || IN2 && ly > ny1 + 7;
+      label(pin(q, TODAY, last.lb), left ? lx - 7 : lx + (below ? 12 : 9), left ? Math.min(under(80), y1 - 6) : clear ? Math.max(ly + 6, bm + (nt.length > 1 ? 30 : 19)) : Math.min(ly - 8, Y(M.goal1) - 23), f1(last.lb) + " now", "lbl", left ? "end" : "start");
       [[P1END, M.goal1, f1(M.goal1), 8, -8, "start"], [P2LOW, M.goal2, String(Math.round(M.goal2)), 0, 21, "middle", fmt(M.p2Low, "mdy")], [END, M.goal3, String(Math.round(M.goal3)), 9, 4, "start", phone ? "2028" : "Mar 2028"]].forEach(function (b) {
         n = pin(q, b[0], b[1]); ring(n, b[0], b[1]); label(n, X(b[0]) + b[3], Y(b[1]) + b[4], b[2], "lbl", b[5]);
         if (b[6]) label(n, X(b[0]) + b[3], Y(b[1]) + b[4] + 14, b[6], "lbl2", b[5]);
@@ -534,11 +598,8 @@
       // room past Phase 2: "New Year's Recalibration", his name for it (Dec 18), and nothing more
       n = pin(q, P2START, p2[0]);
       n.appendChild(mk("circle", { cx: nx1, cy: ny1, r: 3.5, class: "s-pring" }));
-      label(n, nx1 - 8, ny1 + 13, f1(p2[0]), "lbl", "end");
-      var bx = nx1 + 9, bm = Math.round((ny0 + ny1) / 2), nx = Math.max(bx + 16, X(P2LOW) + 9), nt = ["New Year's Recalibration"];
-      if (nx + 7 * nt[0].length > Wd - 4) nt = ["New Year's", "Recalibration"];        // one line if it fits before the figure's edge, else two
       n.appendChild(mk("path", { d: "M" + (bx - 4) + " " + ny0 + "H" + bx + "V" + ny1 + "H" + (bx - 4) + "M" + bx + " " + bm + "H" + (nx - 5), class: "s-recal" }));
-      nt.forEach(function (s, i) { label(n, nx, bm + 4 + 14 * (i - (nt.length - 1) / 2), s, "lbl recal"); });
+      nt.forEach(function (s, i) { label(n, nx, bm + (nt.length > 1 ? 9 : 4) + 14 * (i - (nt.length - 1) / 2), s, "lbl recal"); });
     }
     if (st.a.hs > .01) {
       q = layer(st.a.hs);
@@ -550,7 +611,7 @@
       var pk = dn(M.peak[0]), nearL = X(pk) - x0 < 120;
       if (lowPast.d >= HS0) mark(lowPast.d, lowPast.lb, f1(lowPast.lb) + " · " + fmt(lowPast.iso, "my"), 9, 4);
       mark(pk, M.peak[1], f1(M.peak[1]) + (phone ? " peak" : " · the peak, " + fmt(M.peak[0], "my")), nearL ? 2 : 6, -9, nearL ? "start" : "end");
-      mark(P2LOW, M.goal2, Math.round(M.goal2) + (phone ? "" : " · Phase 2's finish"), -7, 17, "end");
+      mark(P2LOW, M.goal2, Y(M.goal2) - ly < 15 ? "" : Math.round(M.goal2) + (phone ? "" : " · Phase 2's finish"), -7, 17, "end");
       mark(END, M.goal3, phone ? "" : String(Math.round(M.goal3)), 9, 4, "start", phone ? "" : "2028");
       label(pin(q, TODAY, last.lb), lx - 8, ly + 17, f1(last.lb) + " today", "lbl", "end");
     }
@@ -559,23 +620,23 @@
     // reading a day off the plot: a hairline, the weigh-in ringed, and where the plan stood that day
     var cross = svg.appendChild(mk("line", { class: "cross", y1: y0, y2: y1, visibility: "hidden" }));
     var pdot = svg.appendChild(mk("circle", { r: 3.5, class: "s-pring", visibility: "hidden" }));
-    var hring = svg.appendChild(mk("circle", { r: V.mode === "p1" ? 6.5 : 5.5, class: "s-ring", "fill-opacity": 0, visibility: "hidden" }));
+    var hring = svg.appendChild(mk("circle", { r: V.mode === HOME ? 6.5 : 5.5, class: "s-ring", "fill-opacity": 0, visibility: "hidden" }));
     function at(el, x, y) { if (y == null) return el.setAttribute("visibility", "hidden"); el.setAttribute("cx", x); el.setAttribute("cy", y); el.setAttribute("visibility", "visible"); }
     function hair(x) { cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("visibility", "visible"); }
     function leave() { cross.setAttribute("visibility", "hidden"); at(hring); at(pdot); api.hide(); }
     hover(svg, function (ev) {
       var p = px(svg, ev, Wd); if (p[0] < x0 - 6 || p[0] > x1 + 6) return leave();
-      var d = clamp(Math.round(d0 + (p[0] - x0) / (x1 - x0) * (d1 - d0)), d0, d1), pl, best = null, i;
+      var d = clamp(Math.round(d0 + (p[0] - x0) / (x1 - x0) * (d1 - d0)), V.mode === "p2" ? P2OPEN : d0, d1), pl, best = null, i;
       if (V.mode !== "hs") {
-        var iso = isoOf(d), w = wBy[iso]; pl = planAt(d);
+        var iso = isoOf(d), w = wBy[iso], turn = d === P2OPEN && V.mode === "p2"; pl = turn ? null : planAt(d);   // New Year's morning is on Phase 1's line, which is not in Phase 2's view
         hair(X(d)); at(pdot, X(d), pl != null ? Y(pl) : null); at(hring, X(d), w ? Y(w.lb) : null);
         return api.show(tipHtml(fmt(iso, "long") + " · Day " + (d - D0 + 1), [
           w ? ["Weigh-in", f1(w.lb) + " lb", "o"] : null,
           pl != null ? ["Plan line", f1(pl) + " lb", "p"] : null,
-          w && w.vs != null ? ["Against the line", signed(w.vs, 1) + " lb"] : null,
+          w && w.vs != null && !turn ? ["Against the line", signed(w.vs, 1) + " lb"] : null,
           w && w.avg7 != null ? ["7-day average", f1(w.avg7) + " lb", "k"] : null,
           w ? ["BMI", f1(bmiOf(w.lb)) + " · " + bmiClass(w.lb).name.toLowerCase()] : null
-        ], d === D0 + ra ? "Re-planning session: the plan line is redrawn from here." : d === P1END ? "Phase 1's finish line, then the New Year's Recalibration." : !w && d <= TODAY ? "No weigh-in logged." : ""), X(d), w ? Y(w.lb) : pl != null ? Y(pl) : y0 + 40);
+        ], d === D0 + ra ? "Re-planning session: the plan line is redrawn from here." : turn ? "Phase 1's last weigh-in, and where Phase 2 starts." : d === P1END ? (V.mode === "p1" ? "Phase 1's finish line." : "Phase 1's finish line, then the New Year's Recalibration.") : !w && d <= TODAY ? "No weigh-in logged." : ""), X(d), w ? Y(w.lb) : pl != null ? Y(pl) : y0 + 40);
       }
       if (d > TODAY + 4) {                                     // the future: read the plan
         d = clamp(d, D0, END); pl = planAt(d); if (pl == null) return leave();
@@ -590,10 +651,10 @@
     }, leave);
     return svg;
   });
-  // the three views on one control (slideSeg): its thumb slides to the next button while the plot moves. The same clock
+  // the views on one control (slideSeg): its thumb slides to the next button while the plot moves. The same clock
   // fades the words round the plot (title, key, caption), which share their cells so nothing under them is pushed about
   (function () {
-    var fig = $("lineFig"), box = $("lineSeg"); if (!fig || !box || !lineApi) return;
+    var fig = $(o.fig), box = o.seg && $(o.seg); if (!fig || !box || !lineApi) return;
     var V = lineView, DUR = 420, raf = 0, guard = 0, th = null;
     var sl = slideSeg(box, function () { paint(); if (!V.tw && V.mode === "hs" && lineCapRoom() !== V.cap) lineApi.redraw(); });   // a late font can reflow the names and the caption
     function edges(mode) { return sl.edges(box.querySelector('[data-mode="' + mode + '"]')); }
@@ -601,16 +662,16 @@
       var s = V.now, t = V.tw, e = t ? easeIO(t.k) : 1, to = edges(V.mode), fr = t && t.th ? t.th : to;
       th = [fr[0] + (to[0] - fr[0]) * e, fr[1] + (to[1] - fr[1]) * e];
       sl.clip(th[0], th[1]);
-      each("#lineFig [data-view], #lineKeyAvg", function (el) {
+      each("#" + o.fig + " [data-view], #" + o.fig + " .lf-avg", function (el) {
         if (!t || !s) { el.style.opacity = el.style.visibility = ""; return; }
-        var view = el.getAttribute("data-view"), a = el.id === "lineCap" ? (V.cap ? clamp((s.cut / V.cap - .9) / .1, 0, 1) : s.v.hs)
-          : view ? s.v[view] : s.v.plan > .01 ? clamp(s.a.p1 / s.v.plan, 0, 1) : +(V.mode === "p1");
+        var view = el.getAttribute("data-view"), a = el.id === o.cap ? (V.cap ? clamp((s.cut / V.cap - .9) / .1, 0, 1) : s.v.hs)
+          : view ? s.v[view] : s.v.plan > .01 ? clamp(s.a[HOME] / s.v.plan, 0, 1) : +(V.mode === HOME);
         el.style.opacity = a.toFixed(3); el.style.visibility = a > .004 ? "visible" : "hidden";
       });
     }
     function words(mode) {
       fig.setAttribute("data-mode", mode);
-      each("#lineFig [data-view]", function (el) { if (el.getAttribute("data-view") === (mode === "hs" ? "hs" : "plan")) el.removeAttribute("aria-hidden"); else el.setAttribute("aria-hidden", "true"); });
+      each("#" + o.fig + " [data-view]", function (el) { if (el.getAttribute("data-view") === (mode === "hs" ? "hs" : "plan")) el.removeAttribute("aria-hidden"); else el.setAttribute("aria-hidden", "true"); });
     }
     function frame() { lineApi.redraw(); paint(); }
     function halt() { dropFrame(raf); clearTimeout(guard); raf = guard = 0; }
@@ -629,10 +690,11 @@
       })();
       guard = setTimeout(function () { if (V.tw) { halt(); V.tw = null; frame(); } }, DUR + 300);   // a tab in the background gets no frames: it still ends on the view
     }
-    seg("lineSeg", function (b) { go(b.getAttribute("data-mode")); });
+    seg(o.seg, function (b) { go(b.getAttribute("data-mode")); });
+    if (HOME === "p2" && W2.filter(function (w) { return w.avg7 != null && dn(w.date) >= P2OPEN + 6; }).length < 2) each("#" + o.fig + " .lf-avg", function (el) { el.style.display = "none"; });   // no average of seven days yet
     words(V.mode); sl.lay();
     // for checking the drawing (CSS and frame clocks stand still in a headless browser): the figure held k of the way
-    // from one view to another, e.g. lineFig.__at("p1", "hs", .5); with k = 1, or one view, it is set on that view
+    // from one view to another, e.g. lineFig.__at("p2", "hs", .5); with k = 1, or one view, it is set on that view
     fig.__at = function (from, to, k) {
       to = to || from; halt(); V.tw = null; V.mode = from; V.cap = lineCapRoom(); words(from); frame();
       var f = V.now, was = th;
@@ -641,6 +703,9 @@
       lineApi.box.classList.add("in"); frame(); return to;
     };
   })();
+  }
+  weightFig({ fig: "p1Fig", chart: "p1Chart", modes: ["p1"], marks: W1 });
+  weightFig({ fig: "lineFig", chart: "lineChart", seg: "lineSeg", cap: "lineCap", modes: ["p2", "full", "hs"], marks: W });
 
   // =====================================================================
   // 3 · the full plan, one thin strip at the head of The plan: a trail from 216 to 160 with the crab standing at today's
@@ -706,45 +771,95 @@
   })();
 
   // =====================================================================
-  // 4 · every morning of the block, graded
+  // 4 · the report card: a square for every day, one phase at a time (Alex, Dec 31 2026: "I want to break the report card up by
+  //     phase, switchable between them with a toggle button like the graphs"). The weeks of both phases are one long strip and a
+  //     phase is a window on it, so the control slides the strip along to that phase's first week, on the clock of the weight
+  //     figure. A phase's counts, its line and the mornings weighed are its own ([data-rp], [data-phase]). Jan 1 is Phase 2's:
+  //     its weigh-in is Phase 1's result, but what he ate and walked that day is graded there
   // =====================================================================
-  if ($("gradeF")) $("gradeF").hidden = !B.gF;                   // an F is more than 2,000 over break-even: the row stands once there is one
-  chart("gridChart", function (Wd, api) {
-    var total = Math.max(D.plan.p1.length, S.span), cols = Math.ceil(total / 7), lab = 34, topPad = 18;
-    var pitch = Math.min(40, Math.floor((Wd - lab) / cols)), gap = pitch > 26 ? 4 : 2, cell = pitch - gap, H = topPad + 7 * pitch + 2;
-    var svg = mk("svg", { viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img",
-      "aria-label": S.logged + " of " + S.span + " mornings weighed. Grades: " + B.gA + " A, " + B.gB + " B, " + B.gC + " C, " + B.gD + " D, " + B.gF + " F." });
-    svg.style.setProperty("--pop-step", "6ms");
-    var ax = svg.appendChild(mk("g", { class: "ax" })), i, lastMonth = -1;
-    ["Mon", "", "Wed", "", "Fri", "", "Sun"].forEach(function (t, r) { if (t) ax.appendChild(mk("text", { x: 0, y: topPad + r * pitch + cell / 2 + 4 }, t)); });
-    for (i = 0; i < total; i++) {
-      var d = D0 + i, iso = isoOf(d), c = Math.floor(i / 7), rr = i % 7, x = lab + c * pitch, y = topPad + rr * pitch;
-      var w = wBy[iso], t = dBy[iso], cls, letter = "", mo = new Date(d * 864e5).getUTCMonth();
-      if (rr === 0 && mo !== lastMonth) { ax.appendChild(mk("text", { x: x, y: 10 }, MON[mo])); lastMonth = mo; }   // a column is named when its Monday starts a new month
-      if (d > TODAY) cls = "g-fut";
-      else if (!w) cls = "g-miss";
-      else if (t && t.grade) { cls = "g-" + t.grade.charAt(0); letter = t.grade.charAt(0); }
-      else if (t) { cls = "g-x"; letter = "·"; }
-      else cls = "g-pend";
-      svg.appendChild(stagger(mk("rect", { x: x, y: y, width: cell, height: cell, rx: 2, class: cls + (d > TODAY ? "" : " pop") }), i));
-      if (letter && cell >= 15) svg.appendChild(stagger(mk("text", { x: x + cell / 2, y: y + cell / 2 + 3.8, class: "pop g-t on-" + (cls === "g-x" ? "B" : letter) }, letter), i));
+  (function () {
+    var fig = $("rpFig"), seg2 = $("rpSeg"); if (!fig) return;
+    var PH = [{ k: "p1", a: D0, b: P1CLOSE }, { k: "p2", a: P2OPEN, b: Math.max(P2LOW, TODAY) }].map(function (p) {
+      p.c0 = Math.floor((p.a - D0) / 7); p.cols = Math.floor((p.b - D0) / 7) - p.c0 + 1; p.n = { A: 0, B: 0, C: 0, D: 0, F: 0 };
+      D.days.forEach(function (r) { var d = dn(r.date); if (d >= p.a && d <= p.b && r.grade) p.n[r.grade.charAt(0)]++; });
+      p.n.graded = p.n.A + p.n.B + p.n.C + p.n.D + p.n.F;
+      p.n.span = clamp(TODAY - p.a + 1, 0, p.b - p.a + 1); p.n.logged = W.filter(function (w) { var d = dn(w.date); return d >= p.a && d <= p.b; }).length;
+      p.n.days = p.n.graded === 1 ? "day" : "days"; p.n.mornings = p.n.span === 1 ? "morning" : "mornings";
+      return p;
+    });
+    var of = { p1: PH[0], p2: PH[1] }, mode = IN2 ? "p2" : "p1", k = +(mode === "p2"), k0 = k, t0 = 0, raf = 0, guard = 0, DUR = 420, parts = null, sl = null;
+    if ($("gradeF")) $("gradeF").hidden = !(PH[0].n.F + PH[1].n.F);   // an F is more than 2,000 over break-even: its row stands once there is one, and in both phases, so the card keeps its height
+    if (!of.p2.n.graded && NOW <= P2OPEN + 1 && $("rpFirst")) $("rpFirst").textContent = "The first grade comes in on " + ["January", "February"][new Date((P2OPEN + 1) * 864e5).getUTCMonth()] + " " + new Date((P2OPEN + 1) * 864e5).getUTCDate() + ".";
+    if (seg2 && !IN2) seg2.hidden = true;                        // before Phase 2 there is one card and nothing to choose
+
+    var api = chart("gridChart", function (Wd, api) {
+      var cols = Math.max(PH[0].cols, PH[1].cols), lab = 34, topPad = 18;                                // both phases on squares of one size, so the figure keeps its height
+      var pitch = Math.min(40, Math.floor((Wd - lab) / cols)), gap = pitch > 26 ? 4 : 2, cell = pitch - gap, H = topPad + 7 * pitch + 2;
+      var svg = mk("svg", { viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img" });
+      svg.style.setProperty("--pop-step", "6ms");
+      var ax = svg.appendChild(mk("g", { class: "ax" }));
+      ["Mon", "", "Wed", "", "Fri", "", "Sun"].forEach(function (t, r) { if (t) ax.appendChild(mk("text", { x: 0, y: topPad + r * pitch + cell / 2 + 4 }, t)); });
+      var win = clip(svg, "rpClip", lab - 3, 0, Wd - lab + 3, H), first = !raf && !api.box.classList.contains("in");
+      parts = { svg: svg, pitch: pitch, g: PH.map(function (p) {
+        var g = win.appendChild(mk("g")), m = g.appendChild(mk("g", { class: "ax" })), lastMonth = -1, d, i = 0;
+        for (d = p.a; d <= p.b; d++, i++) {
+          var iso = isoOf(d), c = Math.floor((d - D0) / 7) - p.c0, rr = (d - D0) % 7, x = lab + c * pitch, y = topPad + rr * pitch;
+          var w = wBy[iso], t = dBy[iso], cls, letter = "", mo = new Date(d * 864e5).getUTCMonth();
+          if ((rr === 0 || d === p.a) && mo !== lastMonth) { m.appendChild(mk("text", { x: x, y: 10 }, MON[mo])); lastMonth = mo; }   // a column is named when its Monday starts a new month
+          if (d > TODAY) cls = "g-fut";
+          else if (!w) cls = "g-miss";
+          else if (t && t.grade) { cls = "g-" + t.grade.charAt(0); letter = t.grade.charAt(0); }
+          else if (t) { cls = "g-x"; letter = "·"; }
+          else cls = "g-pend";
+          g.appendChild(stagger(mk("rect", { x: x, y: y, width: cell, height: cell, rx: 2, class: cls + (d > TODAY || !first ? "" : " pop") }), i));
+          if (letter && cell >= 15) g.appendChild(stagger(mk("text", { x: x + cell / 2, y: y + cell / 2 + 3.8, class: (first ? "pop " : "") + "g-t on-" + (cls === "g-x" ? "B" : letter) }, letter), i));
+        }
+        return g;
+      }) };
+      var sel = svg.appendChild(mk("rect", { width: cell + 4, height: cell + 4, rx: 3, class: "s-ring", "fill-opacity": 0, visibility: "hidden", "pointer-events": "none" }));
+      hover(svg, function (ev) {
+        var q = px(svg, ev, Wd), c = Math.floor((q[0] - lab) / pitch), rr = Math.floor((q[1] - topPad) / pitch), p = of[mode], d = D0 + (p.c0 + c) * 7 + rr;
+        if (raf || c < 0 || rr < 0 || rr > 6 || d < p.a || d > p.b) return leave();
+        var iso = isoOf(d), w = wBy[iso], t = dBy[iso], x = lab + c * pitch, y = topPad + rr * pitch;
+        sel.setAttribute("x", x - 2); sel.setAttribute("y", y - 2); sel.setAttribute("visibility", "visible");
+        api.show(tipHtml(fmt(iso, "long") + " · Day " + (d - D0 + 1), [
+          d > TODAY ? null : ["Weigh-in", w ? f1(w.lb) + " lb" : "missed"],
+          t ? ["Grade", t.grade ? esc(t.grade) : (t.assumed ? "assumed day" : "not graded")] : null,
+          t ? ["Deficit", int(t.deficit) + " kcal"] : null,
+          t ? ["Day", esc(t.kind)] : null
+        ], d > TODAY ? "Not yet." : !t && w ? "Tally pending." : t && t.sub && t.sub !== "not graded" ? t.sub : ""), x + cell / 2, y);
+      }, leave);
+      function leave() { sel.setAttribute("visibility", "hidden"); api.hide(); }
+      words(); pose(); return svg;
+    });
+    // the strip k of the way from Phase 1's weeks (0) to Phase 2's (1): the one slides out to the left as the other comes in behind it
+    function pose() {
+      if (!parts) return;
+      var e = easeIO(k), go = (PH[1].c0 - PH[0].c0) * parts.pitch, dx = [-e * go, (1 - e) * go], a = [clamp(1 - k / .7, 0, 1), clamp((k - .3) / .7, 0, 1)];
+      parts.g.forEach(function (g, i) { g.setAttribute("transform", "translate(" + dx[i].toFixed(1) + " 0)"); g.setAttribute("opacity", a[i].toFixed(3)); g.setAttribute("visibility", a[i] < .004 ? "hidden" : "visible"); });
+      if (sl) { var A = sl.edges(sl.bs[0]), Z = sl.edges(sl.bs[1]); sl.clip(A[0] + (Z[0] - A[0]) * e, A[1] + (Z[1] - A[1]) * e); }
+      var v2 = [clamp(1 - k / .42, 0, 1), clamp((k - .58) / .42, 0, 1)];                                 // the words of the one are gone before the other's come: they stand on the same spot
+      each("#report [data-phase]", function (el) { var v = v2[+(el.getAttribute("data-phase") === "p2")]; el.style.opacity = v.toFixed(3); el.style.visibility = v < .004 ? "hidden" : "visible"; });
     }
-    var sel = svg.appendChild(mk("rect", { width: cell + 4, height: cell + 4, rx: 3, class: "s-ring", "fill-opacity": 0, visibility: "hidden", "pointer-events": "none" }));
-    hover(svg, function (ev) {
-      var p = px(svg, ev, Wd), c = Math.floor((p[0] - lab) / pitch), rr = Math.floor((p[1] - topPad) / pitch), i = c * 7 + rr;
-      if (c < 0 || rr < 0 || rr > 6 || i >= total) return leave();
-      var iso = isoOf(D0 + i), w = wBy[iso], t = dBy[iso], x = lab + c * pitch, y = topPad + rr * pitch;
-      sel.setAttribute("x", x - 2); sel.setAttribute("y", y - 2); sel.setAttribute("visibility", "visible");
-      api.show(tipHtml(fmt(iso, "long") + " · Day " + (i + 1), [
-        D0 + i > TODAY ? null : ["Weigh-in", w ? f1(w.lb) + " lb" : "missed"],
-        t ? ["Grade", t.grade ? esc(t.grade) : (t.assumed ? "assumed day" : "not graded")] : null,
-        t ? ["Deficit", int(t.deficit) + " kcal"] : null,
-        t ? ["Day", esc(t.kind)] : null
-      ], D0 + i > TODAY ? "Not yet." : !t && w ? "Tally pending." : t && t.sub && t.sub !== "not graded" ? t.sub : ""), x + cell / 2, y);
-    }, leave);
-    function leave() { sel.setAttribute("visibility", "hidden"); api.hide(); }
-    return svg;
-  });
+    function words() {
+      var p = of[mode]; fig.setAttribute("data-mode", mode);
+      each("#report [data-rp]", function (el) { el.textContent = p.n[el.getAttribute("data-rp")]; });
+      each("#report [data-phase]", function (el) { if (el.getAttribute("data-phase") === mode) el.removeAttribute("aria-hidden"); else el.setAttribute("aria-hidden", "true"); });
+      if (parts) parts.svg.setAttribute("aria-label", "Phase " + mode.slice(1) + ": " + p.n.logged + " of " + p.n.span + " mornings weighed. Grades: " + ["A", "B", "C", "D", "F"].map(function (g) { return p.n[g] + " " + g; }).join(", ") + ".");
+    }
+    function halt() { dropFrame(raf); clearTimeout(guard); raf = guard = 0; }
+    function to(m) {
+      if (m === mode && !raf) return;
+      halt(); api.hide(); api.box.classList.add("in"); mode = m; words(); var goal = +(m === "p2");
+      if (CALM) { k = goal; return pose(); }
+      k0 = k; t0 = Date.now(); var len = Math.max(1, DUR * Math.abs(goal - k0));                         // a press in mid-motion turns it round from where it is
+      (function step() { var q = Math.min(1, (Date.now() - t0) / len); k = k0 + (goal - k0) * q; pose(); raf = q < 1 ? nextFrame(step) : 0; })();
+      guard = setTimeout(function () { if (raf) { halt(); k = goal; pose(); } }, DUR + 300);
+    }
+    if (seg2 && IN2) { sl = slideSeg(seg2, pose); seg("rpSeg", function (b) { to(b.getAttribute("data-mode")); }); sl.lay(); }
+    words(); pose();
+    fig.__at = function (m, at) { halt(); mode = m; k = at == null ? +(m === "p2") : at; api.box.classList.add("in"); words(); pose(); return PH.map(function (p) { return p.n; }); };   // for a picture of a moment
+  })();
 
   // =====================================================================
   // 5 · one bar per tallied day (deficit, steps): the pieces. The two figures that draw them are the walls of section 10,
@@ -833,7 +948,7 @@
     var X = function (d) { return m.l + (d - d0) / (d1 - d0) * (x1 - m.l); };
     var Y = function (v) { return m.t + (hi - v) / (hi - lo) * (H - m.t - m.b); };
     var svg = mk("svg", { viewBox: "0 0 " + Wd + " " + H, width: Wd, height: H, role: "img",
-      "aria-label": "Body fat: " + B.bf0 + "% by tape on Day 1, an estimated " + B.bfNow + "% today, forecast to reach 10% on " + B.bfEnd + ". The estimate is good to about three points either way." });
+      "aria-label": "Body fat: " + B.bf0 + "% by tape on Day 1, an estimated " + B.bfNow + "% today, forecast to reach " + f1(bfEnd.bf) + "% on " + B.bfEnd + ". The estimate is good to about three points either way." });
     yGrid(svg, Y, lo, hi, 5, m.l, x1, function (v) { return v + "%"; });
     monthAxis(svg, d0, d1, X, H - m.b, phone ? 2 : 1, true);
     svg.appendChild(mk("line", { x1: m.l, x2: x1, y1: H - m.b, y2: H - m.b, class: "basel" }));
@@ -850,16 +965,17 @@
     D.tape.forEach(function (t, i) { svg.appendChild(stagger(mk("circle", { cx: X(dn(t.date)), cy: Y(t.bf), r: 4.5, class: "s-ring pop" }), i * 12)); });
     label(svg, X(d0) + 9, Y(tape0.bf) - 10, f1(tape0.bf) + "% · Day 1");
     svg.appendChild(mk("circle", { cx: X(bfNow.d), cy: Y(bfNow.bf), r: 5.5, class: "s-dot big" }));
-    var ty = Y(bfNow.bf) - 10;                                // the label's baseline; lifted clear of any class line it would sit on
+    var tx = Math.min(X(bfNow.d) + 10, Wd - 6.7 * (f1(bfNow.bf).length + 7));   // today's label ends at the chart's edge
+    var ty = tx + 80 > X(bfEnd.d) ? Math.min(Y(bfNow.bf), Y(bfEnd.bf)) - 10 : Y(bfNow.bf) - 10;                                // the label's baseline; lifted clear of any class line it would sit on
     [25, 18, 14, 10].forEach(function (v) { if (Y(v) > ty - 13 && Y(v) < ty + 5) ty = Y(v) - 7; });
-    label(svg, X(bfNow.d) + 10, ty, f1(bfNow.bf) + "% today");
+    label(svg, tx, ty, f1(bfNow.bf) + "% today");
     svg.appendChild(mk("circle", { cx: X(bfEnd.d), cy: Y(bfEnd.bf), r: 4.5, class: "s-ring" }));
-    label(svg, X(bfEnd.d) + 9, Y(10) + 4, "10%");
-    label(svg, X(bfEnd.d) + 9, Y(10) + 18, fmt(bfEnd.iso, "md"), "lbl2");
+    label(svg, X(bfEnd.d) + 9, Y(bfEnd.bf) + 4, f1(bfEnd.bf) + "%");
+    label(svg, X(bfEnd.d) + 9, Y(bfEnd.bf) + 18, fmt(bfEnd.iso, "md"), "lbl2");
     // no key: a tape reading, the forecast and the margin are named where they stand, each in a place of its own. A name
     // goes to the first of its spots that is clear of the plot's edges, the rings, the line, the class lines and the
     // words already written; with no clear spot it is left out
-    var took = [[X(d0) + 7, Y(tape0.bf) - 26, X(d0) + 99, Y(tape0.bf) - 1], [X(bfNow.d) - 7, ty - 11, X(bfNow.d) + 90, Math.max(ty + 4, Y(bfNow.bf) + 7)]];
+    var took = [[X(d0) + 7, Y(tape0.bf) - 26, X(d0) + 99, Y(tape0.bf) - 1], [Math.min(X(bfNow.d) - 7, tx - 2), ty - 11, X(bfNow.d) + 90, Math.max(ty + 4, Y(bfNow.bf) + 7)]];
     ZONES.forEach(function (z) {
       var w = (phone ? z[1].split(" · ")[0] : z[1]).length * 6.8, x = z[2] === "r" ? x1 - 6 - w : m.l + 6, y = z[3] ? Y(z[0]) - 6 : Y(z[0]) + 13;
       took.push([x - 2, y - 10, x + w + 2, y + 4]);
@@ -990,17 +1106,18 @@
     var L = D.milestones.filter(function (e) { var d = dn(e.date); return d >= D0 && d <= Math.min(P1END, TODAY); })
       .map(function (e) { return { k: e.tag, iso: e.date, t: esc(e.title), x: esc(e.text) }; });
     if (TODAY < P1END) L.push({ k: "now", iso: last.date, t: f1(last.lb) + " lb", x: B.lost + " lb down. " + B.toGoal + " to go, " + B.daysLeft + " days left." });
-    L.push({ k: "end", iso: M.p1Close, t: "Phase 1 ends", x: "The finish line: " + f1(M.goal1) + " lb, read on the scale on New Year's morning." });
+    L.push(IN2 ? { k: "end", iso: M.p1Close, on: P1FIN.date, t: B.p1Final + " lb", x: "On the scale" + (P1FIN.date === M.p1End ? " on New Year's morning" : "") + ". The finish line was " + f1(M.goal1) + "." }
+      : { k: "end", iso: M.p1Close, t: "Phase 1 ends", x: "The finish line: " + f1(M.goal1) + " lb, read on the scale on New Year's morning." });
     L.sort(function (a, b) { return dn(a.iso) - dn(b.iso) || (a.k === "now") - (b.k === "now"); });
     var a0 = D0, a1 = dn(M.p1Close), days = a1 - a0 + 1, at = 0, moving = 0;
-    function pos(iso) { return (dn(iso) - a0) / (a1 - a0) * 100; }
+    function pos(iso) { return clamp((dn(iso) - a0) / (a1 - a0), 0, 1) * 100; }
     var html = '<span class="tlx-line"></span><span class="tlx-done" style="width:' + clamp(pos(last.date), 0, 100).toFixed(2) + '%"></span>', m;
     for (m = a0; m <= a1; m++) if (m === a0 || isoOf(m).slice(8) === "01") html += '<span class="tlx-mo" style="left:' + ((m - a0) / (a1 - a0) * 100).toFixed(2) + '%">' + fmt(isoOf(m), "md").split(" ")[0] + "</span>";
     L.forEach(function (e) { html += '<i class="tlx-pin t-' + esc(e.k) + '" style="left:' + pos(e.iso).toFixed(2) + '%"></i>'; });
     rail.innerHTML = '<div class="tlx-in">' + html + '<span class="tlx-crab"><span id="tlCrab"></span></span></div>';
     rail.setAttribute("aria-valuemax", days);
     strip.innerHTML = L.map(function (e) {
-      return '<li class="tlx-i t-' + esc(e.k) + '"><p class="tlx-k"><i></i>' + (NAME[e.k] || "") + "<span>" + fmt(e.iso, "md") + " · Day " + (dn(e.iso) - D0 + 1) + '</span></p><p class="tlx-t">' + e.t + '</p><p class="tlx-x">' + e.x + "</p></li>";
+      return '<li class="tlx-i t-' + esc(e.k) + '"><p class="tlx-k"><i></i>' + (NAME[e.k] || "") + "<span>" + fmt(e.on || e.iso, "md") + " · Day " + (dn(e.on || e.iso) - D0 + 1) + '</span></p><p class="tlx-t">' + e.t + '</p><p class="tlx-x">' + e.x + "</p></li>";
     }).join("");
     if (window.Crab) window.Crab.mount($("tlCrab"), "dot", { happy: true, label: "" });
     var cards = strip.children, pins = rail.querySelectorAll(".tlx-pin"), man = rail.querySelector(".tlx-crab"), prev = $("tlPrev"), next = $("tlNext");
@@ -1010,7 +1127,7 @@
       man.style.left = pos(L[i].iso).toFixed(2) + "%";
       prev.disabled = i === 0; next.disabled = i === L.length - 1;
       rail.setAttribute("aria-valuenow", dn(L[i].iso) - D0 + 1);
-      rail.setAttribute("aria-valuetext", fmt(L[i].iso, "md") + ": " + cards[i].querySelector(".tlx-t").textContent);
+      rail.setAttribute("aria-valuetext", fmt(L[i].on || L[i].iso, "md") + ": " + cards[i].querySelector(".tlx-t").textContent);
     }
     function left(i) { return cards[i].offsetLeft - (strip.clientWidth - cards[i].offsetWidth) / 2; }
     function go(i, now) {

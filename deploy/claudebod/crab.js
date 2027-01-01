@@ -376,7 +376,7 @@
         at(48, fig([[1, 4, 2, 5], [12, 4, 2, 5], [0, 9, 2, 4], [13, 9, 2, 4]], "chb")) + at(50, key(1, "chb", "ARMS")) +
         at(53, fig([[5, 9, 5, 4]], "chy") + fig([[7, 9, 1, 4], [5, 11, 5, 1]], "bd")) + at(55, key(2, "chy", "CORE")) +
         at(59, fig([[4, 14, 3, 8], [8, 14, 3, 8]], "chg")) + at(63, key(3, "chg", "LEGS")) +
-        at(66, chalk(63, 38.1, 3.4, "3X A WEEK", "", "chy"));
+        at(66, chalk(63, 38.1, 3.4, "4X A WEEK", "", "chy"));
       // board three: what he eats. He draws the food (the pizza last); the crab ticks every row and writes the protein floor.
       function shake(sx, sy) { return R(sx + 1, sy, 1, 1, "chb") + R(sx, sy + 1, 3, 5, "ch") + R(sx, sy + 3, 3, 1, "chb"); }
       function px(ox, oy, parts, cls) { return parts.map(function (r) { return R(ox + r[0], oy + r[1], r[2], r[3], cls); }).join(""); }
@@ -646,12 +646,12 @@
         G("cb-doze", R(x, y + 13, 2, 1, "o") + R(x + 3, y + 13, 2, 1, "o") + R(x + 18, y + 13, 2, 1, "o") + R(x + 21, y + 13, 2, 1, "o") +
           torso(x, y, "closed") + cap + R(x - 4, y + 9, 4, 2, "o") + R(x + 23, y + 9, 4, 2, "o")) };
     },
-    /* Phase 2 has not started: jogging on the spot beside a sign that counts the days. o.value is the number */
-    soon2: function (o) {
+    /* Phase 2: jogging on the spot beside a sign with the pounds still to go. o.value is the number */
+    togo: function (o) {
       var x = 22, y = 6, v = o.value != null ? String(o.value) : "?";
       return { h: 27, html: R(7, 17, 2, 9, "k") + R(4, 26, 8, 1, "k") + R(0, 2, 16, 16, "k") + R(1, 3, 14, 14, "w") + R(1, 3, 14, 3, "r") +
-        '<text x="8" y="12.6" class="bb-say" font-size="7.4" text-anchor="middle">' + v + "</text>" +
-        '<text x="8" y="16" class="bb-say" font-size="3.3" text-anchor="middle">DAYS</text>' +
+        '<text x="8" y="12.6" class="bb-say" font-size="' + (v.length > 3 ? 6.6 : 7.4) + '" text-anchor="middle">' + v + "</text>" +
+        '<text x="8" y="16" class="bb-say" font-size="3.3" text-anchor="middle">LB TO GO</text>' +
         R(18, 26, 29, 1, "k") + legs(x, y + 3) +
         G("cb-top", torso(x, y + 3) + sweatband(x, y + 3) + frames(arm(-1, x, y + 3, "pumpUp") + arm(1, x, y + 3, "pumpDn"), arm(-1, x, y + 3, "pumpDn") + arm(1, x, y + 3, "pumpUp"))) +
         drops([[x - 3, y + 5], [x + 26, y + 6]]) };

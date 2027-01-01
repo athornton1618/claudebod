@@ -118,7 +118,7 @@ body.paint { background-image: none; }
 .fl-pole { fill: #a9b8e6; } .fl-w { fill: #f3f6fd; } .fl-k { fill: #0b1020; } .fl-won { fill: #0fa958; } .fl-n { fill: #fff; }
 .tr-way { fill: #3a4a7a; } .tr-done { fill: var(--crab); } .tr-back { fill: #7fb2ff; }
 .tr-lb { font-weight: 600; font-size: 15px; fill: var(--ink); } .tr-day { font-size: 14px; fill: var(--ink-2); }
-.tr-now { position: absolute; margin: 0; transform: translate(-100%, -100%); display: grid; justify-items: end; gap: 5px; white-space: nowrap; line-height: 1; color: var(--ink-2); font-size: 14px; }
+.tr-now { position: absolute; margin: 0; transform: translate(-100%, -100%); display: grid; justify-items: end; gap: 5px; white-space: nowrap; line-height: 1; color: var(--ink-2); font-size: 14px; background: var(--paper); box-shadow: -4px 8px var(--paper), 4px 8px var(--paper), -4px 0 var(--paper), 4px 0 var(--paper); }      /* it stands in front of a flag's pole, never across it */
 .tr-now b { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: .8; color: var(--ink); text-transform: uppercase; }
 .card .ck { display: flex; align-items: center; gap: 9px; } .ph-flag { flex: none; width: 20px; height: 22px; } .ph-flag svg { display: block; width: 20px; height: 22px; }
 @media (max-width: 760px) { .trail { margin-top: 14px; } .tr-lb { font-size: 14px; } .tr-day { font-size: 12.5px; } .tr-now { font-size: 12.5px; } .tr-now b { font-size: 26px; } }
@@ -129,6 +129,12 @@ body.paint { background-image: none; }
 .card .ck { font-size: 14px; } .card h4 { font-size: 50px; }
 @media (max-width: 374px) { .card .ck { font-size: 12px; gap: 6px; } }
 .card .meter { border: 0; background: #0b132b; height: 10px; }
+/* the phase he is in has its bar on a row of its own, with the figure at its end: at nothing the frame is what shows */
+.meter-row { display: flex; align-items: center; gap: 10px; grid-column: 1 / -1; min-width: 0; margin: 2px 0 8px; }
+.card .meter-row .meter { flex: 1; min-width: 0; height: 16px; margin: 0; padding: 3px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--axis); }
+.meter-row b { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: .8; color: var(--ink); }
+.card h4.one { white-space: nowrap; } @media (max-width: 374px) { .card h4 { font-size: 38px; } } @media (min-width: 761px) and (max-width: 980px) { .card h4 { font-size: clamp(38px, 5.1vw, 50px); } } @media (min-width: 761px) and (max-width: 819px) { .cards3 { gap: 22px; } }
+@media (max-width: 760px) { .meter-row { margin: 3px 0 2px; } .card h4.one { grid-column: 1 / -1; font-size: clamp(30px, 10.6vw, 50px); } }
 .card li { font-size: 15px; } .card li span:last-child { font-size: 15px; font-weight: 500; }
 @media (min-width: 761px) { .cards3::before { content: ""; position: absolute; left: 3%; right: 3%; top: 48%; border-top: 6px dotted var(--axis); z-index: -1; } .cards3 { isolation: isolate; gap: 40px; } .card .chead, .card .pf { padding-inline: 20px; } }
 
@@ -147,17 +153,17 @@ body.paint { background-image: none; }
 @media (min-width: 761px) { .land-execution .land-in { min-height: 540px; padding-top: 44px; } .land-execution .land-say { justify-self: end; text-align: right; } .land-execution .part-d { margin-left: auto; } }
 .sled-tag { position: absolute; left: 0; top: 0; margin: 0; font-size: 14px; color: var(--ink); white-space: nowrap; pointer-events: none; z-index: 1; }
 .sled-tag b { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: .8; font-variant-numeric: tabular-nums; }
-#lineFig { margin-top: 8px; }
+.fig.lf { margin-top: 8px; }
 .tlx-nav { gap: 8px; } .tlx-nav button { border: 0 !important; background: var(--lift); clip-path: var(--notch); }
 .tlx-top .sub { font-size: 34px; }
 .tlx-i { border: 0; clip-path: var(--notch); background: color-mix(in srgb, var(--surface) 55%, var(--tone)); }
 .tlx-i.on { background: var(--surface); } .tlx-k, .tlx-mo { font-size: 13px; } .tlx-x { font-size: 15.5px; } .tlx-t { font-size: 34px; }
-/* the two phases to come, side by side */
+/* the phase to come: one card, the width of the page */
 .next { padding: 0 0 60px; background: #0d1836; }
 .next-in { display: grid; gap: 22px; }
 .next .chapter { padding: 0 !important; } .next .soon-card { height: 100%; padding: 22px 24px 24px; } .next .soon-stamp { display: none; } .next .sec-t { font-size: clamp(44px, 5vw, 64px); }
 .next .soon-card::after { background: #14224a; } .next .soon-card .stage { border-color: var(--rule); }
-@media (min-width: 900px) { .next-in { grid-template-columns: 1fr 1fr; } .next .soon-card { grid-template-columns: 188px minmax(0, 1fr); gap: 0 26px; } .next .standfirst { font-size: 17px; } }
+@media (min-width: 900px) { .next .soon-card { grid-template-columns: 235px minmax(0, 1fr) auto; gap: 0 40px; } .next .soon-stamp { display: block; } }
 /* report card */
 .grade-row li { border: 0; background: none; padding: 4px 0; font-size: 15px; } .grade-row .pill { font-size: 17px; line-height: 1.75; min-width: 1.9em; border-radius: 0; font-weight: 700; } .grade-row b { font-size: 50px; min-width: 1.15em; }
 .g-t { font-weight: 700; }
@@ -236,11 +242,11 @@ body.paint { background-image: none; }
   .land-top h1 { font-size: 22.6vw; white-space: nowrap; }
   .lift .lv small { display: block; margin: 3px 0 0; line-height: 1; } .lift .lv { line-height: .8; }
   /* the crab stands beside a heading, not on top of it */
-  #phase1 .chapter-head, #report .chapter-head, #logs .chapter-head { grid-template-columns: minmax(0, 1fr) 141px; gap: 0 14px; align-items: end; }
-  #phase1 .chapter-head > div:first-child, #report .chapter-head > div:first-child, #logs .chapter-head > div:first-child { display: contents; }
-  #phase1 .sec-t, #report .sec-t, #logs .sec-t { grid-column: 1; grid-row: 1; }
+  #phase1 .chapter-head, #phase2 .chapter-head, #report .chapter-head, #logs .chapter-head { grid-template-columns: minmax(0, 1fr) 141px; gap: 0 14px; align-items: end; }
+  #phase1 .chapter-head > div:first-child, #phase2 .chapter-head > div:first-child, #report .chapter-head > div:first-child, #logs .chapter-head > div:first-child { display: contents; }
+  #phase1 .sec-t, #phase2 .sec-t, #report .sec-t, #logs .sec-t { grid-column: 1; grid-row: 1; }
   .zone .chapter-head .ch-crab { grid-column: 2; grid-row: 1; order: 0; width: 141px; margin: 0; } .zone .chapter-head .ch-crab .cap { display: none; }
-  .zone .chapter-head .standfirst, .zone .chapter-head .story { grid-column: 1 / -1; }
+  .zone .chapter-head .standfirst, .zone .chapter-head .story, .zone .chapter-head .rp-swap { grid-column: 1 / -1; }
   #steps .walk-row .ch-crab { width: auto; }
 }
 @media (max-width: 760px) { #workouts .fig { margin-inline: 0; } }
@@ -257,7 +263,7 @@ body.paint { background-image: none; }
   .land .part-t { font-size: 104px; } .land-top h1 { font-size: 88px; }
   .land-top .dek { max-width: 24rem; font-size: 17.5px; }
 }
-@media (max-width: 370px) { .zone .sec-t { font-size: 46px; } #phase1 .sec-t, #report .sec-t { font-size: 40px; white-space: nowrap; } #phase1 .chapter-head { grid-template-columns: minmax(0, 1fr) 94px; } #phase1 .chapter-head .ch-crab { width: 94px; } }
+@media (max-width: 370px) { .zone .sec-t { font-size: 46px; } #phase1 .sec-t, #phase2 .sec-t, #report .sec-t { font-size: 40px; white-space: nowrap; } #phase1 .chapter-head, #phase2 .chapter-head { grid-template-columns: minmax(0, 1fr) 94px; } #phase1 .chapter-head .ch-crab, #phase2 .chapter-head .ch-crab { width: 94px; } }
 
 
 /* the lagoon at the end */
@@ -317,3 +323,5 @@ body.paint { background-image: none; }
 @media (min-width: 1100px) { .sh-pic { height: 456px; } }
 @media (prefers-reduced-motion: no-preference) { .shrink:not(.is-used) .sh-knob { animation: sh-nudge 2.6s steps(1, end) infinite; } @keyframes sh-nudge { 0%, 100% { transform: none; } 70% { transform: translateX(-4px); } 80% { transform: translateX(4px); } 90% { transform: none; } } }
 html:not(.js) .shrink { display: none; }
+
+@media (min-width: 479px) and (max-width: 506px) { #rpFig figcaption { min-height: calc(3em + 10px); } }

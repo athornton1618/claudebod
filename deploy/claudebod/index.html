@@ -131,22 +131,23 @@
     </div>
     <div class="trail" id="trail"></div>
     <div class="cards3">
-      <div class="card is-now">
+      <div class="card">
         <div class="stage"><span data-crab="walk" data-max="4" data-h="30" data-label="The crab walking on a treadmill in headphones"></span></div>
         <div class="chead">
-          <div class="ck"><span class="ph-flag" data-flag="1"></span>Phase 1 &middot; now</div>
+          <div class="ck"><span class="ph-flag" data-flag="1"></span>Phase 1 &middot; done</div>
           <h4>The cut<span class="p1ok" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="ok-bg" width="10" height="10"/><path class="ok-tk" d="M8 2h1v1h-1zM7 3h2v1h-2zM6 4h2v1h-2zM1 5h1v1h-1zM5 5h2v1h-2zM1 6h2v1h-2zM4 6h2v1h-2zM2 7h3v1h-3zM3 8h1v1h-1z"/></svg><span class="vh"> (finish line reached)</span></span></h4>
           <div class="meter" role="img" aria-label="Phase 1 progress"><i id="p1meter" style="width:83%"></i></div>
         </div>
-        <ul class="pf pf2"><li><span class="wr">216 to <span class="nb">187 lb</span></span><span><span class="nb"><span data-b="lost">24.0</span> of 29 down</span></span></li><li><span>Ends</span><span><span class="nb">Dec 31, 2026</span></span></li></ul>
+        <ul class="pf pf2"><li><span class="wr">216 to <span class="nb"><span data-b="p1Final">187.0</span> lb</span></span><span><span class="nb"><span data-b="p1Lost">29.0</span> lb down</span></span></li><li><span>Sep 14 to</span><span><span class="nb">Dec 31, 2026</span></span></li></ul>
       </div>
-      <div class="card">
+      <div class="card is-now">
         <div class="stage"><span data-crab="run" data-max="4" data-h="30" data-label="The crab running on a treadmill in a sweatband"></span></div>
         <div class="chead">
-          <div class="ck"><span class="ph-flag" data-flag="2"></span>Phase 2 &middot; from Jan 1</div>
-          <h4>Ten percent</h4>
+          <div class="ck"><span class="ph-flag" data-flag="2"></span>Phase 2 &middot; now</div>
+          <h4 class="one">Ten percent</h4>
+          <div class="meter-row"><div class="meter" role="img" aria-label="Phase 2 progress"><i id="p2meter" style="width:0"></i></div><b><span data-b="pctP2">0</span>%</b></div>
         </div>
-        <ul class="pf pf3"><li><span>Finish line</span><span><span class="nb"><span data-b="goal2">160</span> lb</span> <span class="nb">(or 10% by tape)</span></span></li><li><span>Pace</span><span><span class="nb">2.2 lb a week,</span> <span class="nb">1.9 below 175</span></span></li><li><span>Target</span><span><span class="nb">about <span data-b="p2Low">Mar 25</span></span></span></li></ul>
+        <ul class="pf pf3"><li><span>Finish line</span><span><span class="nb"><span data-b="goal2">160</span> lb</span> <span class="nb">(or 10% by tape)</span></span></li><li><span>Pace</span><span><span class="nb">2.2 lb a week,</span> <span class="nb">1.9 below 170</span></span></li><li><span>Target</span><span><span class="nb">about <span data-b="p2Low">Mar 28</span></span></span></li></ul>
       </div>
       <div class="card">
         <div class="stage"><span data-crab="press" data-build data-max="4" data-h="30" data-label="The crab pressing a heavier barbell"></span></div>
@@ -173,49 +174,31 @@
 <div class="wrap">
     <div class="chapter-head">
       <div>
-        <p class="eyebrow">Execution &middot; now</p>
+        <p class="eyebrow">Execution &middot; done</p>
         <h3 class="sec-t" id="h-phase1">Phase 1</h3>
-        <p class="standfirst">216 to 187 by New Year's Day. He is <b data-b="vsLine">1.7 lb under the line</b> with <b><span data-b="daysLeft">28</span> days</b> to go.</p>
+        <p class="standfirst">216 to 187 by New Year's Day. He got to <b data-b="p1Final">187.0</b>.</p>
         <div class="story">
-          <p>This is the winter arc, his anti-New Year&rsquo;s resolution. While everyone else waits for January, he&rsquo;s losing as much weight as he can before 2027 and keeping the muscle. Phase 2 takes the recomp from there.</p>
+          <p>This was the winter arc, his anti-New Year&rsquo;s resolution. While everyone else waited for January, he lost as much weight as he could before 2027 and kept the muscle. Phase 2 takes the recomp from there.</p>
         </div>
       </div>
       <div class="ch-crab">
         <div class="stage"><span data-crab="deadlift" data-max="5" data-label="The crab deadlifting a barbell"></span></div>
-        <p class="cap"><b>Off the bar</b><span><span data-b="lost">24.0</span> lb so far</span></p>
+        <p class="cap"><b>Off the bar</b><span><span data-b="p1Lost">29.0</span> lb in <span data-b="p1Days">109</span> days</span></p>
       </div>
     </div>
-    <figure class="fig" id="lineFig" data-mode="p1">
+    <figure class="fig lf" id="p1Fig" data-mode="p1">
       <div class="fig-head">
-        <div class="lf-swap">
-          <div data-view="plan"><h4>Weigh-ins against the plan</h4><p>Morning weight, pounds.</p></div>
-          <div data-view="hs" aria-hidden="true"><h4>Every reading on file</h4><p>Pounds since 2011, on the BMI scale for 5′10″.</p></div>
-        </div>
-        <div class="seg slide" id="lineSeg" role="group" aria-label="Chart range">
-          <button type="button" data-mode="p1" aria-pressed="true">Phase&nbsp;1</button>
-          <button type="button" data-mode="full" aria-pressed="false">All three phases</button>
-          <button type="button" data-mode="hs" aria-pressed="false">Since high school</button>
-        </div>
+        <div><h4>Weigh-ins against the plan</h4><p>Morning weight, pounds.</p></div>
       </div>
-      <div class="lf-swap lf-keys">
-        <div class="lf-plan" data-view="plan">
-          <div class="facts"><span>So far <b><span data-b="pace">2.2</span> lb a week</b></span></div>
-          <ul class="legend">
-            <li><i class="key-dot"></i>Weigh-in</li>
-            <li><i class="key-line"></i>Plan</li>
-            <li id="lineKeyAvg"><i class="key-avg"></i>7-day average</li>
-          </ul>
-        </div>
-        <ul class="legend" data-view="hs" aria-hidden="true">
-          <li><i class="key-hist"></i>Home scale</li>
-          <li><i class="key-clinic"></i>Clinic visit</li>
-          <li><i class="key-avg"></i>Trend</li>
-          <li><i class="key-dot"></i>This log</li>
-          <li><i class="key-line"></i>The plan</li>
+      <div class="lf-plan lf-keys">
+        <div class="facts"><span>In all <b><span data-b="p1Pace">1.9</span> lb a week</b></span></div>
+        <ul class="legend">
+          <li><i class="key-dot"></i>Weigh-in</li>
+          <li><i class="key-line"></i>Plan</li>
+          <li><i class="key-avg"></i>7-day average</li>
         </ul>
       </div>
-      <div class="chart" id="lineChart"></div>
-      <figcaption id="lineCap" data-view="hs" aria-hidden="true">The trend is dotted where months passed without a reading. Clinic weights are clothed, afternoon readings and run a few pounds high. BMI classes are the adult ones, at his adult height.</figcaption>
+      <div class="chart lf-chart" id="p1Chart"></div>
     </figure>
 
     <div class="tlx" id="timeline">
@@ -229,17 +212,58 @@
   </div>
 </section>
 
-<div class="zone t-night next"><div class="wrap next-in"><section class="chapter soon" id="phase2" aria-labelledby="h-phase2">
-    <div class="soon-card">
-      <div class="stage"><span data-crab="soon2" data-max="5" data-label="The crab in a sweatband, jogging on the spot beside a sign counting the days to Phase 2"></span></div>
+<section class="chapter zone t-night" id="phase2" aria-labelledby="h-phase2">
+<div class="wrap">
+    <div class="chapter-head">
       <div>
-        <p class="eyebrow">Execution &middot; coming soon</p>
+        <p class="eyebrow">Execution &middot; now</p>
         <h3 class="sec-t" id="h-phase2">Phase 2</h3>
-        <p class="standfirst">Down to 160 lb, or ten percent body fat if the tape gets there first. It starts on January 1<span id="toP2wrap">, in <b><span data-b="toP2">29</span> days</b></span>.</p>
+        <p class="standfirst">Down to 160 lb, or ten percent body fat if the tape gets there first. <span id="p2Say">He is <b data-b="vsLine">on the line</b> with <b><span data-b="p2Left">86</span> days</b> to go.</span></p>
+        <div class="story">
+          <p>Same rules as Phase 1, plus a fourth day in the gym.</p>
+        </div>
       </div>
-      <p class="soon-stamp" aria-hidden="true">Coming<br>soon</p>
+      <div class="ch-crab">
+        <div class="stage"><span data-crab="togo" data-max="5" data-label="The crab in a sweatband, jogging on the spot beside a sign with the pounds still to go"></span></div>
+        <p class="cap"><b>To go</b><span><span data-b="p2ToGo">25.0</span> lb</span></p>
+      </div>
     </div>
-  </section><section class="chapter soon" id="phase3" aria-labelledby="h-phase3">
+    <figure class="fig lf" id="lineFig" data-mode="p2">
+      <div class="fig-head">
+        <div class="lf-swap">
+          <div data-view="plan"><h4>Weigh-ins against the plan</h4><p>Morning weight, pounds.</p></div>
+          <div data-view="hs" aria-hidden="true"><h4>Every reading on file</h4><p>Pounds since 2011, on the BMI scale for 5′10″.</p></div>
+        </div>
+        <div class="seg slide" id="lineSeg" role="group" aria-label="Chart range">
+          <button type="button" data-mode="p2" aria-pressed="true">Phase&nbsp;2</button>
+          <button type="button" data-mode="full" aria-pressed="false">All three phases</button>
+          <button type="button" data-mode="hs" aria-pressed="false">Since high school</button>
+        </div>
+      </div>
+      <div class="lf-swap lf-keys">
+        <div class="lf-plan" data-view="plan">
+          <div class="facts" id="p2PaceSay"><span>So far <b><span data-b="p2Pace">2.2</span> lb a week</b></span></div>
+          <ul class="legend">
+            <li><i class="key-dot"></i>Weigh-in</li>
+            <li><i class="key-line"></i>Plan</li>
+            <li class="lf-avg"><i class="key-avg"></i>7-day average</li>
+          </ul>
+        </div>
+        <ul class="legend" data-view="hs" aria-hidden="true">
+          <li><i class="key-hist"></i>Home scale</li>
+          <li><i class="key-clinic"></i>Clinic visit</li>
+          <li><i class="key-avg"></i>Trend</li>
+          <li><i class="key-dot"></i>This log</li>
+          <li><i class="key-line"></i>The plan</li>
+        </ul>
+      </div>
+      <div class="chart lf-chart" id="lineChart"></div>
+      <figcaption class="lf-cap" id="lineCap" data-view="hs" aria-hidden="true">The trend is dotted where months passed without a reading. Clinic weights are clothed, afternoon readings and run a few pounds high. BMI classes are the adult ones, at his adult height.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="zone t-snow next"><div class="wrap next-in"><section class="chapter soon" id="phase3" aria-labelledby="h-phase3">
     <div class="soon-card">
       <div class="stage"><span data-crab="soon3" data-max="5" data-label="The crab in a hard hat behind a striped barrier, hammering a squat rack together"></span></div>
       <div>
@@ -257,25 +281,32 @@
       <div>
         <p class="eyebrow">Execution</p>
         <h3 class="sec-t" id="h-report">Report card</h3>
-        <p class="standfirst">Not every day is a winner: the Halloween party was a 1,565-calorie surplus. What matters is the trend.</p>
+        <div class="rp-swap">
+          <p class="standfirst" data-phase="p1" aria-hidden="true">Not every day is a winner: the Halloween party was a 1,565-calorie surplus. What matters is the trend.</p>
+          <p class="standfirst" data-phase="p2">Clean slate. <span id="rpFirst">Phase 1&rsquo;s grades don&rsquo;t carry over.</span></p>
+        </div>
       </div>
       <div class="ch-crab">
         <div class="stage"><span data-crab="coach" data-max="5" data-label="The crab in a cap, ticking boxes on a clipboard"></span></div>
-        <p class="cap"><b>Graded</b><span><span data-b="graded">74</span> days</span></p>
+        <p class="cap"><b>Graded</b><span><span data-rp="graded">0</span> <span data-rp="days">days</span></span></p>
       </div>
     </div>
-    <figure class="fig">
+    <figure class="fig" id="rpFig" data-mode="p2">
       <div class="fig-head">
         <div><h4>Every morning, graded</h4><p>The day's deficit against the deficit planned for it.</p></div>
+        <div class="seg slide" id="rpSeg" role="group" aria-label="Phase">
+          <button type="button" data-mode="p1" aria-pressed="false">Phase&nbsp;1</button>
+          <button type="button" data-mode="p2" aria-pressed="true">Phase&nbsp;2</button>
+        </div>
       </div>
       <div class="gridwrap">
         <div class="chart" id="gridChart"></div>
         <ul class="grade-row" aria-label="Days at each grade">
-          <li><span class="pill A">A</span><b data-b="gA">38</b><span class="gl">met the deficit</span></li>
-          <li><span class="pill B">B</span><b data-b="gB">20</b><span class="gl">three quarters</span></li>
-          <li><span class="pill C">C</span><b data-b="gC">9</b><span class="gl">half of it</span></li>
-          <li><span class="pill D">D</span><b data-b="gD">7</b><span class="gl">less, or a surplus</span></li>
-          <li id="gradeF" hidden><span class="pill F">F</span><b data-b="gF">1</b><span class="gl">2,000 over</span></li>
+          <li><span class="pill A">A</span><b data-rp="A">38</b><span class="gl">met the deficit</span></li>
+          <li><span class="pill B">B</span><b data-rp="B">20</b><span class="gl">three quarters</span></li>
+          <li><span class="pill C">C</span><b data-rp="C">9</b><span class="gl">half of it</span></li>
+          <li><span class="pill D">D</span><b data-rp="D">7</b><span class="gl">less, or a surplus</span></li>
+          <li id="gradeF" hidden><span class="pill F">F</span><b data-rp="F">1</b><span class="gl">2,000 over</span></li>
         </ul>
       </div>
       <ul class="grade-key">
@@ -283,7 +314,7 @@
         <li><i class="kp"></i>tally pending</li>
         <li><i class="km"></i>missed weigh-in</li>
       </ul>
-      <figcaption>One square a day, Monday on top. Tap a square for the day. <span data-b="logged">82</span> of <span data-b="span">82</span> mornings weighed.</figcaption>
+      <figcaption>One square a day, Monday on top. Tap a square for the day. <span data-rp="logged">1</span> of <span data-rp="span">1</span> <span data-rp="mornings">mornings</span> weighed.</figcaption>
     </figure>
   </div>
 </section>
@@ -369,7 +400,7 @@
       <div class="dh-top">
         <p class="eyebrow">Data</p>
         <h3 class="sec-t" id="h-workouts">Workouts</h3>
-        <p class="standfirst">Three lifts a week. <b><span data-b="sessions">33</span> sessions</b> so far.</p>
+        <p class="standfirst">Four lifts a week. <b><span data-b="sessions">33</span> sessions</b> so far.</p>
       </div>
       <div class="recent" id="recLift">
         <div class="stage dh-duo"><span data-crab="duoLift" data-cycle="duoLift,duoPull,duoRide,duoShake,duoHeavyBag,duoOneMorePlate,duoTyreFlip,duoPulleyRide" data-shuffle data-max="4"></span></div>
@@ -379,7 +410,7 @@
         </div>
       </div>
       <div class="story dh-story">
-        <p>The goal in the gym is to keep muscle while the weight comes off. He lifts three days a week on progressive overload: the weight goes up whenever a lift allows it. Personal bests come regularly, and the clearest is on the pull-up bar. On November 23 he did three in a row from a dead hang, his first pull-ups in five years.</p>
+        <p>The goal in the gym is to keep muscle while the weight comes off. He lifted three days a week in Phase 1 and it&rsquo;s four now, on progressive overload: the weight goes up whenever a lift allows it. Personal bests come regularly, and the clearest is on the pull-up bar. On November 23 he did three in a row from a dead hang, his first pull-ups in five years.</p>
       </div>
     </div>
     <figure class="fig" style="margin-top:22px">

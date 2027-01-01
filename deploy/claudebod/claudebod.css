@@ -228,27 +228,28 @@ h1 .bod { color: var(--crab); }
 .facts { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 10px; font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); }
 .facts b { color: var(--ink); font-weight: 600; font-size: 14px; white-space: nowrap; }
 
-/* ============ THE PHASE 1 FIGURE (#lineFig): one plot, three views, one height ============
+/* ============ THE WEIGHT FIGURES (.lf): Phase 1's, one view and no buttons, and the running phase's, three views, one height ============
    The plan views and "Since high school" each have their own title, key and caption. The two sets share their cells
    (.lf-swap), so each cell is as tall as the taller set and nothing under it moves when the view changes; the
    caption shares the plot's cell and sits in the foot of it, where that view's plot is drawn shorter to make the
    room. At rest the view comes from data-mode on the figure; in motion claudebod.js sets each set's opacity on
    the same clock as the plot (section 1 + 2 there), so there is no transition here to fall out of step with it. */
-#lineFig { display: grid; grid-template-columns: minmax(0, 1fr); }
-#lineFig .lf-swap { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
-#lineFig .lf-swap > * { grid-area: 1 / 1; min-width: 0; }
-#lineFig .fig-head > .lf-swap { flex: 1 1 15em; min-width: 0; }
-#lineFig .fig-head p { text-wrap: balance; }                 /* the longer note breaks in the middle, not one word from its end */
-#lineFig[data-mode="hs"] [data-view="plan"], #lineFig:not([data-mode="hs"]) [data-view="hs"], #lineFig:not([data-mode="p1"]) #lineKeyAvg { opacity: 0; visibility: hidden; }
-#lineFig .lf-keys { margin: 0 0 8px; }
-#lineFig .lf-plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; }
-#lineFig .facts, #lineFig .legend { margin: 0; }
-#lineFig .facts { order: 2; margin-left: auto; }              /* a desk: the key, then the pace at the right */
-#lineChart, #lineCap { grid-area: 3 / 1; }
-#lineCap { align-self: end; margin: 0; }
+.fig.lf { display: grid; grid-template-columns: minmax(0, 1fr); }
+.lf .lf-swap { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.lf .lf-swap > * { grid-area: 1 / 1; min-width: 0; }
+.lf .fig-head > .lf-swap { flex: 1 1 15em; min-width: 0; }
+.lf .fig-head p { text-wrap: balance; }                 /* the longer note breaks in the middle, not one word from its end */
+.lf[data-mode="hs"] [data-view="plan"], .lf:not([data-mode="hs"]) [data-view="hs"], .lf[data-mode="full"] .lf-avg { opacity: 0; visibility: hidden; }
+.lf .lf-keys { margin: 0 0 8px; }
+.lf .lf-plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; }
+.lf .facts, .lf .legend { margin: 0; }
+.lf .facts { order: 2; margin-left: auto; }              /* a desk: the key, then the pace at the right */
+.lf .facts[hidden] { display: none; }
+.lf .lf-chart, .lf .lf-cap { grid-area: 3 / 1; }
+.lf .lf-cap { align-self: end; margin: 0; }
 .s-pring { fill: var(--surface); stroke: var(--plan); stroke-width: 2; }   /* a day on the plan line: the one under the hairline, and the day the line was redrawn */
-/* a control with a sliding thumb (.seg.slide: this figure's three views, and the two views of a wall that turns into its
-   days): the frame, the names, and a thumb that slides to the pressed one. The thumb
+/* a control with a sliding thumb (.seg.slide: the running phase's three views, the report card's phases, and the two views of a
+   wall that turns into its days): the frame, the names, and a thumb that slides to the pressed one. The thumb
    is a second copy of the names, dark on light, cut down to one button's box (clip-path, set by the script) */
 .seg.slide { position: relative; }
 .seg.slide button, .seg.slide .seg-thumb span { font-family: var(--mono); font-size: 12px; line-height: 1.2; letter-spacing: .05em; text-transform: uppercase; padding: 0 12px; white-space: nowrap; }
@@ -259,12 +260,14 @@ h1 .bod { color: var(--crab); }
 .seg.slide .seg-thumb span { position: absolute; top: 0; bottom: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; border-right: 2px solid transparent; }
 .seg.slide .seg-thumb span:last-child { border-right: 0; }
 @media (max-width: 560px) {
-  #lineFig .facts { order: 0; margin-left: 0; flex-basis: 100%; }                 /* a phone: the pace first, on its own line */
+  .lf .facts { order: 0; margin-left: 0; flex-basis: 100%; }                 /* a phone: the pace first, on its own line */
   .seg.slide button, .seg.slide .seg-thumb span { font-size: 11.5px; letter-spacing: .02em; padding: 3px 6px; white-space: normal; }
   .seg.slide button { min-height: 44px; }                       /* a thumb's width of target */
 }
 @media print { .seg.slide .seg-thumb { display: none; } }
-/* ============ end of the Phase 1 figure ============ */
+/* the report card: the line under its title is its phase's own, and the two share a cell (section 4 of claudebod.js) */
+.rp-swap { display: grid; grid-template-columns: minmax(0, 1fr); } .rp-swap > * { grid-area: 1 / 1; min-width: 0; }
+/* ============ end of the weight figures ============ */
 
 /* ============ A WALL THAT TURNS INTO ITS DAYS (.mo: the Steps and Deficit figures) ============
    One figure, two views on one sliding control: the wall of bricks and the days in order. claudebod.js (morph, in
@@ -806,7 +809,7 @@ footer.end p b { font-weight: 600; opacity: 1; }
 /* fuel, water, the coach's pencil: slow two-frame scenes */
 .sc-fuel { --cb-t: 2.4s; } .sc-water { --cb-t: 2.8s; } .sc-coach { --cb-t: 1s; }
 .sc-jacks { --cb-t: .78s; }
-.sc-run, .sc-soon2 { --cb-t: .36s; } .sc-soon3 { --cb-t: .62s; } .sc-file { --cb-t: 1.6s; }
+.sc-run, .sc-togo { --cb-t: .36s; } .sc-soon3 { --cb-t: .62s; } .sc-file { --cb-t: 1.6s; }
 
 /* the cook: one pancake, three rows of hang time */
 @keyframes cb-flip { 0%, 30% { transform: translateY(0); animation-timing-function: steps(5, end); } 48%, 56% { transform: translateY(-5px); animation-timing-function: steps(5, end); } 74%, 100% { transform: translateY(0); } }
@@ -868,9 +871,9 @@ footer.end p b { font-weight: 600; opacity: 1; }
 .sc-walk .cb-leg-b, .sc-carry .cb-leg-b, .is-walking .cb-leg-b { animation: cb-gait .68s steps(1, end) infinite; animation-delay: -.34s; }
 .sc-walk .cb-top, .sc-carry .cb-top { animation: cb-bob .34s steps(1, end) infinite; }
 .sc-walk .cb-belt { animation: cb-belt .68s steps(6, end) infinite; }
-.sc-run .cb-leg-a, .sc-soon2 .cb-leg-a { animation: cb-gait .36s steps(1, end) infinite; }
-.sc-run .cb-leg-b, .sc-soon2 .cb-leg-b { animation: cb-gait .36s steps(1, end) infinite; animation-delay: -.18s; }
-.sc-run .cb-top, .sc-soon2 .cb-top { animation: cb-bob .18s steps(1, end) infinite; }
+.sc-run .cb-leg-a, .sc-togo .cb-leg-a { animation: cb-gait .36s steps(1, end) infinite; }
+.sc-run .cb-leg-b, .sc-togo .cb-leg-b { animation: cb-gait .36s steps(1, end) infinite; animation-delay: -.18s; }
+.sc-run .cb-top, .sc-togo .cb-top { animation: cb-bob .18s steps(1, end) infinite; }
 .sc-run .cb-belt { animation: cb-belt .3s steps(6, end) infinite; }
 /* the bar's mark: at rest the dumbbells are up; while the page scrolls (.is-busy) he does the section's set */
 .sc-reps { --cb-t: .56s; }
