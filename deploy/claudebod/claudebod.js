@@ -157,12 +157,21 @@
   var lowPast = OLD.reduce(function (a, b) { return b.lb < a.lb ? b : a; }, OLD[0] || { lb: last.lb, iso: last.date });
   var stepDays = D.days.filter(function (r) { return r.steps != null; });
   var nowClass = bmiClass(last.lb);
+  // the overall grade of a stretch of days: the average of their grades on the school scale, an A 4.0 and an F 0, and the letter that lies nearest to it
+  var PTS = { "A+": 4, A: 4, "A\u2212": 3.7, "B+": 3.3, B: 3, "B\u2212": 2.7, "C+": 2.3, C: 2, "C\u2212": 1.7, "D+": 1.3, D: 1, "D\u2212": .7, F: 0 };
+  function overall(a, b) {
+    var p = D.days.filter(function (r) { var d = dn(r.date); return d >= a && d <= b && PTS[r.grade] != null; }).map(function (r) { return PTS[r.grade]; });
+    if (!p.length) return null;
+    var m = p.reduce(function (x, y) { return x + y; }, 0) / p.length;
+    return { gpa: m.toFixed(2), g: Object.keys(PTS).slice(1).reduce(function (x, y) { return Math.abs(PTS[y] - m) < Math.abs(PTS[x] - m) - 1e-9 ? y : x; }) };
+  }
+  var p1All = overall(D0, P1CLOSE);
   var B = {
     day: S.day, latest: f1(last.lb), latestDate: fmt(last.date),
     lost: f1(S.lost), toGoal: f1(toGoal), daysLeft: Math.max(0, daysLeft),
     pace: f1(S.lost / Math.max(1, S.day - 1) * 7),
     vsLine: last.vs == null ? "past the end of the line" : against(last.vs),
-    p1Final: f1(P1FIN.lb), p1Lost: f1(M.startLb - P1FIN.lb), p1Pace: f1((M.startLb - P1FIN.lb) / Math.max(1, P1FIN.n - 1) * 7), p1Days: P1CLOSE - D0 + 1,
+    p1Final: f1(P1FIN.lb), p1Lost: f1(M.startLb - P1FIN.lb), p1Pace: f1((M.startLb - P1FIN.lb) / Math.max(1, P1FIN.n - 1) * 7), p1Days: P1CLOSE - D0 + 1, p1Grade: p1All && p1All.g,
     p2ToGo: f1(left2), p2Left: Math.max(0, P2LOW - NOW), p2Pace: f1((P2FROM - last.lb) / Math.max(1, TODAY - P2OPEN) * 7),
     logged: S.logged, span: S.span, streakNote: S.missed.length ? S.missed.length + " missed since Day 1" : "none missed since Day 1",
     tallied: S.tallied, reported: S.reported, deficit: int(S.deficit), planned: int(S.planned), fat: f1(S.deficit / 3500),
@@ -182,6 +191,7 @@
   var nMoves = D.lifts.reduce(function (a, s) { return a + s.moves.length; }, 0);
   B.rowsAll = int(D.weights.length + D.days.length + nMoves + OLD.length);
   each("[data-b]", function (n) { var k = n.getAttribute("data-b"); if (B[k] != null) n.textContent = B[k]; });
+  each('[data-b="p1Grade"]', function (n) { if (p1All) n.className = "pill " + p1All.g.charAt(0); });
   var meter = $("p1meter"), meter2 = $("p2meter"); if (meter) meter.style.width = B.pctP1 + "%"; if (meter2) meter2.style.width = B.pctP2 + "%";
   if (p1Hit) {                                                  // the finish line is reached: check Phase 1 off
     each(".p1ok", function (n) { n.hidden = false; n.setAttribute("title", "Reached " + fmt(p1Hit.date, "md")); });
@@ -784,7 +794,7 @@
       D.days.forEach(function (r) { var d = dn(r.date); if (d >= p.a && d <= p.b && r.grade) p.n[r.grade.charAt(0)]++; });
       p.n.graded = p.n.A + p.n.B + p.n.C + p.n.D + p.n.F;
       p.n.span = clamp(TODAY - p.a + 1, 0, p.b - p.a + 1); p.n.logged = W.filter(function (w) { var d = dn(w.date); return d >= p.a && d <= p.b; }).length;
-      p.n.days = p.n.graded === 1 ? "day" : "days"; p.n.mornings = p.n.span === 1 ? "morning" : "mornings";
+      p.n.days = p.n.graded === 1 ? "day" : "days"; p.n.mornings = p.n.span === 1 ? "morning" : "mornings"; p.all = overall(p.a, p.b);
       return p;
     });
     var of = { p1: PH[0], p2: PH[1] }, mode = IN2 ? "p2" : "p1", k = +(mode === "p2"), k0 = k, t0 = 0, raf = 0, guard = 0, DUR = 420, parts = null, sl = null;
@@ -841,8 +851,16 @@
       var v2 = [clamp(1 - k / .42, 0, 1), clamp((k - .58) / .42, 0, 1)];                                 // the words of the one are gone before the other's come: they stand on the same spot
       each("#report [data-phase]", function (el) { var v = v2[+(el.getAttribute("data-phase") === "p2")]; el.style.opacity = v.toFixed(3); el.style.visibility = v < .004 ? "hidden" : "visible"; });
     }
+    // the overall grade, a stamp: Phase 1's stands, Phase 2's moves with every day
+    function stampAll(p) {
+      var all = $("rpAll"), o = p.all; if (!all) return;
+      var tag = all.querySelector(".gtag"); tag.className = "gtag " + (o ? o.g.charAt(0) : "x"); tag.firstChild.textContent = o ? o.g : "\u2013";
+      all.querySelector(".rp-w").textContent = o && p.k === "p2" && TODAY < p.b ? "So far" : "Overall"; all.querySelector(".rp-n").textContent = o ? o.gpa + " GPA" : "No GPA yet";
+      all.setAttribute("aria-label", "Overall grade of Phase " + p.k.slice(1) + ": " + (o ? o.g.replace("+", " plus").replace("\u2212", " minus") + ", " + o.gpa + " GPA" : "none yet"));
+    }
+    function hit() { var all = $("rpAll"); if (!all || CALM) return; all.classList.remove("hit"); void all.offsetWidth; all.classList.add("hit"); }
     function words() {
-      var p = of[mode]; fig.setAttribute("data-mode", mode);
+      var p = of[mode]; fig.setAttribute("data-mode", mode); stampAll(p);
       each("#report [data-rp]", function (el) { el.textContent = p.n[el.getAttribute("data-rp")]; });
       each("#report [data-phase]", function (el) { if (el.getAttribute("data-phase") === mode) el.removeAttribute("aria-hidden"); else el.setAttribute("aria-hidden", "true"); });
       if (parts) parts.svg.setAttribute("aria-label", "Phase " + mode.slice(1) + ": " + p.n.logged + " of " + p.n.span + " mornings weighed. Grades: " + ["A", "B", "C", "D", "F"].map(function (g) { return p.n[g] + " " + g; }).join(", ") + ".");
@@ -850,14 +868,14 @@
     function halt() { dropFrame(raf); clearTimeout(guard); raf = guard = 0; }
     function to(m) {
       if (m === mode && !raf) return;
-      halt(); api.hide(); api.box.classList.add("in"); mode = m; words(); var goal = +(m === "p2");
+      halt(); api.hide(); api.box.classList.add("in"); mode = m; words(); hit(); var goal = +(m === "p2");
       if (CALM) { k = goal; return pose(); }
       k0 = k; t0 = Date.now(); var len = Math.max(1, DUR * Math.abs(goal - k0));                         // a press in mid-motion turns it round from where it is
       (function step() { var q = Math.min(1, (Date.now() - t0) / len); k = k0 + (goal - k0) * q; pose(); raf = q < 1 ? nextFrame(step) : 0; })();
       guard = setTimeout(function () { if (raf) { halt(); k = goal; pose(); } }, DUR + 300);
     }
     if (seg2 && IN2) { sl = slideSeg(seg2, pose); seg("rpSeg", function (b) { to(b.getAttribute("data-mode")); }); sl.lay(); }
-    words(); pose();
+    words(); pose(); if (!CALM) arrive(fig, hit);
     fig.__at = function (m, at) { halt(); mode = m; k = at == null ? +(m === "p2") : at; api.box.classList.add("in"); words(); pose(); return PH.map(function (p) { return p.n; }); };   // for a picture of a moment
   })();
 
