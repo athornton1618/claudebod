@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01T19:13:23Z",
+ "built": "2027-01-02T05:35:40Z",
  "weight_log": [
   {
    "date": "2026-09-13",
@@ -2744,6 +2744,23 @@
    "kind": "Holiday",
    "assumed": false,
    "note": "New Year's Eve, a break-even day. Pulled chicken, 2.5 Fairlife shakes, rice cakes, a Kit Kat, an apple and drinks in the evening. 9,949 steps."
+  },
+  {
+   "date": "2027-01-01",
+   "n": 110,
+   "intake": 2025,
+   "protein": 174,
+   "burn": 471,
+   "base": 2160,
+   "deficit": 606,
+   "plan": 1175,
+   "grade": "B−",
+   "sub": "deficit C, protein A",
+   "steps": 15471,
+   "kj": null,
+   "kind": "Walk",
+   "assumed": false,
+   "note": "A quiet New Year's Day that finished with a long walk. Two Fairlife shakes, a Chipotle bowl with chicken and brisket, a Kit Kat, a Mars bar and three caramel rice cakes. 15,471 steps."
   }
  ],
  "exercise_log": [
